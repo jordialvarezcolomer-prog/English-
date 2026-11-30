@@ -2,7 +2,7 @@
 # Resumable render of FootballSatire (60 fps): video in 9 s chunks (skips finished ones), audio rendered separately, then muxed.
 # If the container restarts, just run this script again.
 cd /home/user/English-/gta6-video-01/remotion || exit 1
-TOTAL=${TOTAL:-4359}; CH=540; mkdir -p out/chunks
+TOTAL=${TOTAL:-2180}; CH=450; mkdir -p out/chunks
 n=0
 for ((a=0; a<TOTAL; a+=CH)); do
   b=$((a+CH-1)); ((b>=TOTAL)) && b=$((TOTAL-1)); f=out/chunks/c$(printf %02d $n).mp4
