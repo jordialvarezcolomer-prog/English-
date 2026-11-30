@@ -14,6 +14,9 @@ import {GYM_TOTAL} from './gym/timeline';
 import {TOTAL_FRAMES} from './timeline';
 import {FPS, W, H} from './theme';
 import {LegPressVideo, LEGPRESS_TOTAL} from './gym/LegPress';
+import {FbTest} from './football/Test';
+import {FootballSatire, FB_TOTAL} from './football/FbVideo';
+import {FbPreview, PREV_T} from './football/FbPreview';
 import {CoupleBoard} from './macaque/Couple';
 import {CoupleFaster, COUPLE_TOTAL} from './macaque/CoupleVideo';
 import {MacaqueFaster, MACAQUE_TOTAL} from './macaque/MacaqueVideo';
@@ -32,6 +35,9 @@ export const Root: React.FC = () => (
     <Composition id="MacaqueUK" component={MacaqueFaster} durationInFrames={MACAQUE_TOTAL} fps={FPS} width={W} height={H} />
     <Composition id="CoupleUK" component={CoupleFaster} durationInFrames={COUPLE_TOTAL} fps={FPS} width={W} height={H} />
     <Composition id="LegPressUK" component={LegPressVideo} durationInFrames={LEGPRESS_TOTAL} fps={FPS} width={W} height={H} />
+    <Composition id="FbPrev" component={FbPreview} durationInFrames={PREV_T.length} fps={FPS} width={W} height={H} />
+    <Composition id="FootballSatire" component={FootballSatire} durationInFrames={FB_TOTAL} fps={FPS} width={W} height={H} />
+    <Composition id="FbTest" component={FbTest} durationInFrames={60} fps={FPS} width={W} height={H} />
     <Composition id="CoupleBoard" component={CoupleBoard} durationInFrames={180} fps={FPS} width={W} height={H} />
     <Composition id="GymRest" component={GymRest} durationInFrames={GYM_TOTAL} fps={FPS} width={W} height={H} /></>
 );

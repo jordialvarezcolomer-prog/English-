@@ -1,0 +1,121 @@
+{
+ "dur": 71.45525,
+ "segs": [
+  {
+   "scene": "hook",
+   "start": 0.0,
+   "end": 2.8895,
+   "text": "Can Manchester United win a damn game in this league?!"
+  },
+  {
+   "scene": "hook",
+   "start": 3.0395,
+   "end": 8.106333333333334,
+   "text": "At this point, watching them play football feels like a social experiment in human suffering."
+  },
+  {
+   "scene": "s1",
+   "start": 8.306333333333333,
+   "end": 14.524666666666667,
+   "text": "Winless streak piling up, dropping points to teams whose entire stadium costs less than one benchwarmer..."
+  },
+  {
+   "scene": "s1",
+   "start": 14.674666666666667,
+   "end": 24.138166666666667,
+   "text": "Meanwhile, that one viral United fan who swore he wouldn't cut his hair until they win five games in a row now has an ecosystem living on his head."
+  },
+  {
+   "scene": "s2",
+   "start": 24.338166666666666,
+   "end": 26.706083333333332,
+   "text": "Even walking out of the tunnel is a hazard."
+  },
+  {
+   "scene": "s2",
+   "start": 26.85608333333333,
+   "end": 32.052166666666665,
+   "text": "Luke Shaw steps onto the grass, feels a gentle breeze... and immediately pulls a hamstring."
+  },
+  {
+   "scene": "s2",
+   "start": 32.20216666666666,
+   "end": 33.606291666666664,
+   "text": "Out for another six weeks."
+  },
+  {
+   "scene": "s3",
+   "start": 33.80629166666667,
+   "end": 34.30916666666667,
+   "text": "Kickoff!"
+  },
+  {
+   "scene": "s3",
+   "start": 34.45916666666667,
+   "end": 47.59320833333334,
+   "text": "For eighty-five minutes, United play revolutionary tactics: pass sideways, pass backwards, lose the ball, and watch Bruno Fernandes wave his arms at the referee like he's directing airport traffic."
+  },
+  {
+   "scene": "s4",
+   "start": 47.79320833333334,
+   "end": 54.36704166666667,
+   "text": "Ninety-second minute, open goal from two yards out... Sheshko winds up... and launches it straight into orbit!"
+  },
+  {
+   "scene": "s4",
+   "start": 54.51704166666667,
+   "end": 59.928125,
+   "text": "Up in the stands, Sir Jim Ratcliffe immediately fires the ball boy to save forty pounds."
+  },
+  {
+   "scene": "s5",
+   "start": 60.128125000000004,
+   "end": 61.589125,
+   "text": "Full time, another defeat."
+  },
+  {
+   "scene": "s5",
+   "start": 61.739125,
+   "end": 68.07379166666666,
+   "text": "And in the press conference, the manager looks dead into the camera and says: Relax, it's a long-term process."
+  },
+  {
+   "scene": "s5",
+   "start": 68.22379166666667,
+   "end": 71.25525,
+   "text": "Tell me in the comments... will that fan ever get his haircut?"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0.0,
+   "end": 8.106333333333334
+  },
+  {
+   "id": "s1",
+   "start": 8.306333333333333,
+   "end": 24.138166666666667
+  },
+  {
+   "id": "s2",
+   "start": 24.338166666666666,
+   "end": 33.606291666666664
+  },
+  {
+   "id": "s3",
+   "start": 33.80629166666667,
+   "end": 47.59320833333334
+  },
+  {
+   "id": "s4",
+   "start": 47.79320833333334,
+   "end": 59.928125
+  },
+  {
+   "id": "s5",
+   "start": 60.128125000000004,
+   "end": 71.25525
+  }
+ ]
+}
