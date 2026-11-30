@@ -9,7 +9,7 @@ SC = [  # (scene id, speed, [sentences])
  ('s2', 1.07, ["Even walking out of the tunnel is a hazard.", "Luke Shaw steps onto the grass, feels a gentle breeze... and immediately pulls a hamstring.", "Out for another six weeks."]),
  ('s3', 1.08, ["Kickoff!", "For eighty-five minutes, United play revolutionary tactics: pass sideways, pass backwards, lose the ball, and watch Bruno Fernandes wave his arms at the referee like he's directing airport traffic."]),
  ('s4', 1.06, ["Ninety-second minute, open goal from two yards out... Sheshko winds up... and launches it straight into orbit!", "Up in the stands, Sir Jim Ratcliffe immediately fires the ball boy to save forty pounds."]),
- ('s5', 1.06, ["Full time, another defeat.", "And in the press conference, the manager looks dead into the camera and says: Relax, it's a long-term process.", "Tell me in the comments... will that fan ever get his haircut?"]),
+ ('s5', 1.06, ["Full time, another defeat.", "And in the press conference, Pochettino looks dead into the camera and says: Relax, it's a long-term process.", "Tell me in the comments... will that fan ever get his haircut?"]),
 ]
 sr = 24000; GAP_S, GAP_SC = 0.15, 0.2
 buf = []; pos = 0.0; segs = []; scenes = []

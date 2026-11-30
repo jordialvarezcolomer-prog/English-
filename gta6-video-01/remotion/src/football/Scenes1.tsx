@@ -6,7 +6,7 @@ import {AdBoards, Ball, Crowd, Fan, Goal, Lights, Pitch, Rain, Seat, SignBoard} 
 import {Shell} from './Shell';
 import {HookRoom} from './Scenes4';
 import {Stand} from './Stadium';
-import {E, back, c01, camAt, kf, lerp, sm} from './events';
+import {E, back, c01, camAt, kf, lerp, sm, shotCam} from './events';
 
 const hand = (t: number, a: number, b: number): Pose => ({lSh: [-1.1 - 0.05 * Math.sin(t * 7), 0.15], lEl: 2.25, rSh: [-1.1 - 0.05 * Math.sin(t * 7 + 1), 0.15], rEl: 2.25, lean: 0.18, headNod: 0.3});
 
@@ -23,33 +23,30 @@ const Scoreboard: React.FC<{t: number}> = ({t}) => {
 };
 const Pylon: React.FC<{x: number}> = ({x}) => <group position={[x, 0, 4]}><mesh position={[0, 12, 0]}><cylinderGeometry args={[0.35, 0.5, 24, 8]} /><meshStandardMaterial color="#555" /></mesh><mesh position={[0, 24.5, 0]}><boxGeometry args={[4, 2.2, 0.6]} /><meshStandardMaterial color="#fff" emissive="#FFF4D0" emissiveIntensity={3} /></mesh></group>;
 export const HookScene: React.FC<{t: number}> = ({t}) => {
-  if (t < 3.1) return <HookRoom t={t} />;
-  const ext = false;
-  const cam = ext ? camAt(t, [[0, [0, 6.5, 62, 0, 14, 0, 38]], [3.1, [0, 13, 32, 0, 16.5, 6, 30]]]) : camAt(t, [[3.1, [0, 1.9, 8.6, 0, 2.0, 0, 38]], [E.hookEnd, [0, 1.8, 7.0, 0, 1.95, 0, 38]]]);
-  const bt = c01((t - 4.1) / 0.55), by = lerp(8, 3.05, back(bt));
-  const fans = [[-1.0, 'short', '#E6B793'], [0, 'buzz', '#8A5A3A'], [1.0, 'short', '#F0CDB0']] as const;
+  if (t < 3.0) return <HookRoom t={t} />;
+  const cam = shotCam(t, [
+    {from: 3.0, a: [0, 0.9, 7.5, 0, 2.6, -2, 60], b: [0, 1.6, 6.2, 0, 2.9, -2, 52]},
+    {from: 4.3, a: [0.2, 2.0, 8.6, 0, 2.1, 0, 38], b: [0, 1.9, 7.4, 0, 2.0, 0, 38]},
+    {from: 5.9, a: [-0.9, 1.45, 3.2, -0.2, 1.5, 0, 36], b: [-0.6, 1.5, 2.6, 0, 1.5, 0, 34]},
+    {from: 6.9, a: [1.4, 1.5, 3.4, 0.4, 1.5, 0, 34], b: [1.0, 1.55, 2.8, 0.2, 1.55, 0, 32]},
+    {from: 7.6, a: [0, 2.0, 9.2, 0, 2.0, 0, 40], b: [0, 1.9, 7.6, 0, 2.0, 0, 38]},
+  ], E.hookEnd);
+  const bt = c01((t - 4.4) / 0.55), by = lerp(8, 3.05, back(bt)), shake = t < 4.3 ? Math.sin(t * 70) * 0.05 : 0;
+  const cupK = c01((t - 5.0) / 1.3), cupPos: [number, number, number] = [lerp(1.0, -1.8, cupK), 1.9 + 3.2 * cupK - 5.5 * cupK * cupK + 0.5, lerp(0.2, 3.4, cupK)];
+  const fansDef = [[-1.0, 'short', '#E6B793'], [0, 'buzz', '#8A5A3A'], [1.0, 'short', '#F0CDB0']] as const;
+  const pose = (i: number): Pose => i === 0 ? {lSh: [-1.1, 0.15], rSh: [-1.1 - 0.05 * Math.sin(t * 7), 0.15], lEl: 2.25, rEl: 2.25, lean: 0.18, headNod: 0.3, fistL: 0.2, fistR: 0.2} : i === 1 ? {lSh: [-2.7 + 0.25 * Math.sin(t * 9), 0.35], rSh: [-2.7 - 0.25 * Math.sin(t * 9), 0.35], lEl: 0.2, rEl: 0.2, lean: -0.1 + 0.05 * Math.sin(t * 9), headNod: -0.3, fistL: 1, fistR: 1} : {lSh: [-0.5, 0.2], rSh: [t > 5.0 && t < 5.6 ? -2.9 + 3.2 * c01((t - 5.3) / 0.3) : -0.6, 0.2], lEl: 2.2, rEl: t > 5.0 && t < 5.6 ? 0.3 : 1.6, lean: t > 5.4 ? 0.2 : -0.1, headNod: 0.25, fistL: 0.3, fistR: 1};
   return (
-    <Shell cam={cam} bg={ext ? '#59606B' : '#2C3038'} fog={ext ? ['#5C636E', 40, 120] : ['#2C3038', 10, 40]} bloom={0.5}>
-      <Lights amb={ext ? 0.55 : 0.5} sun={ext ? 1.2 : 1.6} shadow={!ext} />
-      {ext ? (
-        <group>
-          <mesh rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[300, 300]} /><meshStandardMaterial color="#2A2F38" roughness={0.4} metalness={0.3} /></mesh>
-          <Facade /><Scoreboard t={t} /><Pylon x={-28} /><Pylon x={28} />
-          {Array.from({length: 7}).map((_, i) => <mesh key={i} position={[(i - 3) * 22 + (random(`cl${i}`) - 0.5) * 8, 42 + random(`cy${i}`) * 8, 10 - i * 4]} scale={[14 + random(`cs${i}`) * 8, 3.5, 7]}><sphereGeometry args={[1, 12, 8]} /><meshStandardMaterial color="#6E7480" roughness={1} /></mesh>)}
-          <Rain t={t} n={420} area={[70, 40, 50]} center={[0, 20, 24]} />
-        </group>
-      ) : (
-        <group>
-          <Stand w={12} rows={9} position={[0, -0.6, -2.2]} seed="hk" mood="sad" />
-          {fans.map(([x, hair, skin], i) => <Fan key={i} position={[x, 0, 0]} look={{hair: hair as any, skin: skin as string}} face={{mouth: 0.15 + 0.1 * Math.sin(t * 3 + i), brow: -0.8, eye: 0.55}} pose={hand(t, i, 0)} />)}
-          {fans.map(([x], i) => <Seat key={i} position={[x, 0, -0.1]} />)}
-          <group position={[0, by, 0.4]} rotation={[0, 0, 0.02 * Math.sin(t * 5)]}>
-            <SignBoard id="banner" text={['CAN UNITED WIN', 'A DAMN GAME?']} w={2.5} h={1.0} position={[0, 0, 0]} stick={false} bg="#FFE23A" fg="#C8102E" />
-            {[-1.2, 1.2].map((x) => <mesh key={x} position={[x, 1.6, 0]}><cylinderGeometry args={[0.01, 0.01, 3.2, 6]} /><meshBasicMaterial color="#ddd" /></mesh>)}
-          </group>
-          <Rain t={t} n={120} area={[8, 8, 6]} center={[0, 4, 1]} />
-        </group>
-      )}
+    <Shell cam={[cam[0] + shake, ...cam.slice(1)]} bg="#2C3038" fog={['#2C3038', 10, 44]} bloom={0.55}>
+      <Lights amb={0.55} sun={1.6} />
+      <Stand w={14} rows={11} position={[0, -0.6, -2.2]} seed="hk" mood="jeer" t={t} thrown={36} />
+      {fansDef.map(([x, hair, skin], i) => <Fan key={i} position={[x, 0, 0]} look={{hair: hair as any, skin: skin as string}} face={i === 1 ? {mouth: 0.9, brow: -0.9, eye: 1.1} : {mouth: 0.15 + 0.1 * Math.sin(t * 3 + i), brow: -0.8, eye: 0.55}} pose={pose(i)} />)}
+      {fansDef.map(([x], i) => <Seat key={i} position={[x, 0, -0.1]} />)}
+      <group position={[0, by, 0.4]} rotation={[0, 0, 0.02 * Math.sin(t * 5)]}>
+        <SignBoard id="banner" text={['CAN UNITED WIN', 'A DAMN GAME?']} w={2.5} h={1.0} position={[0, 0, 0]} stick={false} bg="#FFE23A" fg="#DA291C" />
+        {[-1.2, 1.2].map((x) => <mesh key={x} position={[x, 1.6, 0]}><cylinderGeometry args={[0.01, 0.01, 3.2, 6]} /><meshBasicMaterial color="#ddd" /></mesh>)}
+      </group>
+      {t > 5.0 && t < 6.4 && <mesh position={cupPos} rotation={[cupK * 9, cupK * 5, 0]}><cylinderGeometry args={[0.05, 0.036, 0.13, 10]} /><meshStandardMaterial color="#F4F4F4" /></mesh>}
+      <Rain t={t} n={120} area={[8, 8, 6]} center={[0, 4, 1]} />
     </Shell>
   );
 };
@@ -69,7 +66,7 @@ export const BenchScene: React.FC<{t: number}> = ({t}) => {
   const pan = ({y}: {y: number}) => y;
   const tag = useMemo(() => labelTex('tag', (c, w, h) => { c.fillStyle = '#FFE23A'; c.fillRect(0, 0, w, h); c.fillStyle = '#111'; c.textAlign = 'center'; c.font = '900 120px Arial Black, DejaVu Sans'; c.fillText('£££££', w / 2, 140); }, 512, 200), []);
   const lab = useMemo(() => labelTex('lab', (c, w, h) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.fillStyle = '#C8102E'; c.textAlign = 'center'; c.font = '900 110px Arial Black, DejaVu Sans'; c.fillText('£', w / 2, 140); }, 512, 200), []);
-  const cam = camAt(t, [[8.3, [0, 1.8, 5.2, 0, 1.4, 0, 42]], [E.stadium, [-1.15, 1.25, 3.2, -1.15, 1.0, 0, 38]], [E.bench - 0.1, [1.15, 1.2, 3.2, 1.15, 0.95, 0, 38]], [E.meanwhile, [0, 1.8, 5.2, 0, 1.4, 0, 42]]]);
+  const cam = shotCam(t, [{from: 8.3, a: [0, 1.8, 5.8, 0, 1.4, 0, 44], b: [0, 1.7, 4.6, 0, 1.4, 0, 42]}, {from: E.dropping + 0.4, a: [-2.4, 1.0, 3.0, -1.2, 1.0, 0, 40], b: [-2.0, 1.0, 2.6, -1.2, 1.0, 0, 38]}, {from: E.stadium, a: [-1.15, 1.25, 3.2, -1.15, 1.0, 0, 38], b: [-1.15, 1.2, 2.5, -1.15, 1.0, 0, 34]}, {from: E.bench - 0.3, a: [1.15, 1.2, 3.2, 1.15, 0.95, 0, 38], b: [1.15, 1.15, 2.3, 1.15, 0.95, 0, 32]}, {from: E.meanwhile - 0.4, a: [0, 1.8, 6.0, 0, 1.4, 0, 44], b: [0, 1.8, 4.6, 0, 1.4, 0, 42]}], 14.7);
   return (
     <Shell cam={cam} bg="#3A4258" fog={['#3A4258', 10, 30]} bloom={0.35}>
       <Lights amb={1.2} sun={3.2} sunPos={[3, 7, 5]} /><pointLight position={[0, 3, 3]} intensity={8} color="#FFF3D8" />
@@ -127,11 +124,11 @@ const Clippers: React.FC<{t: number}> = ({t}) => {
 };
 export const FanScene: React.FC<{t: number}> = ({t}) => {
   const grow = kf(t, [[E.meanwhile, 0.15], [E.fiveRow, 0.5], [E.eco, 0.9], [E.head, 1]]);
-  const cam = camAt(t, [[E.meanwhile, [0, 1.7, 5.6, 0, 1.4, 0, 38]], [E.fan, [0, 1.6, 3.8, 0, 1.35, 0, 36]], [E.cutHair - 0.3, [0.2, 1.7, 3.0, 0.2, 1.75, 0, 34]], [E.fiveRow, [0, 1.6, 4.2, 0, 1.7, 0, 38]], [E.eco, [0, 2.6, 7.2, 0, 2.2, 0, 40]], [E.head, [0, 2.4, 8.2, 0, 2.4, 0, 42]]]);
+  const cam = shotCam(t, [{from: 14.7, a: [-3, 1.8, 7.0, 0, 1.6, 0, 40], b: [-1.5, 1.7, 5.6, 0, 1.5, 0, 38]}, {from: E.fan, a: [0, 1.55, 3.6, 0, 1.35, 0, 36], b: [0, 1.6, 3.0, 0, 1.45, 0, 34]}, {from: E.cutHair - 0.5, a: [0.25, 1.9, 2.6, 0.2, 2.0, 0, 32], b: [0.25, 2.0, 2.2, 0.2, 2.1, 0, 30]}, {from: E.cutHair + 1.0, a: [0, 1.7, 2.4, 0, 1.5, 0, 36], b: [0, 1.6, 2.0, 0, 1.4, 0, 34]}, {from: E.fiveRow + 0.3, a: [0, 1.9, 4.8, 0, 2.0, 0, 40], b: [0, 2.2, 5.8, 0, 2.2, 0, 42]}, {from: E.eco - 0.2, a: [0.5, 3.0, 3.2, 0, 3.0, 0, 34], b: [0.3, 3.1, 2.8, 0, 3.1, 0, 32]}, {from: E.eco + 1.0, a: [0, 2.6, 8.2, 0, 2.4, 0, 44], b: [0, 2.6, 10.4, 0, 2.4, 0, 46]}], 24.3);
   return (
     <Shell cam={cam} bg="#242831" fog={['#242831', 9, 34]} bloom={0.4}>
       <Lights amb={0.55} sun={1.8} sunPos={[4, 9, 6]} />
-      <Stand w={14} rows={8} position={[0, -1.0, -3.3]} seed="f1" mood="sad" />
+      <Stand w={14} rows={8} position={[0, -1.0, -3.3]} seed="f1" mood="jeer" t={t} thrown={20} />
       <Seat position={[0, 0, -0.05]} />
       <AfroFan t={t} grow={grow} face={{mouth: t > E.cutHair + 1.2 && t < E.cutHair + 2.2 ? 0.3 : 0.1, brow: t > E.cutHair + 1.2 ? 1 : 0.2, eye: t > E.cutHair + 1.2 ? 0.7 : 0.9}} />
       {t > E.cutHair - 0.8 && t < E.cutHair + 2.4 && <Clippers t={t} />}

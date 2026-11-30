@@ -6,41 +6,51 @@ import {AdBoards, Ball, Crowd, Fan, Goal, Lights, Pitch, Rain} from './World';
 import {AfroFan} from './Scenes1';
 import {Shell} from './Shell';
 import {Stand, Floodlight, CornerFlag, Dugout, LedBoards, BigScreen} from './Stadium';
-import {E, back, c01, camAt, kf, lerp, sm} from './events';
+import {E, back, c01, camAt, kf, lerp, sm, shotCam} from './events';
 
 const BLUE = {kit: '#2D6CDF', shorts: '#FFFFFF', socks: '#2D6CDF', hair: 'short' as const};
 const face2 = (a: [number, number, number], b: [number, number, number]) => Math.atan2(b[0] - a[0], b[2] - a[2]);
 
 /* ---------------- S3: pointless passing triangle, Bruno directing airport traffic ---------------- */
-const P: [number, number, number][] = [[0, 0, -3.4], [-1.9, 0, 0], [1.9, 0, 0], [0, 0, 3.4]];
+const P: [number, number, number][] = [[0, 0, -4.2], [-3.2, 0, 0.2], [3.2, 0, 0.2], [0, 0, 4.4]];
 const SEQ = [0, 1, 2, 0, 3, 1, 2, 3, 0, 2, 1, 3];
 export const PassScene: React.FC<{t: number}> = ({t}) => {
   const steal = t > E.lose;
-  const PER = 0.75, tt = Math.max(0, t - 34.4), idx = Math.floor(tt / PER), ph = (tt / PER) % 1, a = P[SEQ[idx % SEQ.length]], b = P[SEQ[(idx + 1) % SEQ.length]];
+  const PER = 0.78, T0 = 34.2, tt = Math.max(0, t - T0), k = Math.floor(tt / PER), u = (tt / PER) % 1;
   const bruno = t > E.bruno - 0.2;
-  let bp: [number, number, number] = [lerp(a[0], b[0], sm(ph)), 0.11 + 0.5 * Math.sin(ph * Math.PI) * 0.3, lerp(a[2], b[2], sm(ph))];
-  if (steal) { const k = sm(c01((t - E.lose) / 0.5)); bp = [lerp(bp[0], 7, k), 0.11, lerp(bp[2], 2, k)]; }
-  if (bruno) { const k = c01((t - (E.bruno - 0.2)) / 3.0); bp = [lerp(7, 9.5, k), 0.11 + Math.abs(Math.sin(k * 9)) * 0.1 * (1 - k), lerp(2, -12, k)]; }
+  const passer = SEQ[k % SEQ.length], recv = SEQ[(k + 1) % SEQ.length];
+  const dirOf = (a: [number, number, number], b: [number, number, number]) => { const dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz) || 1; return [dx / L, dz / L] as [number, number]; };
+  const foot = (p: [number, number, number], d: [number, number]): [number, number, number] => [p[0] + d[0] * 0.42, 0.11, p[2] + d[1] * 0.42];
+  const dPR = dirOf(P[passer], P[recv]), pf = foot(P[passer], dPR), rf = foot(P[recv], dirOf(P[recv], P[passer]).map((v) => -v) as [number, number]);
+  const rolling = c01((u - 0.3) / 0.62), ease = 1 - Math.pow(1 - rolling, 2.2);
+  let bp: [number, number, number] = u < 0.3 ? [pf[0] + (u / 0.3) * 0.0, 0.11, pf[2]] : [lerp(pf[0], rf[0], ease), 0.11 + 0.025 * Math.sin(Math.min(1, rolling * 1.6) * Math.PI), lerp(pf[2], rf[2], ease)];
+  if (steal) { const q = sm(c01((t - E.lose) / 0.5)); bp = [lerp(bp[0], 7, q), 0.11, lerp(bp[2], 2, q)]; }
+  if (bruno) { const q = c01((t - (E.bruno - 0.2)) / 3.0); bp = [lerp(7, 9.5, q), 0.11, lerp(2, -12, q)]; }
   const mates: Look[] = [KITS.fernandes, KITS.maguire, KITS.mate1, KITS.mate2];
-  const cam = bruno ? camAt(t, [[E.bruno - 0.2, [1.0, 1.7, 4.6, -0.2, 1.5, 0, 34]], [E.arms, [0.5, 1.55, 3.0, -0.1, 1.5, 0, 34]], [47.6, [0.4, 1.6, 3.8, 0, 1.5, 0, 34]]]) : camAt(t, [[33.8, [9, 11, 12, 0, 0, 0, 44]], [E.eighty, [7, 8, 9.5, 0, 0.3, 0, 46]], [E.sideways, [-6, 6.5, 8, 0, 0.3, 0, 48]], [E.lose, [6, 6, 8, 3, 0.3, 1, 48]], [E.bruno - 0.2, [5, 5, 7, 4, 0.3, 1, 48]]]);
+  const cam = bruno ? camAt(t, [[E.bruno - 0.2, [1.0, 1.7, 4.6, -0.2, 1.5, 0, 34]], [E.arms, [0.5, 1.55, 3.0, -0.1, 1.5, 0, 34]], [47.6, [0.4, 1.6, 3.8, 0, 1.5, 0, 34]]]) : shotCam(t, [{from: 33.8, a: [9, 11, 12, 0, 0, 0, 44], b: [7, 8, 9.5, 0, 0.3, 0, 46]}, {from: 35.4, a: [-4.2, 1.5, 3.2, 0, 0.6, -0.5, 40], b: [-3.6, 1.4, 2.6, 0.5, 0.5, -0.5, 38]}, {from: 37.0, a: [3.2, 4.5, 5.5, 0, 0.4, 0, 46], b: [-3.4, 4.0, 5.0, 0, 0.4, 0, 46]}, {from: E.sideways, a: [-6, 6.5, 8, 0, 0.3, 0, 48], b: [-3.5, 5.5, 6.5, 0, 0.3, 0, 46]}, {from: E.backwards + 0.4, a: [1.0, 1.1, -7.6, 0, 0.6, -2.5, 46], b: [0.4, 1.1, -6.6, 0, 0.6, -2.5, 44]}, {from: E.lose - 0.3, a: [6, 6, 8, 3, 0.3, 1, 48], b: [5, 5, 7, 4, 0.3, 1, 48]}], E.bruno - 0.2);
   const flail = Math.sin(t * 9), flail2 = Math.sin(t * 8 + 1.7);
+  const playerPose = (i: number): Pose => {
+    if (i === passer) { const hip = u < 0.22 ? 0.9 * sm(u / 0.22) : u < 0.34 ? lerp(0.9, -1.0, sm((u - 0.22) / 0.12)) : lerp(-1.0, 0, sm(c01((u - 0.34) / 0.3))); const w = u < 0.22 ? sm(u / 0.22) : 1 - sm(c01((u - 0.22) / 0.2)); return {rHip: hip, rKnee: u < 0.22 ? 1.0 * sm(u / 0.22) : u < 0.34 ? lerp(1.0, 0.15, sm((u - 0.22) / 0.12)) : 0.15, lHip: -0.1, lKnee: 0.15, lSh: [0.4 * w, 0.3], rSh: [-0.5 * w, 0.3], lean: -0.05 * w}; }
+    if (i === recv) { const c = sm(c01((u - 0.72) / 0.2)); return {rHip: -0.7 * c, rKnee: 0.3 * c, lKnee: 0.2, lSh: [-0.2, 0.5], rSh: [-0.2, 0.5], lean: 0.08 * c}; }
+    return gait(t * 6 + i * 2, 0.3, 0.07);
+  };
   return (
-    <Shell cam={cam} bg="#223A52" fog={['#2B4A66', 30, 110]} bloom={0.5}>
+    <Shell cam={cam} bg="#223A52" fog={['#2B4A66', 40, 140]} bloom={0.5}>
       <Lights amb={0.75} sun={2.6} sunPos={[6, 18, 6]} warm />
       <Pitch />
-      <Stand w={34} rows={12} position={[-38, 0, 0]} rotY={Math.PI / 2} seed="pa" roof /><Stand w={34} rows={12} position={[38, 0, 0]} rotY={-Math.PI / 2} seed="pb" roof /><Stand w={24} rows={12} position={[0, 0, -58]} rotY={0} seed="pc" roof />
+      <Stand w={34} rows={12} position={[-38, 0, 0]} rotY={Math.PI / 2} seed="pa" roof mood="jeer" t={t} thrown={12} /><Stand w={34} rows={12} position={[38, 0, 0]} rotY={-Math.PI / 2} seed="pb" roof mood="jeer" t={t} /><Stand w={24} rows={12} position={[0, 0, -58]} rotY={0} seed="pc" roof mood="jeer" t={t} />
       <LedBoards len={60} position={[-35, 0, -10]} rotY={Math.PI / 2} t={t} /><LedBoards len={60} position={[35, 0, -10]} rotY={-Math.PI / 2} t={t} /><LedBoards len={50} position={[0, 0, -54.5]} rotY={0} t={t} />
       <Floodlight position={[-40, 0, -50]} /><Floodlight position={[40, 0, -50]} /><Dugout position={[-33, 0, 6]} rotY={Math.PI / 2} /><CornerFlag position={[-34, 0, -52]} /><CornerFlag position={[34, 0, -52]} />
-      {!bruno && P.map((pos, i) => { const nxt = P[SEQ[(Math.floor(tt / PER) + 1) % SEQ.length]]; return <Player key={i} look={mates[i]} position={pos} rotY={face2(pos, [bp[0], 0, bp[2]])} scale={1} pose={gait(t * 5 + i * 2, 0.3, 0.08)} face={{mouth: 0.05}} />; })}
-      {!bruno && [[7, 0, 2], [5.5, 0, -6]].map((pos, i) => <Player key={`o${i}`} look={{...BLUE, skin: i ? '#6E4A30' : '#E6B793'}} position={(steal ? [lerp(pos[0], 5.2, sm(c01((t - 40.2) / 0.8))), 0, lerp(pos[2], pos[2] * 0.5 + 2, sm(c01((t - 40.2) / 0.8)))] : pos) as [number, number, number]} rotY={-1.2} pose={gait(t * 7 + i * 3, 0.7, 0.14)} />)}
+      {!bruno && P.map((pos, i) => <Player key={i} look={mates[i]} position={pos} rotY={face2(pos, [bp[0], 0, bp[2]])} pose={playerPose(i)} face={{mouth: 0.05, brow: 0.2}} />)}
+      {!bruno && ([[7, 0, 2], [5.5, 0, -6]] as [number, number, number][]).map((pos, i) => <Player key={`o${i}`} look={{...BLUE, skin: i ? '#6E4A30' : '#E6B793'}} position={(steal ? [lerp(pos[0], 5.2, sm(c01((t - 40.2) / 0.8))), 0, lerp(pos[2], pos[2] * 0.5 + 2, sm(c01((t - 40.2) / 0.8)))] : pos) as [number, number, number]} rotY={-1.2} pose={gait(t * 7 + i * 3, 0.7, 0.14)} />)}
       {bruno && (
         <group>
-          <Player look={KITS.fernandes} position={[0, 0, 0]} rotY={0.1 * Math.sin(t * 3)} wandL wandR pose={{lSh: [-2.5 + 0.5 * flail, 0.5 + 0.25 * flail2], lEl: 0.4 + 0.3 * flail2, rSh: [-2.4 + 0.5 * flail2, 0.5 - 0.2 * flail], rEl: 0.4 + 0.3 * flail, lean: 0.06 * flail, headNod: -0.1}} face={{mouth: 0.9, brow: 1, eye: 1.15}} />
+          <Player look={KITS.fernandes} position={[0, 0, 0]} rotY={0.1 * Math.sin(t * 3)} wandL wandR pose={{lSh: [-2.5 + 0.5 * flail, 0.5 + 0.25 * flail2], lEl: 0.4 + 0.3 * flail2, rSh: [-2.4 + 0.5 * flail2, 0.5 - 0.2 * flail], rEl: 0.4 + 0.3 * flail, lean: 0.06 * flail, headNod: -0.1, fistL: 1, fistR: 1}} face={{mouth: 0.9, brow: 1, eye: 1.15}} />
           <Player look={{skin: '#E2B089', hair: 'short', hairColor: '#111', kit: '#F2D200', shorts: '#111', socks: '#111'}} position={[-1.8, 0, -6]} rotY={0.5} pose={{lean: 0.04, rSh: [-1.2, 0.2], rEl: 1.4}} face={{mouth: 0.05, brow: -0.2, eye: 0.6}} />
           <Player look={{...BLUE, skin: '#D9A07A'}} position={[3.2, 0, -4]} rotY={-0.6} pose={gait(t * 4, 0.2, 0.03)} />
         </group>
       )}
-      <Ball position={bp} spin={t * 7} />
+      <Ball position={bp} spin={t * 9} />
       {bruno && <mesh position={[bp[0], 0.01, bp[2]]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.16, 0.2, 20]} /><meshBasicMaterial color="#FF8A1E" /></mesh>}
     </Shell>
   );
@@ -128,10 +138,10 @@ export const PressScene: React.FC<{t: number; w?: number; h?: number; split?: bo
       <mesh position={[0, 0.4, 0.55]} castShadow><boxGeometry args={[3.2, 0.8, 0.9]} /><meshStandardMaterial color="#F2F2F4" roughness={0.9} /></mesh>
       <mesh position={[0, 0.82, 0.55]}><boxGeometry args={[3.3, 0.04, 1.0]} /><meshStandardMaterial color="#2A2A30" /></mesh>
       {[-0.5, 0.15, 0.7].map((x, i) => <group key={i} position={[x, 0.84, 0.75]}><mesh position={[0, 0.1, 0]}><cylinderGeometry args={[0.012, 0.012, 0.2, 6]} /><meshStandardMaterial color="#111" /></mesh><mesh position={[0, 0.22, 0]}><sphereGeometry args={[0.035, 10, 8]} /><meshStandardMaterial color="#222" /></mesh></group>)}
-      <Fan look={{skin: '#E5B896', hair: 'short', hairColor: '#A2A2A8', kit: '#1B1F2A', shorts: '#1B1F2A', socks: '#111'}} position={[0, 0, 0]} pose={{hipY: -0.42, lHip: -1.5, rHip: -1.5, lKnee: 1.5, rKnee: 1.5, lSh: [-0.5, 0.15], rSh: [-0.5, 0.15], lEl: 1.4, rEl: 1.4, lean: -0.03}} face={{mouth, brow: -0.15, eye: 0.62}} />
+      <Fan look={{skin: '#E2B08E', hair: 'buzz', hairColor: '#6A6A70', stubble: true, kit: '#12192E', shorts: '#12192E', socks: '#111', iris: '#3A2A1A'}} position={[0, 0, 0]} pose={{hipY: -0.42, lHip: -1.5, rHip: -1.5, lKnee: 1.5, rKnee: 1.5, lSh: [-0.5, 0.15], rSh: [-0.5, 0.15], lEl: 1.4, rEl: 1.4, lean: -0.03}} face={{mouth, brow: -0.15, eye: 0.62}} />
       {split && <group />}
       <pointLight position={[0, 2.4, 2]} intensity={6} color="#CFE0FF" />
-      <mesh position={[0, 0.84, 0.99]}><boxGeometry args={[0.7, 0.01, 0.2]} /><meshStandardMaterial color="#fff" /></mesh>
+      <mesh position={[0, 0.5, 1.012]}><planeGeometry args={[1.5, 0.3]} /><meshBasicMaterial map={useMemo(() => labelTex('plate', (c, w, h) => { c.fillStyle = '#111'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '900 64px Arial Black, DejaVu Sans'; c.fillText('POCHETTINO', w / 2, 76); c.fillStyle = '#DA291C'; c.fillRect(0, h - 12, w, 12); }, 512, 110), [])} /></mesh>
       {[-1.2, -0.55, 0.55, 1.25].map((x, i) => <group key={i} position={[x, 0.25, 2.2 + (i % 2) * 0.4]} scale={1.25}><mesh position={[0, 0.9, 0]}><sphereGeometry args={[0.17, 14, 12]} /><meshStandardMaterial color={['#2A1B12', '#6A4A2A', '#111', '#B79A6A'][i]} roughness={0.95} /></mesh><mesh position={[0, 0.45, 0]}><capsuleGeometry args={[0.24, 0.5, 6, 12]} /><meshStandardMaterial color={['#222', '#34495E', '#5A2A2A', '#2A3A2A'][i]} /></mesh><mesh position={[(i % 2 ? -1 : 1) * 0.22, 1.1, 0.1]}><boxGeometry args={[0.2, 0.14, 0.12]} /><meshStandardMaterial color="#111" /></mesh>{(Math.floor(t * 9 + i * 3) % 7 === 0) && <mesh position={[(i % 2 ? -1 : 1) * 0.22, 1.1, 0.0]}><sphereGeometry args={[0.1, 10, 8]} /><meshBasicMaterial color="#fff" /></mesh>}</group>)}
     </Shell>
   );

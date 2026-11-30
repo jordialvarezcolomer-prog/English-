@@ -4,7 +4,7 @@ import {random} from 'remotion';
 import {labelTex, Player, Pose, KITS, gait} from './Rig';
 import {Lights} from './World';
 import {Shell} from './Shell';
-import {E, back, c01, camAt, kf, lerp, sm} from './events';
+import {E, back, c01, camAt, kf, lerp, sm, shotCam} from './events';
 
 /* ---------- detailed Man Utd-style dressing room (generic red/black, no crest) ---------- */
 export const DressingRoom: React.FC<{t: number; tv?: 'glitch' | 'board'; z0?: number}> = ({t, tv = 'board'}) => {
@@ -50,7 +50,7 @@ export const DressingRoom: React.FC<{t: number; tv?: 'glitch' | 'board'; z0?: nu
 };
 const seated: Pose = {hipY: -0.42, lHip: -1.5, rHip: -1.5, lKnee: 1.5, rKnee: 1.5};
 export const HookRoom: React.FC<{t: number}> = ({t}) => {
-  const cam = camAt(t, [[0, [-0.7, 1.18, 1.55, -0.7, 1.16, -1.8, 30]], [0.9, [-0.5, 1.2, 1.5, -0.45, 1.18, -1.8, 30]], [1.2, [0.1, 1.2, 1.7, 0.05, 1.18, -1.8, 30]], [2.0, [0.15, 1.3, 2.0, 0.05, 1.3, -1.8, 34]], [3.1, [0.0, 1.6, 4.2, 0, 1.55, -1.8, 44]]]);
+  const cam = shotCam(t, [{from: 0, a: [-0.7, 1.2, 1.7, -0.7, 1.16, -1.8, 28], b: [-0.68, 1.2, 1.35, -0.7, 1.16, -1.8, 27]}, {from: 0.75, a: [0.05, 1.12, 1.6, 0, 1.08, -1.8, 28], b: [0.05, 1.1, 1.3, 0, 1.05, -1.8, 27]}, {from: 1.5, a: [0.85, 1.25, 1.7, 0.75, 1.18, -1.8, 28], b: [0.8, 1.25, 1.35, 0.75, 1.18, -1.8, 27]}, {from: 2.2, a: [0.0, 1.5, 1.6, 0, 1.6, -1.8, 46], b: [0.0, 1.7, 4.8, 0, 1.7, -1.8, 46]}], 3.0);
   const hf = t > 0.9 ? 0 : 1;
   return (
     <Shell cam={cam} bg="#0C0C10" fog={['#0C0C10', 8, 22]} bloom={0.55}>

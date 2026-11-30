@@ -20,21 +20,36 @@ export const Lights: React.FC<{key1?: number; warm?: boolean; shadow?: boolean; 
   </>
 );
 
-const grassTex = () => labelTex('grass', (c, w, h) => {
-  for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? '#2F8F3A' : '#3AA046'; c.fillRect(0, (h / 16) * i, w, h / 16 + 1); }
-  for (let i = 0; i < 14000; i++) { c.fillStyle = `rgba(${20 + Math.random() * 30},${90 + Math.random() * 60},${30 + Math.random() * 30},${0.12 + Math.random() * 0.12})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 5 + Math.random() * 5); }
-  c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineWidth = 9;
-  c.strokeRect(40, 40, w - 80, h - 80); c.beginPath(); c.moveTo(40, h / 2); c.lineTo(w - 40, h / 2); c.stroke();
-  c.beginPath(); c.arc(w / 2, h / 2, 190, 0, 6.283); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.arc(w / 2, h / 2, 12, 0, 6.283); c.fill();
-  for (const y0 of [40, h - 40]) { const d = y0 < h / 2 ? 1 : -1; c.strokeRect(w / 2 - 330, d > 0 ? 40 : h - 40 - 330, 660, 330); c.strokeRect(w / 2 - 150, d > 0 ? 40 : h - 40 - 120, 300, 120); }
-}, 1024, 1536);
-/** pitch: x width 68 (-34..34), z length 105 (-52..52). Pitch long axis = z. */
+const lcg = (seed: number) => { let x = seed; return () => { x = (x * 1664525 + 1013904223) % 4294967296; return x / 4294967296; }; };
+const makeGrass = () => {
+  const w = 1536, h = 2304, r = lcg(7);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d')!;
+  const bc = document.createElement('canvas'); bc.width = w; bc.height = h; const b = bc.getContext('2d')!; b.fillStyle = '#808080'; b.fillRect(0, 0, w, h);
+  const stripes = 21;
+  for (let i = 0; i < stripes; i++) { const g = c.createLinearGradient(0, 0, w, 0); const hi = i % 2 ? '#3F9A3C' : '#2F7F31'; g.addColorStop(0, hi); g.addColorStop(1, hi); c.fillStyle = hi; c.fillRect(0, (h / stripes) * i, w, h / stripes + 1); const e = c.createLinearGradient(0, (h / stripes) * i, 0, (h / stripes) * (i + 1)); e.addColorStop(0, 'rgba(0,0,0,.07)'); e.addColorStop(0.5, 'rgba(255,255,255,.03)'); e.addColorStop(1, 'rgba(0,0,0,.07)'); c.fillStyle = e; c.fillRect(0, (h / stripes) * i, w, h / stripes); }
+  for (let i = 0; i < 520; i++) { const x = r() * w, y = r() * h, rad = 40 + r() * 170; const g = c.createRadialGradient(x, y, 0, x, y, rad); const dark = r() > 0.5; g.addColorStop(0, dark ? 'rgba(10,50,16,.18)' : 'rgba(150,200,80,.12)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
+  for (let i = 0; i < 90000; i++) { const x = r() * w, y = r() * h, len = 4 + r() * 9, a = (r() - 0.5) * 0.5 + Math.PI / 2; const tone = r(); c.strokeStyle = tone > 0.66 ? `rgba(${70 + r() * 40},${150 + r() * 50},${50 + r() * 30},.55)` : tone > 0.33 ? `rgba(${20 + r() * 20},${80 + r() * 40},${28 + r() * 20},.5)` : `rgba(${120 + r() * 40},${180 + r() * 40},${70 + r() * 30},.35)`; c.lineWidth = 1 + r() * 0.8; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * len, y - Math.sin(a) * len); c.stroke(); if (i % 3 === 0) { b.strokeStyle = r() > 0.5 ? 'rgba(255,255,255,.5)' : 'rgba(0,0,0,.5)'; b.lineWidth = 1.2; b.beginPath(); b.moveTo(x, y); b.lineTo(x + Math.cos(a) * len, y - Math.sin(a) * len); b.stroke(); } }
+  const wear = (x: number, y: number, rx: number, ry: number) => { const g = c.createRadialGradient(x, y, 0, x, y, rx); g.addColorStop(0, 'rgba(96,78,40,.5)'); g.addColorStop(0.6, 'rgba(110,100,50,.22)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.save(); c.translate(x, y); c.scale(1, ry / rx); c.translate(-x, -y); c.fillStyle = g; c.fillRect(x - rx, y - rx, rx * 2, rx * 2); c.restore(); };
+  wear(w / 2, 150, 260, 140); wear(w / 2, h - 150, 260, 140); wear(w / 2, h / 2, 120, 120); wear(260, h / 2, 150, 300); wear(w - 260, h / 2, 150, 300);
+  c.lineCap = 'round'; c.strokeStyle = 'rgba(245,245,240,.95)'; c.lineWidth = 10;
+  const line = (f: () => void) => { c.beginPath(); f(); c.stroke(); };
+  line(() => c.rect(46, 46, w - 92, h - 92)); line(() => { c.moveTo(46, h / 2); c.lineTo(w - 46, h / 2); }); line(() => c.arc(w / 2, h / 2, 210, 0, 6.283));
+  for (const top of [true, false]) { const y0 = top ? 46 : h - 46, d = top ? 1 : -1; line(() => c.rect(w / 2 - 370, top ? y0 : y0 - 370, 740, 370)); line(() => c.rect(w / 2 - 165, top ? y0 : y0 - 130, 330, 130)); line(() => c.arc(w / 2, y0 + d * 250, 210, top ? 0.64 : Math.PI + 0.64, top ? 2.5 : Math.PI + 2.5)); c.fillStyle = '#F4F4EE'; c.beginPath(); c.arc(w / 2, y0 + d * 250, 11, 0, 6.283); c.fill(); }
+  c.fillStyle = '#F4F4EE'; c.beginPath(); c.arc(w / 2, h / 2, 13, 0, 6.283); c.fill();
+  c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 26000; i++) { c.fillStyle = `rgba(0,0,0,${0.1 + r() * 0.25})`; c.fillRect(r() * w, r() * h, 1 + r() * 2, 2 + r() * 5); } c.globalCompositeOperation = 'source-over';
+  const bg = c.createLinearGradient(0, 0, w, 0); bg.addColorStop(0, 'rgba(0,20,0,.22)'); bg.addColorStop(0.12, 'rgba(0,0,0,0)'); bg.addColorStop(0.88, 'rgba(0,0,0,0)'); bg.addColorStop(1, 'rgba(0,20,0,.22)'); c.fillStyle = bg; c.fillRect(0, 0, w, h);
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.wrapS = tx.wrapT = THREE.ClampToEdgeWrapping;
+  const bm = new THREE.CanvasTexture(bc); bm.anisotropy = 8;
+  return {tx, bm};
+};
+let GRASS: ReturnType<typeof makeGrass> | null = null;
+/** pitch: x width 68 (-34..34), z length 105 (-52..52). Pitch long axis = z. Painted lines, mow stripes, worn goalmouths, blade-level bump. */
 export const Pitch: React.FC<{lit?: number}> = ({lit = 1}) => {
-  const tx = useMemo(grassTex, []);
+  const g = useMemo(() => (GRASS ??= makeGrass()), []);
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[68, 105]} /><meshStandardMaterial map={tx} roughness={0.95} color={new THREE.Color().setScalar(lit)} /></mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}><planeGeometry args={[400, 400]} /><meshStandardMaterial color="#1B5E25" /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[68, 105]} /><meshStandardMaterial map={g.tx} bumpMap={g.bm} bumpScale={1.4} roughness={0.96} color={new THREE.Color().setScalar(lit)} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}><planeGeometry args={[400, 400]} /><meshStandardMaterial color="#1E5C27" roughness={1} /></mesh>
     </group>
   );
 };
@@ -47,8 +62,20 @@ export const Goal: React.FC<{position?: [number, number, number]; rotY?: number}
     <mesh position={[3.66, 1.22, -0.7]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[1.4, 2.44, 4, 8]} /><meshBasicMaterial color="#fff" wireframe transparent opacity={0.35} /></mesh>
   </group>
 );
-export const Ball: React.FC<{position: [number, number, number]; spin?: number}> = ({position, spin = 0}) => (
-  <mesh position={position} rotation={[spin, spin * 0.7, 0]} castShadow><icosahedronGeometry args={[0.11, 1]} /><meshStandardMaterial color="#fff" roughness={0.4} flatShading /></mesh>
+let BALLGEO: THREE.BufferGeometry | null = null;
+const ballGeo = () => {
+  if (BALLGEO) return BALLGEO;
+  const g = new THREE.IcosahedronGeometry(1, 2).toNonIndexed(); const pos = g.attributes.position, col = new Float32Array(pos.count * 3), nor = new Float32Array(pos.count * 3);
+  const ico = new THREE.IcosahedronGeometry(1, 0), vs: THREE.Vector3[] = []; for (let i = 0; i < ico.attributes.position.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(ico.attributes.position, i); if (!vs.some((q) => q.distanceTo(v) < 1e-3)) vs.push(v); }
+  for (let f = 0; f < pos.count; f += 3) {
+    const cen = new THREE.Vector3(); for (let k = 0; k < 3; k++) cen.add(new THREE.Vector3().fromBufferAttribute(pos, f + k)); cen.normalize();
+    const d = Math.min(...vs.map((q) => q.angleTo(cen))), dark = d < 0.37, mid = d >= 0.37 && d < 0.43;
+    for (let k = 0; k < 3; k++) { const v = new THREE.Vector3().fromBufferAttribute(pos, f + k).normalize(); nor.set([v.x, v.y, v.z], (f + k) * 3); const c = dark ? 0.06 : mid ? 0.55 : 0.97; col.set([c, c, c], (f + k) * 3); }
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); return (BALLGEO = g);
+};
+export const Ball: React.FC<{position: [number, number, number]; spin?: number; spinAxis?: [number, number, number]}> = ({position, spin = 0, spinAxis = [1, 0, 0.4]}) => (
+  <group position={position}><mesh rotation={new THREE.Euler(spin * spinAxis[0], spin * 0.6, spin * spinAxis[2])} scale={0.11} castShadow geometry={ballGeo()}><meshStandardMaterial vertexColors roughness={0.32} metalness={0.05} /></mesh></group>
 );
 export const AdBoards: React.FC<{len?: number; z?: number; offset?: number; rotY?: number; x?: number; txt?: string}> = ({len = 40, z = 0, rotY = 0, x = 0, offset = 0, txt = 'THEATRE OF NIGHTMARES'}) => {
   const tx = useMemo(() => labelTex('led' + txt, (c, w, h) => { c.fillStyle = '#12060A'; c.fillRect(0, 0, w, h); c.fillStyle = '#FFE066'; c.font = '900 120px Arial Black, DejaVu Sans, sans-serif'; c.textAlign = 'center'; c.fillText(txt, w / 2, 160); c.strokeStyle = '#C8102E'; c.lineWidth = 12; c.strokeRect(6, 6, w - 12, h - 12); }, 1536, 220), [txt]);

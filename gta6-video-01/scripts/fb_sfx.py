@@ -50,6 +50,11 @@ add(S, 0.0, whoosh(1.5, 150, 900), 0.3)
 # hook
 add(S, 2.1, static(0.7), 0.7); add(S, 2.45, scratch(), 1.0); add(S, 2.7, groan(1.9), 0.9); add(S, 4.2, thump(60, 0.3), 1.1); add(S, 4.55, thump(80, 0.2), 0.7)
 for t in np.arange(0.2, 3.0, 0.04): pass
+def roar(d, lo=250, hi=1900, am=3.0):
+    n = int(d * sr); x = T(d); base = bp(noise(d), lo, hi) * (0.6 + 0.4 * np.sin(2 * np.pi * am * x + 1)); voc = sum(np.sin(2 * np.pi * np.cumsum(190 * (1 + 0.04 * np.sin(2 * np.pi * (2 + k) * x)) * (1 + 0.31 * k)) / sr) for k in range(4)); voc = bp(voc, 300, 1500) * 0.35 * (0.5 + 0.5 * np.sin(2 * np.pi * 1.7 * x))
+    return (base + voc) * np.minimum(1, x / 0.3) * np.minimum(1, (d - x) / 0.5)
+add(S, 3.0, roar(5.2) , 0.9); add(S, 3.2, boo(2.4), 0.55); add(S, 5.2, gasp(0.8), 0.5)
+for k in range(9): add(S, 3.2 + k * 0.55 + (k % 3) * 0.07, whoosh(0.35, 400, 1600, True), 0.35); add(S, 3.8 + k * 0.5, ding(2300 + 200 * (k % 3), 0.18), 0.25)
 # loss counter ticks
 for i in range(5): add(S, 10.1 + i * 0.5, ding(330 if i in (1, 4) else 247, 0.25), 0.6); add(S, 10.1 + i * 0.5, thump(110, 0.12), 0.5)
 add(S, 14.2, sadtrombone(), 0.65)
@@ -76,24 +81,38 @@ add(S, 57.25, stamp(), 1.3); add(S, 57.3, crack() * 0.5, 0.6); add(S, 58.2, gasp
 add(S, 60.1, whistle(0.3), 0.8); add(S, 60.5, whistle(0.3), 0.8); add(S, 60.9, whistle(0.7), 0.8); add(S, 61.2, groan(1.4), 0.5)
 t = 62.0
 while t < 71.0: add(S, t, shutter(), 0.7 + 0.3 * rng.random()); t += 0.12 + rng.random() * 0.45
-add(S, 66.75, ding(784, 0.6), 0.7); add(S, 68.2, whoosh(0.3), 0.5); add(S, 70.8, boing(), 0.5); add(S, 71.3, ding(523, 0.5), 0.6)
+add(S, 67.05, ding(784, 0.6), 0.7); add(S, 68.2, whoosh(0.3), 0.5); add(S, 70.9, boing(), 0.5); add(S, 71.3, ding(523, 0.5), 0.6)
 add(S, 0.0, lp(noise(D['dur'] + 2), 600) * 0.012, 1.0)   # distant stadium rumble
-# ---- music: pizzicato mockumentary, gated on punchlines
-Mu = np.zeros(N); BPM = 112; beat = 60 / BPM
-bass = [48, 55, 50, 55, 53, 55, 50, 55]; mel = [72, 76, 79, 76, 74, 77, 81, 77]
+# ---- music: mocking oom-pah + nasal kazoo taunt, gated on punchlines
+Mu = np.zeros(N); BPM = 126; beat = 60 / BPM
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
-def pluck(f, d=0.28, tri=False):
-    x = T(d); w = np.sin(2 * np.pi * f * x) + 0.5 * np.sin(2 * np.pi * 2 * f * x) + 0.25 * np.sin(2 * np.pi * 3 * f * x)
-    return w * np.exp(-x * 14) * 0.5
-for k in range(int(D['dur'] / (beat / 2)) + 4):
-    t = k * beat / 2
-    if k % 2 == 0: add(Mu, t, pluck(hz(bass[(k // 2) % 8]), 0.3), 0.9)
-    elif True: add(Mu, t, pluck(hz(mel[(k // 2) % 8] - 12), 0.2) * 0.5, 0.7)
-    if k % 8 == 6: add(Mu, t, pluck(hz(mel[(k // 8) % 8]), 0.35), 0.8)
-CUTS = [(2.4, 3.9), (19.5, 20.6), (30.4, 33.9), (41.0, 42.4), (52.6, 55.2), (57.2, 59.4), (66.7, 68.3), (71.3, 99)]
+def tuba(f, d=0.26):
+    x = T(d); w = np.sign(np.sin(2 * np.pi * f * x)) * 0.5 + np.sin(2 * np.pi * f * x); return lp(w, 700) * np.exp(-x * 9) * 0.8
+def brass(f, d=0.14):
+    x = T(d); w = sum(np.sin(2 * np.pi * f * m * x) / m for m in (1, 2, 3, 4)); return bp(w, 400, 2200) * np.exp(-x * 18) * 0.5
+def kazoo(f, d=0.22, vib=1.0):
+    x = T(d); fr = f * (1 + 0.012 * vib * np.sin(2 * np.pi * 6.5 * x)); w = ((np.cumsum(fr) / sr) % 1.0 - 0.5) * 2; w = bp(w, 500, 1700) * 1.6 + bp(w, 1700, 3200) * 0.5; return w * env(len(x), 0.012, 0.06) * 0.6
+def slidewhistle(up=False, d=0.6):
+    x = T(d); f = (700 + 1500 * x / d) if up else (2200 - 1500 * x / d); return np.sin(2 * np.pi * np.cumsum(f) / sr) * 0.32 * env(len(x), 0.02, 0.08)
+CH = [(48, 55), (55, 50), (53, 48), (55, 43)]   # bass root / fifth per bar: C G F G (low)
+RIFF = [79, 76, None, 79, 79, 76, None, None]   # nyah-nyah taunt
+bars = int(D['dur'] / (4 * beat)) + 2
+for bar in range(bars):
+    r, fth = CH[bar % 4]; t0 = bar * 4 * beat
+    for bt in range(4):
+        t = t0 + bt * beat
+        if bt in (0, 2): add(Mu, t, tuba(hz(r if bt == 0 else fth), 0.28), 1.0)
+        else: add(Mu, t, brass(hz(r + 24), 0.15) + brass(hz(r + 28), 0.15) + brass(hz(r + 31), 0.15), 0.55)
+    for j, nn in enumerate(RIFF):
+        if nn is None: continue
+        shift = {0: 0, 1: -2, 2: -4, 3: -2}[bar % 4]
+        add(Mu, t0 + j * beat * 0.5, kazoo(hz(nn + shift), 0.22), 0.9)
+    if bar % 4 == 3: add(Mu, t0 + 3.5 * beat, kazoo(hz(67), 0.4), 0.8)
+for sc in D['scenes'][1:]: add(Mu, sc['start'] - 0.1, slidewhistle(False, 0.45), 0.55)
+CUTS = [(2.4, 2.9), (19.5, 20.6), (30.4, 33.9), (41.0, 42.4), (52.6, 55.2), (57.2, 59.4), (67.0, 68.5), (71.3, 99)]
 g = np.ones(N)
 for a, b in CUTS: g[int(a * sr):int(b * sr)] = 0
 g = lp(g, 40); Mu *= g
 def save(a, name, peak, rms=None):
     a = a / max(1e-6, abs(a).max()) * peak; w = wave.open(f'{OUT}/public/audio/{name}', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((a * 32767).astype('<i2').tobytes()); w.close()
-save(S, 'fb_sfx.wav', 0.9); save(Mu, 'fb_music.wav', 0.5); print('ok')
+save(S, 'fb_sfx.wav', 0.9); save(Mu, 'fb_music.wav', 0.7); print('ok')

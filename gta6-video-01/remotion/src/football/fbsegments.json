@@ -1,5 +1,5 @@
 {
- "dur": 71.45525,
+ "dur": 71.65625,
  "segs": [
   {
    "scene": "hook",
@@ -76,13 +76,13 @@
   {
    "scene": "s5",
    "start": 61.739125,
-   "end": 68.07379166666666,
-   "text": "And in the press conference, the manager looks dead into the camera and says: Relax, it's a long-term process."
+   "end": 68.27479166666667,
+   "text": "And in the press conference, Pochettino looks dead into the camera and says: Relax, it's a long-term process."
   },
   {
    "scene": "s5",
-   "start": 68.22379166666667,
-   "end": 71.25525,
+   "start": 68.42479166666668,
+   "end": 71.45625000000001,
    "text": "Tell me in the comments... will that fan ever get his haircut?"
   }
  ],
@@ -115,7 +115,7 @@
   {
    "id": "s5",
    "start": 60.128125000000004,
-   "end": 71.25525
+   "end": 71.45625000000001
   }
  ]
 }
