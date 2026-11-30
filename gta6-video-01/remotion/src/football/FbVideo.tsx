@@ -60,8 +60,8 @@ const Subs: React.FC<{t: number}> = ({t}) => {
 const Flash: React.FC<{t: number}> = ({t}) => {
   let v = 0;
   for (const [, a] of SC.slice(1)) v = Math.max(v, 1 - (t - a) / 0.16 > 0 && t >= a ? 1 - (t - a) / 0.16 : 0);
-  if (t > 61.5 && t < 70.5) { const x = Math.floor(t * 9); if (random(`fl${x}`) > 0.55) v = Math.max(v, 0.55 * (1 - ((t * 9) % 1))); }
-  if (t >= E.fires && t < E.fires + 0.2) v = Math.max(v, 0.8 * (1 - (t - E.fires) / 0.2));
+  if (t > 61.5 && t < 70.5) { const x = Math.floor(t * 9); if (random(`fl${x}`) > 0.7) v = Math.max(v, 0.28 * (1 - ((t * 9) % 1))); }
+  if (t >= E.fires && t < E.fires + 0.15) v = Math.max(v, 0.5 * (1 - (t - E.fires) / 0.15));
   if (t >= 2.4 && t < 2.55) v = Math.max(v, 0.6);
   return <AbsoluteFill style={{background: '#fff', opacity: v, pointerEvents: 'none'}} />;
 };

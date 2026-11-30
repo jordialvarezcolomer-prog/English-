@@ -8,7 +8,7 @@ export const E = {
   ninety: 47.8, openGoal: 49.0, twoYards: 49.9, sesko: 51.3, windUp: 51.7, launch: 52.8, orbit: 53.9, stands: 54.8, ratcliffe: 55.7, fires: 57.3, ballBoy: 57.9, pounds: 59.0,
   fullTime: 60.1, defeat: 60.8, press: 62.0, manager: 63.0, relax: 65.6, process: 66.7, comments: 68.2, haircut: 70.7,
 };
-export const FPS = 30;
+export const FPS = 60;
 export const SEGS = (D as any).segs as {scene: string; start: number; end: number; text: string}[];
 export const VOICE_DUR = (D as any).dur as number;
 export const END = VOICE_DUR + 1.0;

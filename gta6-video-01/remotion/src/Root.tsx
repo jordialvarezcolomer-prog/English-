@@ -36,7 +36,7 @@ export const Root: React.FC = () => (
     <Composition id="CoupleUK" component={CoupleFaster} durationInFrames={COUPLE_TOTAL} fps={FPS} width={W} height={H} />
     <Composition id="LegPressUK" component={LegPressVideo} durationInFrames={LEGPRESS_TOTAL} fps={FPS} width={W} height={H} />
     <Composition id="FbPrev" component={FbPreview} durationInFrames={PREV_T.length} fps={FPS} width={W} height={H} />
-    <Composition id="FootballSatire" component={FootballSatire} durationInFrames={FB_TOTAL} fps={FPS} width={W} height={H} />
+    <Composition id="FootballSatire" component={FootballSatire} durationInFrames={FB_TOTAL} fps={60} width={W} height={H} />
     <Composition id="FbTest" component={FbTest} durationInFrames={60} fps={FPS} width={W} height={H} />
     <Composition id="CoupleBoard" component={CoupleBoard} durationInFrames={180} fps={FPS} width={W} height={H} />
     <Composition id="GymRest" component={GymRest} durationInFrames={GYM_TOTAL} fps={FPS} width={W} height={H} /></>

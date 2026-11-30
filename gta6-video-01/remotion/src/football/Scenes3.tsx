@@ -127,9 +127,9 @@ export const PressScene: React.FC<{t: number; w?: number; h?: number; split?: bo
   );
 };
 export const CryScene: React.FC<{t: number}> = ({t}) => (
-  <Shell w={1080} h={960} cam={[0, 2.0, 5.8, 0, 2.0, 0, 48]} bg="#20242E" fog={['#20242E', 8, 28]} bloom={0.4}>
+  <Shell w={1080} h={960} cam={[0, 1.95, 3.9, 0, 1.95, 0, 46]} bg="#20242E" fog={['#20242E', 8, 28]} bloom={0.4}>
     <Lights amb={0.6} sun={1.6} sunPos={[3, 8, 6]} />
     <Crowd w={14} rows={8} position={[0, -1.0, -3.3]} seed="f1" />
-    <AfroFan t={t} grow={1} cry face={{mouth: 0.6 + 0.2 * Math.sin(t * 12), brow: 1, eye: 0.5, sweat: 1}} pose={{lSh: [-1.0, 0.5], rSh: [-1.0, 0.5], lEl: 2.2, rEl: 2.2, headNod: 0.2}} sign={false} />
+    <AfroFan t={t} grow={0.55} cry face={{mouth: 0.6 + 0.2 * Math.sin(t * 12), brow: 1, eye: 0.5, sweat: 1}} pose={{lSh: [-1.0, 0.5], rSh: [-1.0, 0.5], lEl: 2.2, rEl: 2.2, headNod: 0.2}} sign={false} />
   </Shell>
 );
