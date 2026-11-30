@@ -5,6 +5,7 @@ import {labelTex, Look, Player, Pose, KITS, gait} from './Rig';
 import {AdBoards, Ball, Crowd, Fan, Goal, Lights, Pitch, Rain} from './World';
 import {AfroFan} from './Scenes1';
 import {Shell} from './Shell';
+import {Stand, Floodlight, CornerFlag, Dugout, LedBoards, BigScreen} from './Stadium';
 import {E, back, c01, camAt, kf, lerp, sm} from './events';
 
 const BLUE = {kit: '#2D6CDF', shorts: '#FFFFFF', socks: '#2D6CDF', hair: 'short' as const};
@@ -21,12 +22,15 @@ export const PassScene: React.FC<{t: number}> = ({t}) => {
   if (steal) { const k = sm(c01((t - E.lose) / 0.5)); bp = [lerp(bp[0], 7, k), 0.11, lerp(bp[2], 2, k)]; }
   if (bruno) { const k = c01((t - (E.bruno - 0.2)) / 3.0); bp = [lerp(7, 9.5, k), 0.11 + Math.abs(Math.sin(k * 9)) * 0.1 * (1 - k), lerp(2, -12, k)]; }
   const mates: Look[] = [KITS.fernandes, KITS.maguire, KITS.mate1, KITS.mate2];
-  const cam = bruno ? camAt(t, [[E.bruno - 0.2, [1.0, 1.7, 4.6, -0.2, 1.5, 0, 34]], [E.arms, [0.5, 1.55, 3.0, -0.1, 1.5, 0, 34]], [47.6, [0.4, 1.6, 3.8, 0, 1.5, 0, 34]]]) : camAt(t, [[33.8, [0, 17, 7, 0, 0, 0, 40]], [E.eighty, [0, 13, 5, 0, 0, 0, 42]], [E.sideways, [0, 10, 3.5, 0, 0, 0, 44]], [E.lose, [2, 10, 4.5, 4, 0, 1, 44]], [E.bruno - 0.2, [2, 8, 5, 4, 0, 1, 44]]]);
+  const cam = bruno ? camAt(t, [[E.bruno - 0.2, [1.0, 1.7, 4.6, -0.2, 1.5, 0, 34]], [E.arms, [0.5, 1.55, 3.0, -0.1, 1.5, 0, 34]], [47.6, [0.4, 1.6, 3.8, 0, 1.5, 0, 34]]]) : camAt(t, [[33.8, [9, 11, 12, 0, 0, 0, 44]], [E.eighty, [7, 8, 9.5, 0, 0.3, 0, 46]], [E.sideways, [-6, 6.5, 8, 0, 0.3, 0, 48]], [E.lose, [6, 6, 8, 3, 0.3, 1, 48]], [E.bruno - 0.2, [5, 5, 7, 4, 0.3, 1, 48]]]);
   const flail = Math.sin(t * 9), flail2 = Math.sin(t * 8 + 1.7);
   return (
     <Shell cam={cam} bg="#223A52" fog={['#2B4A66', 30, 110]} bloom={0.5}>
       <Lights amb={0.75} sun={2.6} sunPos={[6, 18, 6]} warm />
       <Pitch />
+      <Stand w={34} rows={12} position={[-38, 0, 0]} rotY={Math.PI / 2} seed="pa" roof /><Stand w={34} rows={12} position={[38, 0, 0]} rotY={-Math.PI / 2} seed="pb" roof /><Stand w={24} rows={12} position={[0, 0, -58]} rotY={0} seed="pc" roof />
+      <LedBoards len={60} position={[-35, 0, -10]} rotY={Math.PI / 2} t={t} /><LedBoards len={60} position={[35, 0, -10]} rotY={-Math.PI / 2} t={t} /><LedBoards len={50} position={[0, 0, -54.5]} rotY={0} t={t} />
+      <Floodlight position={[-40, 0, -50]} /><Floodlight position={[40, 0, -50]} /><Dugout position={[-33, 0, 6]} rotY={Math.PI / 2} /><CornerFlag position={[-34, 0, -52]} /><CornerFlag position={[34, 0, -52]} />
       {!bruno && P.map((pos, i) => { const nxt = P[SEQ[(Math.floor(tt / PER) + 1) % SEQ.length]]; return <Player key={i} look={mates[i]} position={pos} rotY={face2(pos, [bp[0], 0, bp[2]])} scale={1} pose={gait(t * 5 + i * 2, 0.3, 0.08)} face={{mouth: 0.05}} />; })}
       {!bruno && [[7, 0, 2], [5.5, 0, -6]].map((pos, i) => <Player key={`o${i}`} look={{...BLUE, skin: i ? '#6E4A30' : '#E6B793'}} position={(steal ? [lerp(pos[0], 5.2, sm(c01((t - 40.2) / 0.8))), 0, lerp(pos[2], pos[2] * 0.5 + 2, sm(c01((t - 40.2) / 0.8)))] : pos) as [number, number, number]} rotY={-1.2} pose={gait(t * 7 + i * 3, 0.7, 0.14)} />)}
       {bruno && (
@@ -62,7 +66,7 @@ export const MissScene: React.FC<{t: number}> = ({t}) => {
       <Lights amb={0.75} sun={2.6} sunPos={[8, 20, 6]} warm />
       <group position={[0, 0, 52]}><Pitch /></group>
       <Goal position={[0, 0, 0]} />
-      <Crowd w={24} rows={10} position={[0, 0, -5]} seed="g1" /><AdBoards len={34} z={-2.2} />
+      <Stand w={26} rows={12} position={[0, 0, -4.2]} seed="g1" mood="sad" roof /><LedBoards len={40} position={[0, 0, -2.4]} t={t} /><Floodlight position={[-30, 0, -14]} /><Floodlight position={[30, 0, -14]} /><CornerFlag position={[-34, 0, 0.5]} /><CornerFlag position={[34, 0, 0.5]} /><BigScreen position={[0, 14, -12]} text={'0 - 1  •  90+2'} />
       {Array.from({length: 8}).map((_, i) => <mesh key={i} position={[(i - 3.5) * 14, 70 + (i % 3) * 8, -30 + (i % 2) * 18]} scale={[9, 2.4, 4]}><sphereGeometry args={[1, 10, 8]} /><meshStandardMaterial color="#F2F4F8" roughness={1} /></mesh>)}
       <Player look={KITS.sesko} position={[0, 0, 3.0]} rotY={Math.PI} pose={t < E.windUp - 0.2 ? {lean: 0.05, headNod: 0.35} : t < E.launch + 0.3 ? {lHip: -swing * 0.0, rHip: swing > 0 ? swing : swing, rKnee: swing > 0 ? 1.0 * swing : 0.2, lSh: [0.5 * swing, 0.5], rSh: [-0.5 * swing, 0.5], lean: -0.1 * swing} : {lean: 0.2, headNod: 0.6, lSh: [-0.2, 0.2], rSh: [-0.2, 0.2]}} face={{mouth: t > E.launch + 0.4 ? 0.8 : 0.1, brow: t > E.launch + 0.4 ? 1 : -0.5, eye: t > E.launch + 0.4 ? 1.2 : 1}} />
       <group position={ballPos} scale={1 + ballY * 0.12}><Ball position={[0, 0, 0]} spin={bt * 20} /></group>
@@ -93,11 +97,15 @@ export const VipScene: React.FC<{t: number}> = ({t}) => {
       {[-1.8, 1.9].map((x) => <mesh key={x} position={[x, 0.35, -0.9]} castShadow><boxGeometry args={[0.9, 0.7, 0.8]} /><meshStandardMaterial color="#1B1B22" roughness={0.3} /></mesh>)}
       <mesh position={[-1.2, 0.4, -1.3]} castShadow><boxGeometry args={[1.2, 0.05, 0.6]} /><meshStandardMaterial color="#222" roughness={0.2} metalness={0.6} /></mesh>
       <mesh position={[-1.2, 0.62, -1.3]}><cylinderGeometry args={[0.05, 0.05, 0.4, 10]} /><meshStandardMaterial color="#2F6E2F" /></mesh>
+      <mesh position={[2.6, 0.4, -1.4]} castShadow><boxGeometry args={[1.8, 0.8, 0.9]} /><meshStandardMaterial color="#2A1A12" roughness={0.3} /></mesh><mesh position={[2.6, 0.85, -1.62]}><boxGeometry args={[1.8, 0.7, 0.2]} /><meshStandardMaterial color="#2A1A12" roughness={0.3} /></mesh>
+      {[-3.2, 3.4].map((x) => <mesh key={x} position={[x, 1.4, -2.2]}><cylinderGeometry args={[0.18, 0.18, 2.8, 14]} /><meshStandardMaterial color="#B8A06A" metalness={0.5} roughness={0.35} /></mesh>)}
+      <mesh position={[-2.3, 1.7, -2.28]}><boxGeometry args={[0.7, 0.5, 0.04]} /><meshStandardMaterial color="#C8102E" /></mesh><mesh position={[2.1, 1.7, -2.28]}><boxGeometry args={[0.7, 0.5, 0.04]} /><meshStandardMaterial color="#E8E8E8" /></mesh>
+      {[-0.9, -1.5].map((x, i) => <mesh key={i} position={[x - 0.3, 0.7, -1.3]}><cylinderGeometry args={[0.03, 0.025, 0.14, 10]} /><meshStandardMaterial color="#DFF1FF" transparent opacity={0.6} /></mesh>)}
       <Player look={{...SUITL}} position={[0.6, 0, 0]} rotY={-0.15} pose={{rSh: arm, rEl: 0.3 + 0.3 * (1 - slam), lSh: [-0.15, 0.2], lEl: 0.5, lean: 0.06 + 0.08 * slam * (fired ? 0 : 1), headNod: 0.1}} face={{mouth: 0.05, brow: fired ? -0.6 : 0.2, eye: 0.7}}>
-        {t > E.fires - 0.6 && t < E.fires + 0.9 && <group position={[-0.43, 1.42 + (-0.55) * 0, 0.45]}><mesh position={[0, 0, 0]}><boxGeometry args={[0.18, 0.05, 0.12]} /><meshStandardMaterial color="#111" /></mesh><mesh position={[0, 0.07, 0]}><cylinderGeometry args={[0.03, 0.03, 0.12, 8]} /><meshStandardMaterial color="#C8102E" /></mesh></group>}
-      </Player>
+        </Player>
       <Player look={{skin: '#E0B08C', hair: 'short', hairColor: '#3A2A1C', kit: '#FFD400', shorts: '#222', socks: '#FFD400'}} scale={0.78} position={[-0.25, 0, 0.5]} rotY={0.25} pose={{lSh: [-0.9, 0.3], lEl: 1.4, rSh: [-1.1, 0.2], rEl: 1.2, lean: 0.05}} face={{mouth: fired ? 0.95 : 0.1, brow: fired ? 1 : 0.2, eye: fired ? 1.3 : 0.9, sweat: fired ? 1 : 0}} />
       <group position={[-0.07, 1.0 - drop * 0.9, 0.78]} rotation={[0, 0.2, drop * 0.3]}><mesh><icosahedronGeometry args={[0.1, 1]} /><meshStandardMaterial color="#fff" flatShading /></mesh></group>
+      {t > E.fires - 0.7 && t < E.fires + 1.0 && (() => { const k = kf(t, [[E.fires - 0.7, 0], [E.fires - 0.5, 0.15], [E.fires - 0.06, 0.15], [E.fires + 0.02, 1], [E.fires + 0.6, 1], [E.fires + 0.9, 0.3]]); return <group position={[lerp(0.42, 0.0, k), lerp(1.55, 1.12, k), lerp(0.5, 0.93, k)]}><mesh position={[0, 0.0, 0]}><boxGeometry args={[0.2, 0.05, 0.14]} /><meshStandardMaterial color="#111" /></mesh><mesh position={[0, 0.09, 0]}><cylinderGeometry args={[0.035, 0.035, 0.14, 10]} /><meshStandardMaterial color="#C8102E" /></mesh></group>; })()}
       <group position={[-0.02, 1.08, 0.88]} rotation={[-0.1, 0.25, 0.05]}><mesh><planeGeometry args={[0.52, 0.4]} /><meshStandardMaterial map={notice} /></mesh>{fired && <mesh position={[0, 0, 0.01]} scale={[1, 1, 1]}><planeGeometry args={[0.52, 0.4]} /><meshBasicMaterial map={fi} transparent /></mesh>}</group>
     </Shell>
   );
@@ -107,7 +115,7 @@ const SUITL: Look = {skin: '#E6BC9C', hair: 'slick', hairColor: '#A8A8AE', kit: 
 /* ---------------- S5: press conference ---------------- */
 export const PressScene: React.FC<{t: number; w?: number; h?: number; split?: boolean}> = ({t, w = 1080, h = 1920, split}) => {
   const back0 = useMemo(() => labelTex('press', (c, W, H) => { c.fillStyle = '#0B1B3A'; c.fillRect(0, 0, W, H); c.fillStyle = 'rgba(255,255,255,.88)'; c.font = '900 34px Arial Black, DejaVu Sans'; c.textAlign = 'center'; for (let y = 0; y < 8; y++) for (let x = 0; x < 4; x++) { c.fillStyle = (x + y) % 2 ? 'rgba(200,16,46,.7)' : 'rgba(255,255,255,.55)'; c.fillText('OLD TRAFFORD', 150 + x * 330 + (y % 2) * 165, 50 + y * 68); } }, 1280, 560), []);
-  const talk = t > E.relax && t < E.process + 1.0, mouth = talk ? 0.15 + 0.15 * Math.abs(Math.sin(t * 13)) : 0.03;
+  const talk = t > E.relax && t < E.process + 1.0, mouth = talk ? 0.12 + 0.3 * Math.abs(Math.sin(t * 12)) : 0.03;
   const push = split ? [[60.1, [0.2, 1.4, 3.8, 0, 1.3, 0, 36]], [E.press, [0.2, 1.38, 3.0, 0, 1.3, 0, 34]], [E.relax, [0.08, 1.33, 1.9, 0, 1.3, 0, 30]], [E.process, [0.02, 1.32, 1.55, 0, 1.3, 0, 28]], [80, [0.02, 1.32, 1.4, 0, 1.3, 0, 26]]] : [[60.1, [0.2, 1.4, 4.6, 0, 1.2, 0, 38]], [E.press, [0.2, 1.38, 3.2, 0, 1.25, 0, 34]], [E.relax, [0.08, 1.33, 1.9, 0, 1.3, 0, 30]], [E.process, [0.02, 1.32, 1.55, 0, 1.3, 0, 28]], [80, [0.02, 1.32, 1.4, 0, 1.3, 0, 26]]];
   const cam = camAt(t, push as any);
   const fl = Math.max(0, Math.sin(t * 17.3) * Math.sin(t * 5.1)) ** 6;
@@ -123,13 +131,15 @@ export const PressScene: React.FC<{t: number; w?: number; h?: number; split?: bo
       <Fan look={{skin: '#E5B896', hair: 'short', hairColor: '#A2A2A8', kit: '#1B1F2A', shorts: '#1B1F2A', socks: '#111'}} position={[0, 0, 0]} pose={{hipY: -0.42, lHip: -1.5, rHip: -1.5, lKnee: 1.5, rKnee: 1.5, lSh: [-0.5, 0.15], rSh: [-0.5, 0.15], lEl: 1.4, rEl: 1.4, lean: -0.03}} face={{mouth, brow: -0.15, eye: 0.62}} />
       {split && <group />}
       <pointLight position={[0, 2.4, 2]} intensity={6} color="#CFE0FF" />
+      <mesh position={[0, 0.84, 0.99]}><boxGeometry args={[0.7, 0.01, 0.2]} /><meshStandardMaterial color="#fff" /></mesh>
+      {[-1.2, -0.55, 0.55, 1.25].map((x, i) => <group key={i} position={[x, 0.25, 2.2 + (i % 2) * 0.4]} scale={1.25}><mesh position={[0, 0.9, 0]}><sphereGeometry args={[0.17, 14, 12]} /><meshStandardMaterial color={['#2A1B12', '#6A4A2A', '#111', '#B79A6A'][i]} roughness={0.95} /></mesh><mesh position={[0, 0.45, 0]}><capsuleGeometry args={[0.24, 0.5, 6, 12]} /><meshStandardMaterial color={['#222', '#34495E', '#5A2A2A', '#2A3A2A'][i]} /></mesh><mesh position={[(i % 2 ? -1 : 1) * 0.22, 1.1, 0.1]}><boxGeometry args={[0.2, 0.14, 0.12]} /><meshStandardMaterial color="#111" /></mesh>{(Math.floor(t * 9 + i * 3) % 7 === 0) && <mesh position={[(i % 2 ? -1 : 1) * 0.22, 1.1, 0.0]}><sphereGeometry args={[0.1, 10, 8]} /><meshBasicMaterial color="#fff" /></mesh>}</group>)}
     </Shell>
   );
 };
 export const CryScene: React.FC<{t: number}> = ({t}) => (
   <Shell w={1080} h={960} cam={[0, 1.95, 3.9, 0, 1.95, 0, 46]} bg="#20242E" fog={['#20242E', 8, 28]} bloom={0.4}>
     <Lights amb={0.6} sun={1.6} sunPos={[3, 8, 6]} />
-    <Crowd w={14} rows={8} position={[0, -1.0, -3.3]} seed="f1" />
+    <Stand w={14} rows={8} position={[0, -1.0, -3.3]} seed="f1" mood="sad" />
     <AfroFan t={t} grow={0.55} cry face={{mouth: 0.6 + 0.2 * Math.sin(t * 12), brow: 1, eye: 0.5, sweat: 1}} pose={{lSh: [-1.0, 0.5], rSh: [-1.0, 0.5], lEl: 2.2, rEl: 2.2, headNod: 0.2}} sign={false} />
   </Shell>
 );
