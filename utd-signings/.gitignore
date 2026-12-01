@@ -1,0 +1,6 @@
+node_modules
+build/frames/
+build/f2/
+build/*.log
+build/render4.done
+build/shirt_full.png

@@ -1,0 +1,167 @@
+{
+ "s1": {
+  "dur": 12.615,
+  "lines": [
+   {
+    "text": "Can Manchester United beat their own most expensive signings?",
+    "start": 0.0,
+    "end": 3.472
+   },
+   {
+    "text": "We simulated it.",
+    "start": 3.512,
+    "end": 4.477
+   },
+   {
+    "text": "Eleven current United players.",
+    "start": 4.517,
+    "end": 6.2
+   },
+   {
+    "text": "Eleven cardboard cutouts of their transfers.",
+    "start": 6.24,
+    "end": 8.577
+   },
+   {
+    "text": "Seven hundred million pounds in fees, and none can run, pass, or move.",
+    "start": 8.617,
+    "end": 12.615
+   }
+  ]
+ },
+ "s2": {
+  "dur": 6.262,
+  "lines": [
+   {
+    "text": "On paper, United should win ten-nil by half-time.",
+    "start": 0.0,
+    "end": 2.885
+   },
+   {
+    "text": "But one cutout is about to put in a prime Maldini performance.",
+    "start": 2.925,
+    "end": 6.262
+   }
+  ]
+ },
+ "s3": {
+  "dur": 11.573,
+  "lines": [
+   {
+    "text": "Kick-off.",
+    "start": 0.0,
+    "end": 0.576
+   },
+   {
+    "text": "United go straight for goal.",
+    "start": 0.616,
+    "end": 2.161
+   },
+   {
+    "text": "First shot: straight off the cutout.",
+    "start": 2.201,
+    "end": 3.805
+   },
+   {
+    "text": "Second shot: off the post.",
+    "start": 3.845,
+    "end": 5.221
+   },
+   {
+    "text": "A volley: over.",
+    "start": 5.261,
+    "end": 6.241
+   },
+   {
+    "text": "A header: wide.",
+    "start": 6.281,
+    "end": 7.181
+   },
+   {
+    "text": "A bicycle kick: into row Z.",
+    "start": 7.221,
+    "end": 9.009
+   },
+   {
+    "text": "Thirty shots, and not a single one on target.",
+    "start": 9.049,
+    "end": 11.573
+   }
+  ]
+ },
+ "s4": {
+  "dur": 11.567,
+  "lines": [
+   {
+    "text": "Honestly? Look at the shape.",
+    "start": 0.0,
+    "end": 1.257
+   },
+   {
+    "text": "Those four cardboard cutouts hold a straighter defensive line than United's actual back four.",
+    "start": 1.297,
+    "end": 6.635
+   },
+   {
+    "text": "United's defenders have zero communication, and sit seven meters out of position.",
+    "start": 6.675,
+    "end": 11.567
+   }
+  ]
+ },
+ "s5": {
+  "dur": 9.693,
+  "lines": [
+   {
+    "text": "Eighty-ninth minute.",
+    "start": 0.0,
+    "end": 0.868
+   },
+   {
+    "text": "Still nil-nil.",
+    "start": 0.908,
+    "end": 1.751
+   },
+   {
+    "text": "United's goalkeeper steps up to clear a simple back-pass.",
+    "start": 1.791,
+    "end": 4.861
+   },
+   {
+    "text": "He blasts it straight into H\u00f8jlund's cutout.",
+    "start": 4.901,
+    "end": 6.996
+   },
+   {
+    "text": "It rebounds over his head.",
+    "start": 7.036,
+    "end": 8.328
+   },
+   {
+    "text": "And rolls into his own net.",
+    "start": 8.368,
+    "end": 9.693
+   }
+  ]
+ },
+ "s6": {
+  "dur": 7.422,
+  "lines": [
+   {
+    "text": "Full time.",
+    "start": 0.0,
+    "end": 0.704
+   },
+   {
+    "text": "Cutouts one, Manchester United nil.",
+    "start": 0.744,
+    "end": 2.978
+   },
+   {
+    "text": "Sixty-four million for one touch. Follow to see who United lose to next.",
+    "start": 3.018,
+    "end": 7.422
+   }
+  ]
+ }
+}
