@@ -1,0 +1,167 @@
+{
+ "s1": {
+  "dur": 10.688,
+  "lines": [
+   {
+    "text": "Can Manchester United beat eleven plastic wheelie bins?",
+    "start": 0.0,
+    "end": 3.517
+   },
+   {
+    "text": "We simulated it.",
+    "start": 3.677,
+    "end": 4.711
+   },
+   {
+    "text": "Eleven United players.",
+    "start": 4.851,
+    "end": 6.365
+   },
+   {
+    "text": "Eleven bins.",
+    "start": 6.485,
+    "end": 7.439
+   },
+   {
+    "text": "The bins can't run, can't pass, and can't even move.",
+    "start": 7.579,
+    "end": 10.688
+   }
+  ]
+ },
+ "s2": {
+  "dur": 6.801,
+  "lines": [
+   {
+    "text": "On paper, it should be ten-nil by half-time.",
+    "start": 0.0,
+    "end": 2.525
+   },
+   {
+    "text": "But one of these bins is about to put in a prime Maldini performance.",
+    "start": 2.685,
+    "end": 6.801
+   }
+  ]
+ },
+ "s3": {
+  "dur": 13.376,
+  "lines": [
+   {
+    "text": "Kick-off.",
+    "start": 0.0,
+    "end": 0.69
+   },
+   {
+    "text": "United go straight for goal.",
+    "start": 0.81,
+    "end": 2.431
+   },
+   {
+    "text": "First shot: straight off the bin.",
+    "start": 2.591,
+    "end": 4.223
+   },
+   {
+    "text": "Second shot: off the post.",
+    "start": 4.362,
+    "end": 5.887
+   },
+   {
+    "text": "A volley: over.",
+    "start": 6.007,
+    "end": 7.12
+   },
+   {
+    "text": "A header: wide.",
+    "start": 7.22,
+    "end": 8.224
+   },
+   {
+    "text": "A bicycle kick: into row Z.",
+    "start": 8.324,
+    "end": 10.318
+   },
+   {
+    "text": "Thirty shots... and not a single one on target.",
+    "start": 10.518,
+    "end": 13.376
+   }
+  ]
+ },
+ "s4": {
+  "dur": 11.073,
+  "lines": [
+   {
+    "text": "Honestly? Look at the shape.",
+    "start": 0.0,
+    "end": 1.454
+   },
+   {
+    "text": "Those four wheelie bins hold a straighter defensive line than United's actual back four.",
+    "start": 1.614,
+    "end": 7.05
+   },
+   {
+    "text": "Zero communication, and they're still seven meters out of position.",
+    "start": 7.21,
+    "end": 11.073
+   }
+  ]
+ },
+ "s5": {
+  "dur": 11.026,
+  "lines": [
+   {
+    "text": "Eighty-ninth minute.",
+    "start": 0.0,
+    "end": 1.01
+   },
+   {
+    "text": "Still nil-nil.",
+    "start": 1.13,
+    "end": 2.074
+   },
+   {
+    "text": "United's goalkeeper steps up to clear a simple back-pass...",
+    "start": 2.234,
+    "end": 5.559
+   },
+   {
+    "text": "blasts it straight into the striker bin...",
+    "start": 5.699,
+    "end": 7.664
+   },
+   {
+    "text": "it rebounds over his head...",
+    "start": 7.804,
+    "end": 9.264
+   },
+   {
+    "text": "and rolls into his own net.",
+    "start": 9.404,
+    "end": 11.026
+   }
+  ]
+ },
+ "s6": {
+  "dur": 6.279,
+  "lines": [
+   {
+    "text": "Full time.",
+    "start": 0.0,
+    "end": 0.82
+   },
+   {
+    "text": "Wheelie bins one, Manchester United nil.",
+    "start": 1.02,
+    "end": 3.67
+   },
+   {
+    "text": "Follow to see who United lose to next.",
+    "start": 3.87,
+    "end": 6.28
+   }
+  ]
+ }
+}
