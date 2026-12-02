@@ -6,7 +6,7 @@ export interface PlayerS {
 }
 export interface SlothS {
   vis: boolean; mode: 'lie' | 'sit' | 'hang'; pos: V3; ry: number; eyesL: number; eyesR: number; head: number; tilt: number;
-  chew: number; yawn: number; sway: number; hug: boolean; smile: number; wave: number; scale: number; medal: boolean;
+  hangH?: number; chew: number; yawn: number; sway: number; hug: boolean; smile: number; wave: number; scale: number; medal: boolean;
 }
 export interface Cam {p: V3; l: V3; fov: number}
 export interface CapPart {s: string; c?: string; box?: boolean; t?: number; nl?: boolean}
@@ -23,6 +23,6 @@ export interface FrameState {
   t: number; bid: string; lt: number; dur: number;
   players: PlayerS[]; sloth: SlothS; ball: {pos: V3; rot: V3; vis: boolean};
   cam: Cam; focus: V3; hud: Hud; shakeN: number; shakeS: number;
-  crowd: {exc: number; slump: number}; ring: {x: number; z: number; r: number; a: number} | null; tall: boolean;
+  crowd: {exc: number; slump: number}; ring: {x: number; z: number; r: number; a: number} | null; tall: boolean; tree: boolean;
 }
 export interface Impact {goal: 'N' | 'S'; u: number; v: number; t0: number; amp: number}

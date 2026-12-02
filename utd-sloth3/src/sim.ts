@@ -50,46 +50,49 @@ type Cap = {t0: number; t1: number; parts: CapPart[]; glitch?: boolean};
 const SHOTS: Record<string, (c: Ctx) => Cap[] | void> = {};
 const SLO: V3 = [0.2, 0, -37.2];  // where the sloth ends up after crawling to United's box
 
-const LYING = (o: Partial<SlothS> = {}): SlothS => ({...slothBase(), mode: 'lie', pos: [0, 0, 0.2], ry: -0.6, wave: 1, sway: 0.25, smile: 0.4, ...o});
+// HOOK: the sloth hangs from a tree branch at the centre circle; high-angle / top-down, side and close-up shots show the animal clearly
+const TREE_H = 3.3;
+const TREESLOTH = (o: Partial<SlothS> = {}): SlothS => ({...slothBase(), mode: 'hang', hangH: TREE_H - 0.1, pos: [0.35, 0, 0], ry: Math.PI + 0.1, sway: 1, smile: 0.5, ...o});
 const runner = (id: number, x0: number, x1: number, z: number, lt: number, dur: number, o: Partial<PlayerS> = {}) =>
   mkP(id, [lerp(x0, x1, clamp(lt / dur)), 0, z], Math.PI / 2, {run: 1, phase: lt * 13 + id, mood: 1, ...o});
-// HOOK, modelled on the pigeon video: ground-level camera in long grass, sloth belly-up, players jogging past in the background
-SHOTS.b1 = ({lt, u, dur, S}) => {
-  S.sloth = LYING({eyesL: 0.9, eyesR: 0.9});
+const bg = (S: FrameState, lt: number) => {
   S.players = formation(-30).map((p, i) => mkP(i, p, 0));
-  S.players[9] = runner(9, -9, 8, 5.2, lt + 0.3, 2.9); S.players[10] = runner(10, -13, 5, 7.6, lt + 0.1, 3.2); S.players[7] = runner(7, -17, 2, 9.4, lt, 3.4);
-  S.cam = mixC(C([-4.0, 0.36, -2.9], [0.0, 0.5, 0.25], 46), C([-3.2, 0.38, -2.3], [0.0, 0.5, 0.25], 41), ease(u));
-  S.focus = [0, 0, 1]; S.tall = true; S.hud.showScore = false; S.crowd = {exc: 0.3, slump: 0};
+  S.players[9] = runner(9, -10, 9, 6.0, lt + 0.3, 3.4); S.players[10] = runner(10, -14, 6, 8.2, lt + 0.1, 3.6); S.players[7] = runner(7, -18, 3, 10, lt, 3.8);
+  S.tree = true; S.crowd = {exc: 0.3, slump: 0}; S.hud.showScore = false;
+};
+SHOTS.b1 = ({lt, u, S}) => {
+  S.sloth = TREESLOTH({ry: Math.PI - 0.5, eyesL: 0.95, eyesR: 0.95, head: 0.0, tilt: -0.35});
+  bg(S, lt);
+  S.cam = mixC(C([3.6, 8.4, -3.6], [0.35, 2.3, 0.0], 42), C([2.4, 6.4, -3.0], [0.35, 2.3, 0.0], 38), ease(u));
+  S.focus = [0.3, 0, 0];
   return [{t0: 0, t1: 9, parts: [{s: 'MANCHESTER', t: 0.1}, {s: ' UNITED', c: YEL, t: 0.68}, {s: 'AGAINST ', nl: true, t: 1.2}, {s: 'A ', t: 1.68}, {s: 'SLOTH', box: true, t: 1.84}]}];
 };
 SHOTS.b2 = ({lt, u, dur, S}) => {
-  S.sloth = LYING({eyesL: 0.9, eyesR: 0.9, wave: 1});
-  S.players = formation(-30).map((p, i) => mkP(i, p, 0));
-  S.players[9] = runner(9, -5, 9, 8.5, lt + 3.2, 4.5); S.players[8] = runner(8, -9, 6, 11, lt + 3.4, 4.5);
-  S.focus = [0, 0, 0.5]; S.tall = true; S.hud.showScore = false; S.crowd = {exc: 0.3, slump: 0};
-  if (lt < 1.45) S.cam = mixC(C([3.7, 0.5, 2.6], [0.0, 0.5, 0.25], 42), C([3.0, 0.5, 2.2], [0.0, 0.5, 0.25], 37), ease(lt / 1.45));
-  else { S.cam = mixC(C([-5.2, 1.3, -4.6], [0, 0.35, 0.2], 46), C([-3.2, 0.7, -2.6], [0, 0.4, 0.2], 40), ease((lt - 1.45) / (dur - 1.45))); S.ring = {x: 0, z: 0.2, r: 1.7, a: sstep(1.45, 1.8, lt)}; }
+  S.sloth = TREESLOTH({ry: Math.PI + 0.3, eyesL: 0.9, eyesR: 0.9, tilt: -0.1});
+  bg(S, lt + 2.4);
+  if (lt < 1.45) S.cam = mixC(C([4.2, 6.0, -1.6], [0.35, 2.4, 0.0], 40), C([2.6, 4.4, -3.2], [0.35, 2.4, 0.0], 36), ease(lt / 1.45)); // still high, orbiting
+  else { S.cam = mixC(C([2.9, 2.1, -5.4], [0.35, 2.5, 0.0], 38), C([1.7, 2.2, -4.0], [0.35, 2.5, 0.0], 34), ease((lt - 1.45) / (dur - 1.45))); S.ring = {x: 0.35, z: 0, r: 1.5, a: sstep(1.45, 1.8, lt)}; }
   return [{t0: 0, t1: 0.62, parts: [{s: 'A ', t: 0.0}, {s: 'REAL ', t: 0.1}, {s: 'ONE', c: YEL, t: 0.4}]},
           {t0: 0.62, t1: 1.9, parts: [{s: 'ITS ENTIRE', t: 0.65}, {s: 'GAME PLAN:', nl: true, t: 1.2}]},
           {t0: 1.9, t1: 9, parts: [{s: 'DO ABSOLUTELY', t: 1.95}, {s: 'NOTHING', box: true, nl: true, t: 3.0}]}];
 };
 SHOTS.b3 = ({lt, u, S}) => {
   S.players = formation(-11).map((p, i) => mkP(i, i === 11 ? [5, 0, 1] : p, 0, {mood: 1, run: i % 3 === 0 ? 0.25 : 0, phase: lt * 5 + i}));
-  S.sloth = LYING({pos: [0, 0, 3]});
-  const a = lerp(0.2, 0.75, ease(u));
-  S.cam = C([Math.sin(a) * 36, lerp(30, 22, ease(u)), -Math.cos(a) * 36 - 6], [0, 0, 0], lerp(50, 44, ease(u)));
-  S.focus = [0, 0, -4]; S.crowd = {exc: 0.85, slump: 0}; S.hud.showScore = lt > 0.5;
+  S.sloth = TREESLOTH();
+  const a = lerp(0.1, 0.8, ease(u));
+  S.cam = C([Math.sin(a) * 34 + 2, lerp(28, 21, ease(u)), -Math.cos(a) * 34 - 4], [0, 1.5, 0], lerp(48, 42, ease(u)));
+  S.tree = true; S.focus = [0, 0, -4]; S.crowd = {exc: 0.85, slump: 0}; S.hud.showScore = lt > 0.5;
   return [{t0: 0, t1: 0.62, parts: [{s: 'OLD TRAFFORD', c: RED, t: 0}], glitch: true}, {t0: 0.62, t1: 1.55, parts: [{s: '11 ', t: 0.65}, {s: 'PLAYERS', t: 0.9}]},
           {t0: 1.55, t1: 2.95, parts: [{s: '70,000 ', c: YEL, t: 1.6}, {s: 'FANS', t: 2.15}]}, {t0: 2.95, t1: 9, parts: [{s: '90 ', t: 3.0}, {s: 'MINUTES', t: 3.35}]}];
 };
 SHOTS.b4 = ({lt, u, dur, S}) => {
   S.players = formation(-30).map((p, i) => mkP(i, p, 0));
-  const ref = mkP(11, [1.5, 0, -0.9], face([1.5, 0, -0.9], [0, 0, 0.2]), {kneel: 0.75, lean: 1.0, gest: 3, head: 0.3, mood: 0});
-  S.players[11] = ref;
-  S.sloth = LYING({eyesL: lt > dur - 0.7 ? clamp(0.9 - (lt - (dur - 0.7)) * -1.2) : 0.9, wave: 0.4});
-  S.cam = mixC(C([-3.6, 1.05, 2.5], [0.3, 0.7, -0.2], 46), C([-3.0, 1.0, 2.1], [0.3, 0.7, -0.2], 42), ease(u));
-  S.focus = [0.5, 0, 0.3]; S.tall = true; S.crowd = {exc: 0.3, slump: 0};
-  return [{t0: 0, t1: 0.8, parts: [{s: 'WHAT COULD', t: 0.0}]}, {t0: 0, t1: 9, parts: [{s: 'WHAT COULD', t: 0.0}, {s: 'GO WRONG?', c: YEL, nl: true, t: 0.8}]}].slice(1);
+  S.players[11] = mkP(11, [3.6, 0, -2.8], face([3.6, 0, -2.8], [0.35, 0, 0]), {gest: 3, head: 0.15, mood: 0, lean: 0.1});
+  S.sloth = TREESLOTH({ry: Math.PI, eyesL: 0.95, eyesR: 0.95, smile: 0.8, tilt: -0.1, sway: 0.6});
+  S.tree = true; S.crowd = {exc: 0.3, slump: 0};
+  S.cam = mixC(C([1.5, 2.6, -4.6], [0.35, 2.45, 0.0], 36), C([0.9, 2.55, -2.5], [0.35, 2.45, 0.0], 26), ease(u));
+  S.focus = [0.35, 0, 0];
+  return [{t0: 0, t1: 9, parts: [{s: 'WHAT COULD', t: 0.0}, {s: 'GO WRONG?', c: YEL, nl: true, t: 0.8}]}];
 };
 const hangSloth = (x = 0): SlothS => ({...slothBase(), mode: 'hang', pos: [x, 0, 52.4], sway: 1});
 SHOTS.b5 = ({lt, u, S, dur}) => {
@@ -351,7 +354,7 @@ export function frameState(t: number): FrameState {
     players: formation(-14).map((p, i) => mkP(i, p, 0)),
     sloth: slothBase(), ball: {pos: [0, R, 0], rot: [0, 0, 0], vis: false},
     cam: C([0, 6, -30], [0, 1, 0], 50), focus: [0, 0, 0], hud, shakeN: 0, shakeS: 0,
-    crowd: {exc: 0.18, slump: 0}, ring: null, tall: false,
+    crowd: {exc: 0.18, slump: 0}, ring: null, tall: false, tree: false,
   };
   const caps = SHOTS[b.id]?.({lt, dur, u: clamp(lt / dur), t, S});
   const pulse = (t0: number, d: number) => sstep(t0 - 0.15, t0 + 0.2, t) * (1 - sstep(t0 + d - 0.8, t0 + d, t));

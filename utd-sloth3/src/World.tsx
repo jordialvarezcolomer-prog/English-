@@ -149,14 +149,14 @@ const Toon: React.FC<{p: PlayerS; t: number}> = ({p, t}) => {
   );
 };
 
-const FUR: V3[] = (() => { const r = mulberry(31); const out: V3[] = []; for (let i = 0; i < 90; i++) { const th = r() * 6.28, ph = Math.acos(2 * r() - 1); out.push([0.42 * Math.sin(ph) * Math.cos(th) * 1.02, 0.52 * Math.cos(ph) * 1.02, 0.36 * Math.sin(ph) * Math.sin(th) * 1.02]); } return out; })();
+const FUR: V3[] = [[0.3, 0.2, 0.1], [-0.32, 0.05, 0.12], [0.28, -0.25, 0.14], [-0.25, -0.3, 0.1], [0.1, 0.42, 0.05], [-0.15, 0.4, 0.06], [0, -0.45, 0.05], [0.33, 0.35, -0.05]];
 // ---------------------------------------------------------------- the sloth
 const Sloth: React.FC<{s: SlothS; t: number}> = ({s, t}) => {
   const {M} = res(); const g = GEO();
   if (!s.vis) return null;
   const sw = Math.sin(t * 0.7) * s.sway;
   const hang = s.mode === 'hang', lie = s.mode === 'lie';
-  const rootY = hang ? 2.44 / s.scale - 1.13 : lie ? 0.5 : 0.62;
+  const rootY = hang ? (s.hangH ?? 2.44) / s.scale - 1.13 : lie ? 0.5 : 0.62;
   const armUp = hang ? Math.PI - 0.18 : 0;
   const wv = s.wave * Math.sin(t * 0.8);
   const armsRot = (sd: number): [number, number, number] => {
@@ -174,7 +174,7 @@ const Sloth: React.FC<{s: SlothS; t: number}> = ({s, t}) => {
         <mesh geometry={g.sph} material={M.fur} castShadow position={[0, 0, 0]} scale={[0.42, 0.52, 0.36]} />
         <mesh geometry={g.sph} material={M.furLight} position={[0, -0.02, 0.17]} scale={[0.3, 0.4, 0.2]} />
         {FUR.map((q, i) => (
-          <mesh key={i} geometry={g.sph} material={i % 4 === 0 ? M.furLight : i % 2 ? M.fur : M.furDark} position={q as V3} scale={[0.045 + (i % 3) * 0.008, 0.06, 0.03]} rotation={[i, i * 2, 0]} />
+          <mesh key={i} geometry={g.sph} material={i % 2 ? M.fur : M.furDark} position={q as V3} scale={[0.1, 0.11, 0.1]} />
         ))}
         {/* head */}
         <group position={[0, 0.66 + (mouthOpen ? 0.02 : 0), 0.08]} rotation={[s.tilt - yawnA * 0.35, s.head, 0]}>
@@ -295,24 +295,29 @@ const Stadium: React.FC = () => {
   );
 };
 
-// Dense blades of grass around the action: a world-fixed lattice windowed around the camera focus (no swimming when the focus moves)
+// Realistic turf: many thin, tapered, curved blades (3 segments each), dark at the root and light at the tip
 const BLADE = (() => {
   let g: THREE.BufferGeometry | null = null;
   return () => {
     if (g) return g;
     g = new THREE.BufferGeometry();
-    const v = new Float32Array([-0.5, 0, 0, 0.5, 0, 0, 0.0, 1, 0]);
-    g.setAttribute('position', new THREE.BufferAttribute(v, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 0.3, 1, 0, 0.3, 1, 0, 0.3, 1]), 3));
-    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array([0.62, 0.62, 0.62, 0.62, 0.62, 0.62, 1.12, 1.18, 1.0]), 3));
+    const pos: number[] = [], col: number[] = [], idx: number[] = [], nor: number[] = [];
+    const SEG = 3;
+    for (let i = 0; i <= SEG; i++) {
+      const t = i / SEG; const hw = 0.5 * (1 - 0.9 * Math.pow(t, 1.3)); const bend = 0.55 * t * t;
+      const c = 0.5 + 0.7 * t;
+      pos.push(-hw, t, bend, hw, t, bend); col.push(c, c, c * 0.92, c, c, c * 0.92); nor.push(0, 0.4, 1, 0, 0.4, 1);
+    }
+    for (let i = 0; i < SEG; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    g.setIndex(idx); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
     return g;
   };
 })();
 const hash = (a: number, b: number, c: number) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177; h ^= h >>> 16; return (h >>> 0) / 4294967296; };
-const CELL = 0.17, HALF = 12;
-const Grass: React.FC<{cx: number; cz: number}> = ({cx, cz}) => {
+const Grass: React.FC<{cx: number; cz: number; tall: boolean}> = ({cx, cz, tall}) => {
   const ref = React.useRef<THREE.InstancedMesh>(null!);
-  const N = 24000;
+  const N = 34000;
+  const CELL = tall ? 0.085 : 0.1, HALF = tall ? 7.5 : 8.5;
   const mat = useMemo(() => new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide, color: '#ffffff'}), []);
   const gx = Math.round(cx / 2) * 2, gz = Math.round(cz / 2) * 2;
   React.useLayoutEffect(() => {
@@ -323,19 +328,39 @@ const Grass: React.FC<{cx: number; cz: number}> = ({cx, cz}) => {
       const x = (i + hash(i, j, 1)) * CELL, z = (j + hash(i, j, 2)) * CELL;
       if (Math.abs(x) > 34 || Math.abs(z) > 52.5) continue;
       const dx = x - gx, dz = z - gz; if (dx * dx + dz * dz > HALF * HALF) continue;
-      const tall = hash(i, j, 3) > 0.94; const h = (tall ? 0.14 + hash(i, j, 4) * 0.12 : 0.05 + hash(i, j, 5) * 0.07);
-      const w = 0.02 + hash(i, j, 6) * 0.015;
-      p.set(x, 0, z); sc.set(w, h, 1);
-      e.set(0.15 + hash(i, j, 7) * 0.5, hash(i, j, 8) * 6.28, (hash(i, j, 9) - 0.5) * 0.3); q.setFromEuler(e);
+      const patch = 0.75 + 0.5 * hash(Math.floor(x * 1.3), Math.floor(z * 1.3), 12);   // clumps of longer / shorter grass
+      const h = (tall ? 0.16 : 0.055) * patch * (0.7 + hash(i, j, 5) * 0.7);
+      const w = 0.016 + hash(i, j, 6) * 0.012;
+      p.set(x, -0.005, z); sc.set(w, h, h * (0.5 + hash(i, j, 13)));
+      e.set((hash(i, j, 7) - 0.5) * 0.5, hash(i, j, 8) * 6.28, (hash(i, j, 9) - 0.5) * 0.35); q.setFromEuler(e);
       m.compose(p, q, sc); ref.current.setMatrixAt(n, m);
-      const stripe = Math.floor((z + 62.5) / 7.5) % 2; const v = (stripe ? 1.05 : 0.9) * (0.88 + hash(i, j, 10) * 0.28);
-      col.setRGB(0.2 * v + hash(i, j, 11) * 0.03, 0.62 * v, 0.2 * v); ref.current.setColorAt(n, col);
+      const stripe = Math.floor((z + 62.5) / 7.5) % 2; const v = (stripe ? 1.06 : 0.92) * (0.85 + hash(i, j, 10) * 0.3);
+      col.setRGB(0.27 * v, 0.7 * v, 0.24 * v); ref.current.setColorAt(n, col);
       n++;
     }
     ref.current.count = n; ref.current.instanceMatrix.needsUpdate = true; if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true;
-  }, [gx, gz]);
+  }, [gx, gz, tall]);
   return <instancedMesh ref={ref} args={[BLADE(), mat, N]} frustumCulled={false} receiveShadow />;
 };
+// the tree the sloth hangs from in the hook: trunk, one long horizontal limb and a leafy crown
+const Tree: React.FC = () => {
+  const g = GEO();
+  const bark = useMemo(() => new THREE.MeshLambertMaterial({color: '#5a3d26'}), []);
+  const leafA = useMemo(() => new THREE.MeshLambertMaterial({color: '#2f8f3a'}), []);
+  const leafB = useMemo(() => new THREE.MeshLambertMaterial({color: '#3fa84a'}), []);
+  const blobs = useMemo(() => { const r = mulberry(4); return Array.from({length: 26}, () => ({x: -2.6 + (r() - 0.5) * 3.6, y: 4.2 + r() * 2.4, z: (r() - 0.5) * 3.4, s: 0.7 + r() * 0.9, b: r() < 0.5})); }, []);
+  return (
+    <group>
+      <mesh geometry={g.cyl} material={bark} castShadow position={[-2.1, 1.9, 0]} scale={[0.3, 3.8, 0.3]} rotation-z={0.03} />
+      <mesh geometry={g.cyl} material={bark} castShadow position={[-2.1, 0.12, 0]} scale={[0.5, 0.3, 0.5]} />
+      <mesh geometry={g.cyl} material={bark} castShadow position={[0.1, 3.38, 0]} scale={[0.09, 4.7, 0.09]} rotation-z={Math.PI / 2 - 0.02} />
+      <mesh geometry={g.cyl} material={bark} castShadow position={[-2.3, 4.3, 0.2]} scale={[0.09, 2.2, 0.09]} rotation-z={-0.7} />
+      {blobs.map((b, i) => <mesh key={i} geometry={g.sph} material={b.b ? leafA : leafB} castShadow position={[b.x, b.y, b.z]} scale={b.s} />)}
+      {[0.5, 1.4, 2.3].map((x, i) => <mesh key={i} geometry={g.sph} material={leafB} castShadow position={[x - 0.3, 3.6 + (i % 2) * 0.1, 0.15 * (i - 1)]} scale={[0.35, 0.18, 0.3]} />)}
+    </group>
+  );
+};
+
 const Rig: React.FC<{S: FrameState}> = ({S}) => {
   const camera = useThree((st) => st.camera) as THREE.PerspectiveCamera;
   let amp = 0; // small shake right after the ball hits the net
@@ -358,23 +383,6 @@ const Lights: React.FC<{S: FrameState}> = ({S}) => {
   );
 };
 
-const TallGrass: React.FC<{cx: number; cz: number}> = ({cx, cz}) => {
-  const ref = React.useRef<THREE.InstancedMesh>(null!);
-  const mat = useMemo(() => new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide, color: '#ffffff'}), []);
-  const gx = Math.round(cx), gz = Math.round(cz);
-  React.useLayoutEffect(() => {
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), e = new THREE.Euler(), col = new THREE.Color();
-    let n = 0;
-    for (let i = -22; i < 22; i++) for (let j = -22; j < 22; j++) for (let k = 0; k < 2; k++) {
-      const x = gx + i * 0.32 + (hash(gx + i, gz + j, 20 + k) - 0.5) * 0.6, z = gz + j * 0.32 + (hash(gx + i, gz + j, 30 + k) - 0.5) * 0.6;
-      const hh = 0.14 + hash(gx + i, gz + j, 40 + k) * 0.22, w = 0.028 + hash(gx + i, gz + j, 50 + k) * 0.02;
-      p.set(x, 0, z); sc.set(w, hh, 1); e.set(0.1 + hash(gx + i, gz + j, 60 + k) * 0.35, hash(gx + i, gz + j, 70 + k) * 6.28, (hash(gx + i, gz + j, 80 + k) - 0.5) * 0.3); q.setFromEuler(e);
-      m.compose(p, q, sc); ref.current.setMatrixAt(n, m); const v = 0.8 + hash(gx + i, gz + j, 90 + k) * 0.4; col.setRGB(0.14 * v, 0.55 * v, 0.17 * v); ref.current.setColorAt(n, col); n++;
-    }
-    ref.current.count = n; ref.current.instanceMatrix.needsUpdate = true; if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true;
-  }, [gx, gz]);
-  return <instancedMesh ref={ref} args={[BLADE(), mat, 4000]} frustumCulled={false} />;
-};
 const GroundRing: React.FC<{x: number; z: number; r: number; a: number}> = ({x, z, r, a}) => (
   <mesh position={[x, 0.05, z]} rotation-x={-Math.PI / 2}>
     <ringGeometry args={[r * 0.88, r, 64]} />
@@ -390,7 +398,7 @@ export const World: React.FC<{S: FrameState; imps: Impact[]}> = ({S, imps}) => {
       <Rig S={S} /><Lights S={S} />
       <mesh rotation-x={-Math.PI / 2} receiveShadow material={M.pitch}><planeGeometry args={[88, 125]} /></mesh>
       <mesh rotation-x={-Math.PI / 2} position-y={-0.02}><planeGeometry args={[400, 400]} /><meshBasicMaterial color="#3a9a4a" /></mesh>
-      <Stadium /><Crowd t={S.t} exc={S.crowd.exc} slump={S.crowd.slump} /><Grass cx={S.cam.l[0]} cz={S.cam.l[2]} />{S.tall ? <TallGrass cx={S.cam.l[0]} cz={S.cam.l[2]} /> : null}{S.ring ? <GroundRing {...S.ring} /> : null}
+      <Stadium /><Crowd t={S.t} exc={S.crowd.exc} slump={S.crowd.slump} /><Grass cx={S.cam.l[0]} cz={S.cam.l[2]} tall={S.tall} />{S.tree ? <Tree /> : null}{S.ring ? <GroundRing {...S.ring} /> : null}
       <Goal goal="N" t={S.t} imps={imps} /><Goal goal="S" t={S.t} imps={imps} />
       {S.players.map((p) => (p.vis ? <Toon key={'p' + p.id} p={p} t={S.t} /> : null))}
       <Sloth s={S.sloth} t={S.t} />
