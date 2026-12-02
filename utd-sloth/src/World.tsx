@@ -1,0 +1,315 @@
+import React, {useMemo} from 'react';
+import * as THREE from 'three';
+import {useThree} from '@react-three/fiber';
+import {FrameState, PlayerS, SlothS, Impact} from './types';
+import {V3, clamp, lerp, sstep, mulberry} from './timeline';
+import {makePitchTexture, makeCrowdTexture, makeBoardTexture, makeNetTexture, makeBallTexture, radialTex, backTex, chestTex} from './assets';
+
+// ---------------------------------------------------------------- shared resources
+let R: ReturnType<typeof build> | null = null;
+function build() {
+  const std = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({roughness: 0.85, ...o});
+  const crowdT = makeCrowdTexture(); crowdT.repeat.set(5, 2);
+  const pitchT = makePitchTexture();
+  const ballT = makeBallTexture();
+  const netT = makeNetTexture();
+  return {
+    glow: radialTex(),
+    M: {
+      pitch: new THREE.MeshStandardMaterial({map: pitchT, roughness: 0.95}),
+      red: std({color: '#d4111c'}), white: std({color: '#f4f4f1'}), sock: std({color: '#151515'}), boot: std({color: '#0c0c0c', roughness: 0.4}),
+      gkShirt: std({color: '#c8f018'}), gkShorts: std({color: '#161616'}), gkSock: std({color: '#c8f018'}), glove: std({color: '#ffffff'}),
+      refShirt: std({color: '#1a1a1d'}), refShorts: std({color: '#1a1a1d'}), refSock: std({color: '#1a1a1d'}),
+      skin: [0xf2c79a, 0xd9a273, 0xa8693c, 0xe8b88a, 0x7a4a2b, 0xf5d3b3].map((c) => std({color: c})),
+      hair: ['#1b1410', '#3a2415', '#0e0e0e', '#6b4a2a', '#1b1410', '#caa16a'].map((c) => std({color: c})),
+      eye: new THREE.MeshBasicMaterial({color: '#ffffff'}), pupil: new THREE.MeshBasicMaterial({color: '#111111'}),
+      brow: new THREE.MeshBasicMaterial({color: '#1c1410'}), mouth: new THREE.MeshBasicMaterial({color: '#4a1414'}),
+      nose: [0xe9ac80, 0xc98e63, 0x935a30, 0xd9a073, 0x6a3d20, 0xeab890].map((c) => std({color: c})),
+      stripe: new THREE.MeshBasicMaterial({color: '#f4f4f0'}),
+      // sloth
+      fur: std({color: '#8b6a4c', roughness: 1}), furDark: std({color: '#5b4330', roughness: 1}), furLight: std({color: '#b79a77', roughness: 1}),
+      face: std({color: '#ecd9b8'}), patch: std({color: '#3a281b'}), claw: std({color: '#f3ead7'}), black: new THREE.MeshBasicMaterial({color: '#0b0b0b'}),
+      leaf: std({color: '#4caf2d'}), medal: std({color: '#ffcf33', metalness: 0.6, roughness: 0.3, emissive: '#7a5200', emissiveIntensity: 0.4}),
+      ball: new THREE.MeshStandardMaterial({map: ballT, roughness: 0.5}),
+      post: std({color: '#f6f6f6', roughness: 0.4}), net: new THREE.MeshBasicMaterial({map: netT, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false}),
+      stand: new THREE.MeshLambertMaterial({color: '#ffffff', map: crowdT, emissive: '#ffffff', emissiveMap: crowdT, emissiveIntensity: 0.38, side: THREE.DoubleSide}),
+      wall: new THREE.MeshLambertMaterial({color: '#8d1118'}), board: new THREE.MeshBasicMaterial({map: makeBoardTexture(), toneMapped: false}),
+      blade: new THREE.MeshLambertMaterial({color: '#2b8a3a'}),
+    },
+  };
+}
+const res = () => R || (R = build());
+
+const GEO = (() => {
+  let G: Record<string, THREE.BufferGeometry> | null = null;
+  return () => G || (G = {
+    sph: new THREE.SphereGeometry(1, 20, 14), cap: new THREE.CapsuleGeometry(1, 1, 4, 10), box: new THREE.BoxGeometry(1, 1, 1),
+    plane: new THREE.PlaneGeometry(1, 1), cyl: new THREE.CylinderGeometry(1, 1, 1, 12), cone: new THREE.ConeGeometry(1, 1, 8),
+    tor: new THREE.TorusGeometry(1, 0.16, 6, 14, Math.PI), blade: new THREE.ConeGeometry(0.05, 0.36, 3),
+  });
+})();
+
+// ---------------------------------------------------------------- Toon person
+const Toon: React.FC<{p: PlayerS; t: number}> = ({p, t}) => {
+  const {M} = res(); const g = GEO();
+  const gk = p.kit === 'gk', ref = p.kit === 'ref';
+  const shirt = gk ? M.gkShirt : ref ? M.refShirt : M.red;
+  const shorts = gk ? M.gkShorts : ref ? M.refShorts : M.white;
+  const sock = gk ? M.gkSock : ref ? M.refSock : M.sock;
+  const si = p.id % 6; const skin = M.skin[si]; const hair = M.hair[si];
+  const run = p.run, ph = p.phase;
+  const br = Math.sin(t * 2.2 + p.id * 1.7);
+  const idle = 1 - clamp(run * 3);
+  let hipL = -Math.sin(ph) * 0.95 * run + 0.03 * br * idle, hipR = Math.sin(ph) * 0.95 * run - 0.03 * br * idle;
+  let kneeL = clamp(run * 0.6 * (1 + Math.sin(ph - 1)), 0, 1.6) + 0.04, kneeR = clamp(run * 0.6 * (1 + Math.sin(ph + Math.PI - 1)), 0, 1.6) + 0.04;
+  let armL = Math.sin(ph) * 0.85 * run, armR = -Math.sin(ph) * 0.85 * run;
+  let elbL = -(0.25 + 0.9 * run), elbR = -(0.25 + 0.9 * run);
+  let spL = 0.1, spR = 0.1, lean = p.lean + run * 0.18, pelvisY = 0.82, tilt = 0;
+  if (p.kick >= 0) {
+    const k = p.kick, back = sstep(0, 0.42, k), fwd = sstep(0.42, 0.58, k), ret = sstep(0.64, 1, k);
+    hipR = 0.95 * back * (1 - fwd) - 1.35 * fwd * (1 - ret); kneeR = 1.5 * back * (1 - fwd) + 0.12 * fwd; hipL = 0.05; kneeL = 0.25;
+    lean = p.lean + 0.08 + 0.3 * fwd * (1 - ret); armL = -0.9 * fwd + 0.6 * back * (1 - fwd); armR = 0.9 * fwd - 0.4 * back; spL = spR = 0.5; elbL = elbR = -0.5;
+  }
+  if (p.kneel > 0) { const k = p.kneel; hipL = lerp(hipL, 0.1, k); hipR = lerp(hipR, 0.1, k); kneeL = lerp(kneeL, 1.65, k); kneeR = lerp(kneeR, 1.65, k); pelvisY = lerp(pelvisY, 0.46, k); lean += 0.2 * k; }
+  if (p.arms > 0) { const a = p.arms; armL = lerp(armL, -2.55, a); armR = lerp(armR, -2.55, a); elbL = lerp(elbL, -2.2, a); elbR = lerp(elbR, -2.2, a); spL = spR = lerp(spL, 0.45, a); }
+  if (p.raise > 0) { const a = p.raise; armL = lerp(armL, -3.0, a); armR = lerp(armR, -3.0, a); elbL = lerp(elbL, -0.15, a); elbR = lerp(elbR, -0.15, a); spL = spR = lerp(spL, 0.3, a); }
+  if (p.gest === 1) { armR = -1.55; elbR = -0.05; spR = -0.15; }
+  if (p.gest === 2) { armL = 0.35; armR = 0.35; elbL = elbR = -1.5; spL = spR = 0.62; }
+  if (p.lie !== 0) { // lying on the back (lie>0) or face-down (lie<0)
+    const a = Math.abs(p.lie); tilt = (p.lie > 0 ? -1 : 1) * 1.5 * a; pelvisY = lerp(pelvisY, 0.3, a);
+    armL = lerp(armL, -0.4 + 0.5 * Math.sin(t * 1.5 + p.id), a); armR = lerp(armR, -0.4 + 0.5 * Math.sin(t * 1.3 + p.id * 2), a); spL = spR = lerp(spL, 0.9, a);
+    hipL = lerp(hipL, 0.3 * Math.sin(t * 1.4 + p.id), a); hipR = lerp(hipR, -0.3 * Math.sin(t * 1.2 + p.id), a);
+  }
+  const blink = (Math.sin(t * 0.9 + p.id * 2.7) > 0.985 || Math.sin(t * 1.7 + p.id) > 0.995) ? 0.08 : 1;
+  const m = p.mood;
+  const browY = m === 2 ? 0.21 : m === 1 ? 0.185 : 0.17, browR = m === 3 ? 0.38 : m === 2 ? -0.1 : m === 4 ? -0.25 : 0;
+  const handM = gk ? M.glove : skin;
+  const back = backTex(p.name, p.num, gk ? '#141414' : '#ffffff');
+  const chest = !gk && !ref ? chestTex() : null;
+  return (
+    <group position={[p.pos[0], p.jump, p.pos[2]]} rotation-y={p.ry} scale={p.scale}>
+      <group position-y={pelvisY} rotation-x={tilt}>
+        <mesh geometry={g.box} material={shorts} castShadow position-y={-0.04} scale={[0.44, 0.24, 0.32]} />
+        <group rotation-x={lean + idle * 0.03 * br}>
+          <mesh geometry={g.cap} material={shirt} castShadow position={[0, 0.34, 0]} scale={[0.22, 0.2, 0.17]} />
+          {!ref && p.name ? <mesh geometry={g.plane} position={[0, 0.34, -0.176]} rotation-y={Math.PI} scale={[0.36, 0.45, 1]}><meshBasicMaterial map={back} transparent depthWrite={false} toneMapped={false} /></mesh> : null}
+          {chest ? <mesh geometry={g.plane} position={[0, 0.38, 0.1725]} scale={[0.27, 0.232, 1]}><meshStandardMaterial map={chest} roughness={0.7} /></mesh> : null}
+          {!gk && !ref ? <><mesh geometry={g.box} material={M.stripe} position={[0.23, 0.6, 0]} rotation-z={-0.4} scale={[0.17, 0.035, 0.16]} /><mesh geometry={g.box} material={M.stripe} position={[-0.23, 0.6, 0]} rotation-z={0.4} scale={[0.17, 0.035, 0.16]} /></> : null}
+          {/* head */}
+          <group position={[0, 0.92, 0]} rotation-y={p.lookYaw} rotation-x={p.head}>
+            <mesh geometry={g.sph} material={skin} castShadow scale={[0.31, 0.32, 0.3]} />
+            <mesh geometry={g.sph} material={hair} position={[0, 0.07, -0.025]} scale={[0.325, 0.31, 0.32]} rotation-x={-0.1} />
+            <mesh geometry={g.sph} material={skin} position={[0.3, -0.01, 0]} scale={[0.05, 0.07, 0.05]} /><mesh geometry={g.sph} material={skin} position={[-0.3, -0.01, 0]} scale={[0.05, 0.07, 0.05]} />
+            {[1, -1].map((sd) => (
+              <group key={sd} position={[sd * 0.115, 0.045, 0.255]}>
+                <mesh geometry={g.sph} material={M.eye} scale={[0.085, 0.095 * blink, 0.05]} />
+                <mesh geometry={g.sph} material={M.pupil} position={[p.lookYaw * -0.02, 0, 0.035]} scale={[0.04, 0.045 * blink, 0.03]} />
+                <mesh geometry={g.box} material={M.brow} position={[0, browY - 0.045, 0.02]} rotation-z={sd * browR} scale={[0.12, 0.024, 0.02]} />
+              </group>
+            ))}
+            <mesh geometry={g.sph} material={M.nose[si]} position={[0, -0.035, 0.3]} scale={[0.05, 0.045, 0.045]} />
+            {m === 2 || m === 4 ? <mesh geometry={g.sph} material={M.mouth} position={[0, -0.14, 0.275]} scale={[m === 4 ? 0.08 : 0.04, m === 4 ? 0.085 : 0.055, 0.03]} />
+              : m === 1 ? <mesh geometry={g.tor} material={M.mouth} position={[0, -0.095, 0.285]} rotation-z={Math.PI} scale={[0.09, 0.07, 0.05]} />
+              : m === 3 ? <mesh geometry={g.tor} material={M.mouth} position={[0, -0.16, 0.285]} scale={[0.07, 0.05, 0.05]} />
+              : <mesh geometry={g.box} material={M.mouth} position={[0, -0.13, 0.285]} scale={[0.1, 0.02, 0.02]} />}
+          </group>
+          {/* arms */}
+          {[1, -1].map((sd) => {
+            const a = sd === 1 ? armL : armR, e = sd === 1 ? elbL : elbR, s = sd === 1 ? spL : spR;
+            return (
+              <group key={sd} position={[sd * 0.3, 0.55, 0]} rotation={[a, 0, sd * s]}>
+                <mesh geometry={g.cap} material={shirt} castShadow position-y={-0.17} scale={[0.085, 0.1, 0.085]} />
+                <group position-y={-0.36} rotation-x={e}>
+                  <mesh geometry={g.cap} material={skin} castShadow position-y={-0.14} scale={[0.07, 0.08, 0.07]} />
+                  <mesh geometry={g.sph} material={handM} position-y={-0.3} scale={[0.085, 0.085, 0.085]} />
+                </group>
+              </group>
+            );
+          })}
+        </group>
+        {[1, -1].map((sd) => {
+          const h = sd === 1 ? hipL : hipR, k = sd === 1 ? kneeL : kneeR;
+          return (
+            <group key={'l' + sd} position={[sd * 0.12, 0, 0]} rotation-x={h}>
+              <mesh geometry={g.cap} material={shorts} castShadow position-y={-0.2} scale={[0.115, 0.11, 0.115]} />
+              <group position-y={-0.42} rotation-x={k}>
+                <mesh geometry={g.cap} material={sock} castShadow position-y={-0.2} scale={[0.095, 0.11, 0.095]} />
+                <mesh geometry={g.box} material={M.boot} castShadow position={[0, -0.4, 0.06]} scale={[0.16, 0.09, 0.3]} />
+              </group>
+            </group>
+          );
+        })}
+      </group>
+    </group>
+  );
+};
+
+// ---------------------------------------------------------------- the sloth
+const Sloth: React.FC<{s: SlothS; t: number}> = ({s, t}) => {
+  const {M} = res(); const g = GEO();
+  if (!s.vis) return null;
+  const sw = Math.sin(t * 0.7) * s.sway;
+  const hang = s.mode === 'hang', lie = s.mode === 'lie';
+  const rootY = hang ? 2.44 / s.scale - 1.13 : lie ? 0.5 : 0.62;
+  const armUp = hang ? Math.PI - 0.18 : 0;
+  const wv = s.wave * Math.sin(t * 0.8);
+  const armsRot = (sd: number): [number, number, number] => {
+    if (hang) return sd === 1 || !s.hug ? [0, 0, sd * armUp] : [-0.7, 0, -sd * 0.7 * -1];
+    if (lie) return [-2.2 + wv * 0.6 * sd, 0, sd * (0.5 + 0.4 * wv)];
+    return s.hug ? [-1.1, 0, sd * 0.35] : [-0.4, 0, sd * 0.2];
+  };
+  const legRot = (sd: number): [number, number, number] => (hang ? [0.15 * sd * sw, 0, sd * 0.1] : lie ? [-1.9 + wv * 0.5 * sd, 0, sd * 0.3] : [-1.3, 0, sd * 0.15]);
+  const eyeY = (v: number) => 0.03 + 0.05 * clamp(v);
+  const yawnA = s.yawn, mouthOpen = yawnA > 0.02;
+  return (
+    <group position={[s.pos[0], s.pos[1] + rootY * s.scale * 0, s.pos[2]]} rotation-y={s.ry} scale={s.scale}>
+      <group position-y={rootY} rotation={[lie ? -1.35 : 0, 0, sw * 0.5]}>
+        {/* body */}
+        <mesh geometry={g.sph} material={M.fur} castShadow position={[0, 0, 0]} scale={[0.42, 0.52, 0.36]} />
+        <mesh geometry={g.sph} material={M.furLight} position={[0, -0.02, 0.17]} scale={[0.3, 0.4, 0.2]} />
+        {[[0.3, 0.2, 0.1], [-0.32, 0.05, 0.12], [0.28, -0.25, 0.14], [-0.25, -0.3, 0.1], [0.1, 0.42, 0.05], [-0.15, 0.4, 0.06], [0, -0.45, 0.05], [0.33, 0.35, -0.05]].map((q, i) => (
+          <mesh key={i} geometry={g.sph} material={i % 2 ? M.fur : M.furDark} position={q as V3} scale={[0.1, 0.11, 0.1]} />
+        ))}
+        {/* head */}
+        <group position={[0, 0.66 + (mouthOpen ? 0.02 : 0), 0.08]} rotation={[s.tilt - yawnA * 0.35, s.head, 0]}>
+          <mesh geometry={g.sph} material={M.fur} castShadow scale={[0.3, 0.27, 0.27]} />
+          <mesh geometry={g.sph} material={M.face} position={[0, -0.01, 0.17]} scale={[0.26, 0.23, 0.14]} />
+          {[1, -1].map((sd) => (
+            <group key={sd} position={[sd * 0.105, 0.035, 0.285]} rotation-z={-sd * 0.45}>
+              <mesh geometry={g.sph} material={M.patch} scale={[0.09, 0.056, 0.03]} />
+              <mesh geometry={g.sph} material={M.eye} position={[0, 0, 0.02]} scale={[0.042, 0.042, 0.02]} />
+              <mesh geometry={g.sph} material={M.pupil} position={[0, 0, 0.034]} scale={[0.026, 0.004 + 0.034 * clamp(sd === 1 ? s.eyesL : s.eyesR), 0.012]} />
+            </group>
+          ))}
+          <mesh geometry={g.sph} material={M.black} position={[0, -0.03, 0.315]} scale={[0.05, 0.034, 0.03]} />
+          {s.smile > 0 && !mouthOpen ? <mesh geometry={g.tor} material={M.mouth} position={[0, -0.06, 0.305]} rotation-z={Math.PI} scale={[0.05 + 0.03 * s.smile, 0.04, 0.03]} /> : null}
+          {mouthOpen ? <mesh geometry={g.sph} material={M.mouth} position={[0, -0.09, 0.3]} scale={[0.06 + 0.07 * yawnA, 0.03 + 0.09 * yawnA, 0.05]} /> : null}
+          {s.chew > 0 ? (
+            <group position={[0.03, -0.07 + 0.012 * Math.sin(t * 4.5), 0.315]} rotation-z={0.6 + 0.2 * Math.sin(t * 4.5)}>
+              <mesh geometry={g.sph} material={M.leaf} scale={[0.07, 0.025, 0.045]} />
+            </group>
+          ) : null}
+          {s.medal ? <mesh geometry={g.cyl} material={M.medal} position={[0, -0.33, 0.2]} rotation-x={Math.PI / 2} scale={[0.11, 0.015, 0.11]} /> : null}
+        </group>
+        {/* arms */}
+        {[1, -1].map((sd) => (
+          <group key={'a' + sd} position={[sd * 0.38, 0.28, 0]} rotation={armsRot(sd)}>
+            <mesh geometry={g.cap} material={M.fur} castShadow position-y={-0.32} scale={[0.075, 0.28, 0.075]} />
+            {[-1, 0, 1].map((c) => <mesh key={c} geometry={g.cone} material={M.claw} position={[c * 0.035, -0.85, 0]} rotation-x={Math.PI} scale={[0.018, 0.14, 0.018]} />)}
+          </group>
+        ))}
+        {/* legs */}
+        {[1, -1].map((sd) => (
+          <group key={'g' + sd} position={[sd * 0.2, -0.38, 0]} rotation={legRot(sd)}>
+            <mesh geometry={g.cap} material={M.fur} castShadow position-y={-0.22} scale={[0.09, 0.17, 0.09]} />
+            {[-1, 0, 1].map((c) => <mesh key={c} geometry={g.cone} material={M.claw} position={[c * 0.03, -0.55, 0.01]} rotation-x={Math.PI} scale={[0.016, 0.1, 0.016]} />)}
+          </group>
+        ))}
+      </group>
+    </group>
+  );
+};
+
+// ---------------------------------------------------------------- goal + net
+const NET = {W: 7.32, Hh: 2.44, D: 2.0};
+const NetMesh: React.FC<{goal: 'N' | 'S'; t: number; imps: Impact[]}> = ({goal, t, imps}) => {
+  const {M} = res();
+  const geom = useMemo(() => { const gm = new THREE.PlaneGeometry(NET.W, NET.Hh, 26, 12); const uv = gm.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * NET.W) / 0.22, (uv.getY(i) * NET.Hh) / 0.22); gm.userData.base = Float32Array.from(gm.attributes.position.array as Float32Array); return gm; }, []);
+  const base = geom.userData.base as Float32Array; const pos = geom.attributes.position as THREE.BufferAttribute; const arr = pos.array as Float32Array;
+  const mine = imps.filter((i) => i.goal === goal);
+  for (let i = 0; i < pos.count; i++) {
+    const x = base[i * 3], y = base[i * 3 + 1] + NET.Hh / 2; let d = 0;
+    for (const im of mine) { const dt = t - im.t0; if (dt < 0 || dt > 3) continue; const r = Math.hypot(x - im.u, y - im.v); d += im.amp * (Math.exp(-(r * r) / 1.6) * Math.exp(-dt * 2.6) * (0.65 + 0.35 * Math.cos(dt * 13)) + 0.3 * Math.exp(-dt * 2.2) * Math.exp(-r * 0.45) * Math.cos(dt * 17 - r * 3.4)); }
+    arr[i * 3 + 2] = d;
+  }
+  pos.needsUpdate = true;
+  return <mesh geometry={geom} material={M.net} position={[0, NET.Hh / 2, NET.D]} />;
+};
+const Goal: React.FC<{goal: 'N' | 'S'; t: number; imps: Impact[]}> = ({goal, t, imps}) => {
+  const {M} = res(); const g = GEO(); const r = 0.07;
+  return (
+    <group position={[0, 0, (goal === 'N' ? 1 : -1) * 52.5]} rotation-y={goal === 'N' ? Math.PI : 0}>
+      <mesh material={M.post} castShadow position={[-NET.W / 2, NET.Hh / 2, 0]} scale={[r, NET.Hh, r]} geometry={g.cyl} />
+      <mesh material={M.post} castShadow position={[NET.W / 2, NET.Hh / 2, 0]} scale={[r, NET.Hh, r]} geometry={g.cyl} />
+      <mesh material={M.post} castShadow position={[0, NET.Hh, 0]} rotation-z={Math.PI / 2} scale={[r, NET.W + 0.14, r]} geometry={g.cyl} />
+      <mesh material={M.post} position={[-NET.W / 2, NET.Hh / 2, NET.D]} scale={[0.04, NET.Hh, 0.04]} geometry={g.cyl} />
+      <mesh material={M.post} position={[NET.W / 2, NET.Hh / 2, NET.D]} scale={[0.04, NET.Hh, 0.04]} geometry={g.cyl} />
+      <mesh material={M.post} position={[0, NET.Hh, NET.D]} rotation-z={Math.PI / 2} scale={[0.03, NET.W, 0.03]} geometry={g.cyl} />
+      <NetMesh goal={goal} t={t} imps={imps} />
+      {[1, -1].map((sd) => <mesh key={sd} material={M.net} geometry={g.plane} position={[sd * NET.W / 2, NET.Hh / 2, NET.D / 2]} rotation-y={Math.PI / 2} scale={[NET.D, NET.Hh, 1]} />)}
+      <mesh material={M.net} geometry={g.plane} position={[0, NET.Hh, NET.D / 2]} rotation-x={-Math.PI / 2} scale={[NET.W, NET.D, 1]} />
+    </group>
+  );
+};
+
+// ---------------------------------------------------------------- stadium, grass, lights
+const Stadium: React.FC = () => {
+  const {M} = res(); const g = GEO();
+  const stands = [{ry: 0, d: 60, w: 130}, {ry: Math.PI, d: 60, w: 130}, {ry: Math.PI / 2, d: 40, w: 170}, {ry: -Math.PI / 2, d: 40, w: 170}];
+  return (
+    <group>
+      {stands.map((s, i) => (
+        <group key={i} rotation-y={s.ry}>
+          <mesh geometry={g.plane} material={M.stand} position={[0, 12, s.d + 11]} rotation-x={Math.PI / 3.3} scale={[s.w, 34, 1]} />
+          <mesh geometry={g.box} material={M.wall} position={[0, 0.9, s.d]} scale={[s.w, 1.8, 0.4]} />
+          <mesh geometry={g.box} material={M.wall} position={[0, 24, s.d + 30]} scale={[s.w, 48, 1]} />
+          <mesh geometry={g.plane} material={M.stand} position={[0, 30, s.d + 18]} rotation-x={Math.PI / 5} scale={[s.w, 22, 1]} />
+        </group>
+      ))}
+      {[-1, 1].map((d) => <mesh key={'bz' + d} geometry={g.plane} material={M.board} position={[0, 0.55, d * 57.5]} rotation-y={d > 0 ? Math.PI : 0} scale={[76, 1.1, 1]} />)}
+      {[-1, 1].map((d) => <mesh key={'bx' + d} geometry={g.plane} material={M.board} position={[d * 37.5, 0.55, 0]} rotation-y={d > 0 ? -Math.PI / 2 : Math.PI / 2} scale={[116, 1.1, 1]} />)}
+    </group>
+  );
+};
+const Grass: React.FC = () => {
+  const ref = React.useRef<THREE.InstancedMesh>(null!);
+  const N = 5200;
+  React.useLayoutEffect(() => {
+    const r = mulberry(3); const m = new THREE.Matrix4(); const q = new THREE.Quaternion(); const p = new THREE.Vector3(); const s = new THREE.Vector3(); const e = new THREE.Euler();
+    for (let i = 0; i < N; i++) {
+      let x: number, z: number; const k = r();
+      if (k < 0.3) { x = (r() - 0.5) * 40; z = (r() - 0.5) * 30; } else if (k < 0.65) { x = (r() - 0.5) * 44; z = -(30 + r() * 22); } else { x = (r() - 0.5) * 44; z = 30 + r() * 22; }
+      const sc = 0.7 + r() * 1.1; p.set(x, 0.12 * sc, z); s.set(sc, sc * (0.8 + r() * 0.8), sc); e.set((r() - 0.5) * 0.4, r() * 6, (r() - 0.5) * 0.4); q.setFromEuler(e); m.compose(p, q, s); ref.current.setMatrixAt(i, m);
+    }
+    ref.current.instanceMatrix.needsUpdate = true;
+  }, []);
+  return <instancedMesh ref={ref} args={[GEO().blade, res().M.blade, N]} frustumCulled={false} receiveShadow />;
+};
+const Rig: React.FC<{S: FrameState}> = ({S}) => {
+  const camera = useThree((st) => st.camera) as THREE.PerspectiveCamera;
+  let amp = 0; // small shake right after the ball hits the net
+  amp = S.shakeN > 0 || S.shakeS > 0 ? 0.05 * Math.exp(-Math.max(S.shakeN, S.shakeS) * 8) : 0;
+  camera.position.set(S.cam.p[0] + Math.sin(S.t * 91) * amp, S.cam.p[1] + Math.sin(S.t * 77) * amp, S.cam.p[2]);
+  camera.fov = S.cam.fov; camera.near = 0.15; camera.far = 400; camera.lookAt(...S.cam.l); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  return null;
+};
+const Lights: React.FC<{S: FrameState}> = ({S}) => {
+  const tgt = useMemo(() => new THREE.Object3D(), []); const ctgt = useMemo(() => new THREE.Object3D(), []);
+  tgt.position.set(S.focus[0], 0, S.focus[2]); tgt.updateMatrixWorld(); ctgt.position.set(...S.cam.l); ctgt.updateMatrixWorld();
+  return (
+    <>
+      <hemisphereLight args={['#ffffff', '#6fae55', 1.25]} />
+      <directionalLight position={[S.cam.p[0], S.cam.p[1] + 3, S.cam.p[2]]} target={ctgt} intensity={0.55} color="#fff6e8" /><primitive object={ctgt} />
+      <directionalLight castShadow position={[S.focus[0] - 14, 26, S.focus[2] - 12]} target={tgt} intensity={2.6} color="#fff3dc" shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-20} shadow-camera-right={20} shadow-camera-top={20} shadow-camera-bottom={-20} shadow-camera-near={4} shadow-camera-far={80} shadow-bias={-0.0004} shadow-normalBias={0.04} />
+      <primitive object={tgt} />
+    </>
+  );
+};
+
+export const World: React.FC<{S: FrameState; imps: Impact[]}> = ({S, imps}) => {
+  const {M} = res(); const g = GEO();
+  return (
+    <>
+      <color attach="background" args={['#8db4e6']} />
+      <Rig S={S} /><Lights S={S} />
+      <mesh rotation-x={-Math.PI / 2} receiveShadow material={M.pitch}><planeGeometry args={[88, 125]} /></mesh>
+      <mesh rotation-x={-Math.PI / 2} position-y={-0.02}><planeGeometry args={[400, 400]} /><meshBasicMaterial color="#3a9a4a" /></mesh>
+      <Stadium /><Grass />
+      <Goal goal="N" t={S.t} imps={imps} /><Goal goal="S" t={S.t} imps={imps} />
+      {S.players.map((p) => (p.vis ? <Toon key={'p' + p.id} p={p} t={S.t} /> : null))}
+      <Sloth s={S.sloth} t={S.t} />
+      {S.ball.vis ? <mesh geometry={g.sph} material={M.ball} castShadow position={S.ball.pos} rotation={S.ball.rot} scale={0.26} /> : null}
+    </>
+  );
+};

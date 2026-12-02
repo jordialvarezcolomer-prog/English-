@@ -1,0 +1,103 @@
+import * as THREE from 'three';
+import {staticFile} from 'remotion';
+import {mulberry} from './timeline';
+
+export const mkCanvas = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+export const tex = (c: HTMLCanvasElement, srgb = true) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; };
+
+// ---------------------------------------------------------------- pitch (bright, striped)
+const PX = 24, PX0 = 44, PZ0 = 62.5;
+export function makePitchTexture() {
+  const c = mkCanvas(88 * PX, 125 * PX);
+  const g = c.getContext('2d')!;
+  const stripe = 7.5;
+  for (let i = 0; i * stripe < 125; i++) { g.fillStyle = i % 2 ? '#45b955' : '#3ca94c'; g.fillRect(0, i * stripe * PX, c.width, stripe * PX + 1); }
+  const r = mulberry(5);
+  for (let i = 0; i < 50000; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,40,0,0.07)'; g.fillRect(r() * c.width, r() * c.height, 2 + r() * 3, 6 + r() * 12); }
+  const X = (x: number) => (x + PX0) * PX, Z = (z: number) => (z + PZ0) * PX;
+  g.strokeStyle = '#f4faf4'; g.lineWidth = 0.15 * PX;
+  const rect = (x0: number, z0: number, x1: number, z1: number) => g.strokeRect(X(x0), Z(z0), (x1 - x0) * PX, (z1 - z0) * PX);
+  rect(-34, -52.5, 34, 52.5);
+  g.beginPath(); g.moveTo(X(-34), Z(0)); g.lineTo(X(34), Z(0)); g.stroke();
+  g.beginPath(); g.arc(X(0), Z(0), 9.15 * PX, 0, 7); g.stroke();
+  g.fillStyle = '#f4faf4'; g.beginPath(); g.arc(X(0), Z(0), 0.3 * PX, 0, 7); g.fill();
+  for (const d of [-1, 1]) {
+    const zl = d * 52.5;
+    rect(-20.16, d > 0 ? zl - 16.5 : zl, 20.16, d > 0 ? zl : zl + 16.5);
+    rect(-9.16, d > 0 ? zl - 5.5 : zl, 9.16, d > 0 ? zl : zl + 5.5);
+    const sp = zl - d * 11; g.beginPath(); g.arc(X(0), Z(sp), 0.3 * PX, 0, 7); g.fill();
+    const ang = Math.acos(5.5 / 9.15); g.beginPath();
+    if (d > 0) g.arc(X(0), Z(sp), 9.15 * PX, -Math.PI / 2 - ang, -Math.PI / 2 + ang); else g.arc(X(0), Z(sp), 9.15 * PX, Math.PI / 2 - ang, Math.PI / 2 + ang);
+    g.stroke();
+  }
+  return tex(c);
+}
+
+// ---------------------------------------------------------------- crowd of little fans (red / white), bright like the references
+export function makeCrowdTexture() {
+  const c = mkCanvas(1024, 512);
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#7c1518'; g.fillRect(0, 0, 1024, 512);
+  const r = mulberry(21);
+  const bodies = ['#d2141f', '#d2141f', '#d2141f', '#e8202a', '#f2f2f2', '#f2f2f2', '#c9a227', '#161616', '#b01018'];
+  const skins = ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac', '#f5d0b0'];
+  for (let row = 0; row < 24; row++) {
+    const y = row * 21 + 6;
+    g.fillStyle = row % 2 ? '#8c1a1e' : '#751316'; g.fillRect(0, y + 8, 1024, 16);
+    for (let i = 0; i < 64; i++) {
+      const x = i * 16 + (row % 2) * 8 + (r() - 0.5) * 2;
+      g.fillStyle = bodies[(r() * bodies.length) | 0]; g.fillRect(x, y + 8, 12, 12);
+      g.fillStyle = skins[(r() * skins.length) | 0]; g.beginPath(); g.arc(x + 6, y + 5, 4.6, 0, 7); g.fill();
+      if (r() < 0.12) { g.fillStyle = '#f2f2f2'; g.fillRect(x + 1, y - 3, 3, 8); } // raised arm / scarf
+    }
+  }
+  const t = tex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+export function makeBoardTexture() {
+  const c = mkCanvas(1024, 64);
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#9a0f16'; g.fillRect(0, 0, 1024, 64);
+  g.font = '800 36px "Barlow Condensed", "DejaVu Sans", sans-serif'; g.textBaseline = 'middle';
+  const words = ['OLD TRAFFORD', 'THEATRE OF DREAMS', 'OFFICIAL LEAF PARTNER', 'MAN UTD', 'SLOTH FC', 'SLOW & STEADY'];
+  let x = 14, i = 0;
+  while (x < 1024) { g.fillStyle = i % 3 === 1 ? '#ffe62e' : '#ffffff'; const w = words[i % words.length]; g.fillText(w, x, 34); x += g.measureText(w).width + 46; g.fillStyle = '#000'; g.fillRect(x - 28, 28, 8, 8); i++; }
+  const t = tex(c); t.wrapS = THREE.RepeatWrapping; return t;
+}
+export function makeNetTexture() {
+  const c = mkCanvas(64, 64); const g = c.getContext('2d')!;
+  g.strokeStyle = 'rgba(245,250,245,0.95)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 0); g.lineTo(64, 0); g.moveTo(0, 0); g.lineTo(0, 64); g.moveTo(0, 0); g.lineTo(64, 64); g.stroke();
+  const t = tex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+export function makeBallTexture() {
+  const c = mkCanvas(256, 128); const g = c.getContext('2d')!;
+  g.fillStyle = '#fafaf6'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#17181c';
+  for (const [x, y] of [[32, 40], [96, 24], [160, 56], [224, 30], [64, 96], [128, 100], [192, 90], [20, 110], [240, 100], [128, 10]]) {
+    g.beginPath(); for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2 - Math.PI / 2; const px = x + Math.cos(a) * 15, py = y + Math.sin(a) * 15; k ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); g.fill();
+  }
+  return tex(c);
+}
+export function radialTex() {
+  const c = mkCanvas(128, 128); const g = c.getContext('2d')!;
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.4, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return tex(c);
+}
+
+// shirt back print (name over big number)
+const BACK = new Map<string, THREE.CanvasTexture>();
+export function backTex(name: string, num: number, color = '#ffffff') {
+  const key = name + num + color; let t = BACK.get(key); if (t) return t;
+  const c = mkCanvas(256, 320); const g = c.getContext('2d')!;
+  g.clearRect(0, 0, 256, 320); g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
+  let size = 56; g.font = `800 ${size}px "Barlow Condensed", "DejaVu Sans", sans-serif`;
+  while (g.measureText(name).width > 236 && size > 24) { size -= 3; g.font = `800 ${size}px "Barlow Condensed", "DejaVu Sans", sans-serif`; }
+  g.fillText(name, 128, 40);
+  g.font = '800 230px "Barlow Condensed", "DejaVu Sans", sans-serif'; g.fillText(String(num), 128, 190);
+  t = tex(c); BACK.set(key, t); return t;
+}
+
+let CHEST_IMG: HTMLImageElement | null = null;
+export const loadAssets = () => Promise.all([document.fonts.load('800 96px "Barlow Condensed"').catch(() => null), document.fonts.load('700 38px "Barlow Condensed"').catch(() => null)]).then(() => new Promise<void>((resolve) => {
+  const im = new Image(); im.onload = () => { CHEST_IMG = im; resolve(); }; im.onerror = () => resolve(); im.src = staticFile('chest.png');
+}));
+let CHEST_T: THREE.Texture | null = null;
+export const chestTex = () => { if (!CHEST_T && CHEST_IMG) { CHEST_T = new THREE.Texture(CHEST_IMG); CHEST_T.colorSpace = THREE.SRGBColorSpace; CHEST_T.anisotropy = 8; CHEST_T.needsUpdate = true; } return CHEST_T; };
