@@ -1,0 +1,167 @@
+{
+ "s1": {
+  "dur": 9.873,
+  "lines": [
+   {
+    "text": "Can Manchester United beat eleven seagulls?",
+    "start": 0.0,
+    "end": 3.1
+   },
+   {
+    "text": "We simulated it.",
+    "start": 3.12,
+    "end": 3.976
+   },
+   {
+    "text": "Eleven United players.",
+    "start": 3.996,
+    "end": 5.282
+   },
+   {
+    "text": "Eleven seagulls.",
+    "start": 5.302,
+    "end": 6.395
+   },
+   {
+    "text": "No tactics. No manager. And absolutely no respect for the ball.",
+    "start": 6.415,
+    "end": 9.873
+   }
+  ]
+ },
+ "s2": {
+  "dur": 9.13,
+  "lines": [
+   {
+    "text": "On paper, United should win ten-nil by half-time.",
+    "start": 0.0,
+    "end": 2.563
+   },
+   {
+    "text": "But one of these seagulls has just spotted a chip, and it is about to put in a prime Maldini performance.",
+    "start": 2.583,
+    "end": 9.13
+   }
+  ]
+ },
+ "s3": {
+  "dur": 12.8,
+  "lines": [
+   {
+    "text": "Kick-off.",
+    "start": 0.0,
+    "end": 0.44
+   },
+   {
+    "text": "United go straight for goal.",
+    "start": 0.46,
+    "end": 1.763
+   },
+   {
+    "text": "First shot: stolen mid-air.",
+    "start": 1.783,
+    "end": 3.099
+   },
+   {
+    "text": "Second shot: pecked off the line.",
+    "start": 3.119,
+    "end": 4.555
+   },
+   {
+    "text": "A volley: caught in the beak.",
+    "start": 4.575,
+    "end": 5.743
+   },
+   {
+    "text": "A header: a seagull was already there.",
+    "start": 5.763,
+    "end": 7.615
+   },
+   {
+    "text": "A bicycle kick: carried away into row Z.",
+    "start": 7.635,
+    "end": 10.125
+   },
+   {
+    "text": "Thirty shots, and not a single one on target.",
+    "start": 10.145,
+    "end": 12.8
+   }
+  ]
+ },
+ "s4": {
+  "dur": 10.77,
+  "lines": [
+   {
+    "text": "Honestly? Look at the shape.",
+    "start": 0.0,
+    "end": 1.666
+   },
+   {
+    "text": "These seagulls hold a straighter defensive line than United's actual back four.",
+    "start": 1.686,
+    "end": 5.652
+   },
+   {
+    "text": "Perfectly aligned. Zero communication. Meanwhile, United's defenders are seven meters out of position.",
+    "start": 5.672,
+    "end": 10.77
+   }
+  ]
+ },
+ "s5": {
+  "dur": 12.594,
+  "lines": [
+   {
+    "text": "Eighty-ninth minute.",
+    "start": 0.0,
+    "end": 1.123
+   },
+   {
+    "text": "Still nil-nil.",
+    "start": 1.143,
+    "end": 2.183
+   },
+   {
+    "text": "United's goalkeeper steps up to clear a simple back-pass.",
+    "start": 2.203,
+    "end": 4.742
+   },
+   {
+    "text": "A seagull lands on the ball. He kicks it anyway.",
+    "start": 4.762,
+    "end": 7.646
+   },
+   {
+    "text": "It rebounds off the bird, over his head.",
+    "start": 7.666,
+    "end": 10.748
+   },
+   {
+    "text": "And rolls into his own net.",
+    "start": 10.768,
+    "end": 12.594
+   }
+  ]
+ },
+ "s6": {
+  "dur": 6.394,
+  "lines": [
+   {
+    "text": "Full time.",
+    "start": 0.0,
+    "end": 0.835
+   },
+   {
+    "text": "Seagulls one, Manchester United nil.",
+    "start": 0.855,
+    "end": 4.49
+   },
+   {
+    "text": "Follow to see who United lose to next.",
+    "start": 4.51,
+    "end": 6.394
+   }
+  ]
+ }
+}
