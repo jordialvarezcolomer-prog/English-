@@ -13,7 +13,8 @@ export function makePitchTexture() {
   const stripe = 7.5;
   for (let i = 0; i * stripe < 125; i++) { g.fillStyle = i % 2 ? '#45b955' : '#3ca94c'; g.fillRect(0, i * stripe * PX, c.width, stripe * PX + 1); }
   const r = mulberry(5);
-  for (let i = 0; i < 50000; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,40,0,0.07)'; g.fillRect(r() * c.width, r() * c.height, 2 + r() * 3, 6 + r() * 12); }
+  for (let i = 0; i < 26; i++) { const x = r() * c.width, y = r() * c.height, rad = 90 + r() * 260; const gr = g.createRadialGradient(x, y, 0, x, y, rad); const dark = r() < 0.5; gr.addColorStop(0, dark ? 'rgba(10,60,20,0.16)' : 'rgba(210,255,170,0.12)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
+  for (let i = 0; i < 160000; i++) { const k = r(); g.fillStyle = k < 0.35 ? 'rgba(255,255,255,0.07)' : k < 0.7 ? 'rgba(0,40,0,0.12)' : 'rgba(150,230,100,0.10)'; g.fillRect(r() * c.width, r() * c.height, 1 + r() * 1.6, 4 + r() * 10); }
   const X = (x: number) => (x + PX0) * PX, Z = (z: number) => (z + PZ0) * PX;
   g.strokeStyle = '#f4faf4'; g.lineWidth = 0.15 * PX;
   const rect = (x0: number, z0: number, x1: number, z1: number) => g.strokeRect(X(x0), Z(z0), (x1 - x0) * PX, (z1 - z0) * PX);
@@ -101,3 +102,12 @@ export const loadAssets = () => Promise.all([document.fonts.load('800 96px "Barl
 }));
 let CHEST_T: THREE.Texture | null = null;
 export const chestTex = () => { if (!CHEST_T && CHEST_IMG) { CHEST_T = new THREE.Texture(CHEST_IMG); CHEST_T.colorSpace = THREE.SRGBColorSpace; CHEST_T.anisotropy = 8; CHEST_T.needsUpdate = true; } return CHEST_T; };
+
+// fine grass micro-detail (used as bump map, tiled many times over the pitch)
+export function makeMicroTexture() {
+  const c = mkCanvas(256, 256); const g = c.getContext('2d')!;
+  g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256);
+  const r = mulberry(77);
+  for (let i = 0; i < 5200; i++) { const v = 90 + ((r() * 150) | 0); g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = 1 + r() * 1.4; const x = r() * 256, y = r() * 256, a = (r() - 0.5) * 1.2 - Math.PI / 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * (6 + r() * 12), y + Math.sin(a) * (6 + r() * 12)); g.stroke(); }
+  return tex(c, false);
+}

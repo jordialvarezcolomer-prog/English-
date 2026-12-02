@@ -449,7 +449,7 @@ for k in range(int(TOTAL / step) + 2):
         arp[i0:i0 + len(out)] += out * 0.22 * inten(t0)
 # high tension drone
 drone = (np.sin(2 * np.pi * 220 * t_all) + np.sin(2 * np.pi * 220 * 1.0595 * t_all)) * 0.012 * (0.6 + 0.4 * np.sin(2 * np.pi * 0.07 * t_all))
-bed = bed * 0.16 + arp * 0.20 + drone
+bed = bed * 0.0 + arp * 0.0 + drone * 0.0
 # stereo widening of the arp via tiny delay
 d_ = int(0.011 * SR)
 bedL = bed + np.concatenate([np.zeros(d_), arp[:-d_]]) * 0.08
@@ -457,6 +457,17 @@ bedR = bed + np.concatenate([arp[d_:], np.zeros(d_)]) * 0.08
 # fade bed in/out
 fi = np.minimum(1, t_all / 0.8) * np.minimum(1, np.maximum(0, (TOTAL + 0.3 - t_all)) / 1.0)
 bedL *= fi; bedR *= fi; crowd = crowd * fi
+
+# real music bed (synthesised): drums + bass + marimba, with breakdowns for the slow sloth moments
+sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+from music import make_music
+BRK = [tuple(x) for x in EV.get('breakdowns', [])]
+mL, mR = make_music(TOTAL, SR, BRK)
+mL = mL[:N]; mR = mR[:N]
+mrms = np.sqrt(np.mean(mL ** 2)) + 1e-9
+mL = mL / mrms * 0.07; mR = mR / mrms * 0.07
+mfi = np.minimum(1, t_all / 0.6) * np.minimum(1, np.maximum(0, (TOTAL + 0.1 - t_all)) / 1.6)
+mL *= mfi; mR *= mfi
 
 # crowd swells on groan events
 cg = np.zeros(N)
@@ -486,7 +497,7 @@ def compress(x, thr=0.25, ratio=3.0):
     y[m] = np.sign(y[m]) * (thr + (np.abs(y[m]) - thr) / ratio)
     return y
 voice = compress(voice)
-voice = voice / np.max(np.abs(voice)) * 0.88
+voice = voice / np.max(np.abs(voice)) * 0.62
 
 # ---- ducking of bed/crowd under voice
 env = np.abs(voice)
@@ -495,20 +506,21 @@ env = np.convolve(env, np.ones(win) / win, mode="same")
 env = np.clip(env / 0.12, 0, 1)
 env = np.convolve(env, np.ones(int(0.25 * SR)) / int(0.25 * SR), mode="same")
 duck = 1 - 0.7 * env
+mduck = 1 - 0.35 * env   # the music only dips a little under the voice
 
 def sfx_duck(x):
     low = lp(x, 220); high = hp(x, 6000); mid = x - low - high
     e = env  # 0..1 voice-activity envelope computed above
     return low * (1 - 0.55 * e) + high * (1 - 0.55 * e) + mid * (1 - 0.8 * e)
 SFX_L = sfx_duck(SFX_L); SFX_R = sfx_duck(SFX_R)
-mixL = voice + bedL * duck + crowd * duck * 0.7 + SFX_L
-mixR = voice + bedR * duck + crowd * duck * 0.7 + SFX_R
+mixL = voice + bedL * duck + crowd * duck * 0.7 + SFX_L + mL * mduck
+mixR = voice + bedR * duck + crowd * duck * 0.7 + SFX_R + mR * mduck
 # soft limiter
 def limit(x):
     return np.tanh(x * 0.9) / np.tanh(0.9)
 mixL, mixR = limit(mixL), limit(mixR)
 pk = max(np.max(np.abs(mixL)), np.max(np.abs(mixR)))
-g = 0.89 / pk
+g = 0.6 / pk
 mixL *= g; mixR *= g
 out = np.stack([mixL, mixR], axis=1)[: int(SR * TOTAL)]
 sf.write(OUT, out.astype(np.float32), SR, subtype="PCM_16")
@@ -516,4 +528,5 @@ sf.write(OUT, out.astype(np.float32), SR, subtype="PCM_16")
 def db(x):
     return 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)
 print("duration", len(out) / SR, "peak", np.max(np.abs(out)))
+print("rms music", db(mL * mduck * g))
 print("rms voice", db(voice * g), "bed", db(bedL * duck * g), "sfx", db(SFX_L * g))

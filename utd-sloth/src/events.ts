@@ -21,3 +21,9 @@ E('b25', 0.0, 'whistle', 1);
 E('b27', 0.1, 'ding', 1);
 E('b28', 0.0, 'creak', 0.5);
 EVENTS.sort((a, b) => a.t - b.t);
+
+// moments where the music drops to bass + pad (slow sloth moments)
+export const BREAKS: [number, number][] = [
+  [BEAT.b6.start, BEAT.b7.start], [BEAT.b8.start, BEAT.b9.start], [BEAT.b13.start, BEAT.b14.start], [BEAT.b16.start, BEAT.b17.start],
+  [BEAT.b21.start, BEAT.b22.start], [BEAT.b23.start, BEAT.b25.start], [BEAT.b26.start, BEAT.b27.start],
+];

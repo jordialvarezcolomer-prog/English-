@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {useThree} from '@react-three/fiber';
 import {FrameState, PlayerS, SlothS, Impact} from './types';
 import {V3, clamp, lerp, sstep, mulberry} from './timeline';
-import {makePitchTexture, makeCrowdTexture, makeBoardTexture, makeNetTexture, makeBallTexture, radialTex, backTex, chestTex} from './assets';
+import {makeMicroTexture, makePitchTexture, makeCrowdTexture, makeBoardTexture, makeNetTexture, makeBallTexture, radialTex, backTex, chestTex} from './assets';
 
 // ---------------------------------------------------------------- shared resources
 let R: ReturnType<typeof build> | null = null;
@@ -11,12 +11,13 @@ function build() {
   const std = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({roughness: 0.85, ...o});
   const crowdT = makeCrowdTexture(); crowdT.repeat.set(5, 2);
   const pitchT = makePitchTexture();
+  const microT = makeMicroTexture(); microT.wrapS = microT.wrapT = THREE.RepeatWrapping; microT.repeat.set(88 / 1.4, 125 / 1.4); microT.colorSpace = THREE.NoColorSpace;
   const ballT = makeBallTexture();
   const netT = makeNetTexture();
   return {
     glow: radialTex(),
     M: {
-      pitch: new THREE.MeshStandardMaterial({map: pitchT, roughness: 0.95}),
+      pitch: new THREE.MeshStandardMaterial({map: pitchT, roughness: 0.95, bumpMap: microT, bumpScale: 2.2}),
       red: std({color: '#d4111c'}), white: std({color: '#f4f4f1'}), sock: std({color: '#151515'}), boot: std({color: '#0c0c0c', roughness: 0.4}),
       gkShirt: std({color: '#c8f018'}), gkShorts: std({color: '#161616'}), gkSock: std({color: '#c8f018'}), glove: std({color: '#ffffff'}),
       refShirt: std({color: '#1a1a1d'}), refShorts: std({color: '#1a1a1d'}), refSock: std({color: '#1a1a1d'}),
@@ -228,7 +229,7 @@ const NetMesh: React.FC<{goal: 'N' | 'S'; t: number; imps: Impact[]}> = ({goal, 
 const Goal: React.FC<{goal: 'N' | 'S'; t: number; imps: Impact[]}> = ({goal, t, imps}) => {
   const {M} = res(); const g = GEO(); const r = 0.07;
   return (
-    <group position={[0, 0, (goal === 'N' ? 1 : -1) * 52.5]} rotation-y={goal === 'N' ? Math.PI : 0}>
+    <group position={[0, 0, (goal === 'N' ? 1 : -1) * 52.5]} rotation-y={goal === 'N' ? 0 : Math.PI}>
       <mesh material={M.post} castShadow position={[-NET.W / 2, NET.Hh / 2, 0]} scale={[r, NET.Hh, r]} geometry={g.cyl} />
       <mesh material={M.post} castShadow position={[NET.W / 2, NET.Hh / 2, 0]} scale={[r, NET.Hh, r]} geometry={g.cyl} />
       <mesh material={M.post} castShadow position={[0, NET.Hh, 0]} rotation-z={Math.PI / 2} scale={[r, NET.W + 0.14, r]} geometry={g.cyl} />
@@ -261,19 +262,46 @@ const Stadium: React.FC = () => {
     </group>
   );
 };
-const Grass: React.FC = () => {
+// Dense blades of grass around the action: a world-fixed lattice windowed around the camera focus (no swimming when the focus moves)
+const BLADE = (() => {
+  let g: THREE.BufferGeometry | null = null;
+  return () => {
+    if (g) return g;
+    g = new THREE.BufferGeometry();
+    const v = new Float32Array([-0.5, 0, 0, 0.5, 0, 0, 0.0, 1, 0]);
+    g.setAttribute('position', new THREE.BufferAttribute(v, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 0.3, 1, 0, 0.3, 1, 0, 0.3, 1]), 3));
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array([0.62, 0.62, 0.62, 0.62, 0.62, 0.62, 1.12, 1.18, 1.0]), 3));
+    return g;
+  };
+})();
+const hash = (a: number, b: number, c: number) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177; h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+const CELL = 0.17, HALF = 12;
+const Grass: React.FC<{cx: number; cz: number}> = ({cx, cz}) => {
   const ref = React.useRef<THREE.InstancedMesh>(null!);
-  const N = 5200;
+  const N = 24000;
+  const mat = useMemo(() => new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide, color: '#ffffff'}), []);
+  const gx = Math.round(cx / 2) * 2, gz = Math.round(cz / 2) * 2;
   React.useLayoutEffect(() => {
-    const r = mulberry(3); const m = new THREE.Matrix4(); const q = new THREE.Quaternion(); const p = new THREE.Vector3(); const s = new THREE.Vector3(); const e = new THREE.Euler();
-    for (let i = 0; i < N; i++) {
-      let x: number, z: number; const k = r();
-      if (k < 0.3) { x = (r() - 0.5) * 40; z = (r() - 0.5) * 30; } else if (k < 0.65) { x = (r() - 0.5) * 44; z = -(30 + r() * 22); } else { x = (r() - 0.5) * 44; z = 30 + r() * 22; }
-      const sc = 0.7 + r() * 1.1; p.set(x, 0.12 * sc, z); s.set(sc, sc * (0.8 + r() * 0.8), sc); e.set((r() - 0.5) * 0.4, r() * 6, (r() - 0.5) * 0.4); q.setFromEuler(e); m.compose(p, q, s); ref.current.setMatrixAt(i, m);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), e = new THREE.Euler(), col = new THREE.Color();
+    const i0 = Math.round((gx - HALF) / CELL), i1 = Math.round((gx + HALF) / CELL), j0 = Math.round((gz - HALF) / CELL), j1 = Math.round((gz + HALF) / CELL);
+    let n = 0;
+    for (let i = i0; i < i1 && n < N; i++) for (let j = j0; j < j1 && n < N; j++) {
+      const x = (i + hash(i, j, 1)) * CELL, z = (j + hash(i, j, 2)) * CELL;
+      if (Math.abs(x) > 34 || Math.abs(z) > 52.5) continue;
+      const dx = x - gx, dz = z - gz; if (dx * dx + dz * dz > HALF * HALF) continue;
+      const tall = hash(i, j, 3) > 0.94; const h = (tall ? 0.14 + hash(i, j, 4) * 0.12 : 0.05 + hash(i, j, 5) * 0.07);
+      const w = 0.02 + hash(i, j, 6) * 0.015;
+      p.set(x, 0, z); sc.set(w, h, 1);
+      e.set(0.15 + hash(i, j, 7) * 0.5, hash(i, j, 8) * 6.28, (hash(i, j, 9) - 0.5) * 0.3); q.setFromEuler(e);
+      m.compose(p, q, sc); ref.current.setMatrixAt(n, m);
+      const stripe = Math.floor((z + 62.5) / 7.5) % 2; const v = (stripe ? 1.05 : 0.9) * (0.88 + hash(i, j, 10) * 0.28);
+      col.setRGB(0.2 * v + hash(i, j, 11) * 0.03, 0.62 * v, 0.2 * v); ref.current.setColorAt(n, col);
+      n++;
     }
-    ref.current.instanceMatrix.needsUpdate = true;
-  }, []);
-  return <instancedMesh ref={ref} args={[GEO().blade, res().M.blade, N]} frustumCulled={false} receiveShadow />;
+    ref.current.count = n; ref.current.instanceMatrix.needsUpdate = true; if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true;
+  }, [gx, gz]);
+  return <instancedMesh ref={ref} args={[BLADE(), mat, N]} frustumCulled={false} receiveShadow />;
 };
 const Rig: React.FC<{S: FrameState}> = ({S}) => {
   const camera = useThree((st) => st.camera) as THREE.PerspectiveCamera;
@@ -305,7 +333,7 @@ export const World: React.FC<{S: FrameState; imps: Impact[]}> = ({S, imps}) => {
       <Rig S={S} /><Lights S={S} />
       <mesh rotation-x={-Math.PI / 2} receiveShadow material={M.pitch}><planeGeometry args={[88, 125]} /></mesh>
       <mesh rotation-x={-Math.PI / 2} position-y={-0.02}><planeGeometry args={[400, 400]} /><meshBasicMaterial color="#3a9a4a" /></mesh>
-      <Stadium /><Grass />
+      <Stadium /><Grass cx={S.cam.l[0]} cz={S.cam.l[2]} />
       <Goal goal="N" t={S.t} imps={imps} /><Goal goal="S" t={S.t} imps={imps} />
       {S.players.map((p) => (p.vis ? <Toon key={'p' + p.id} p={p} t={S.t} /> : null))}
       <Sloth s={S.sloth} t={S.t} />
