@@ -1,0 +1,133 @@
+import {UNITED, home, away, suit, ref, coat, goal, sign, bucket, puddle} from './dsl.js';
+
+const B = (id, x, z, o = {}) => away(id, x, z, {hat: 'bucket', ...o});
+const lineup = (z = 6) => [
+  home('h1', -4, z, {num: 1, face: [0, -10]}), home('h2', -2, z + 1, {num: 7, hair: 'dark', face: [0, -10]}),
+  home('h3', 0, z, {num: 8, hair: 'blond', face: [0, -10]}), home('h4', 2, z + 1, {num: 19, hair: 'red', face: [0, -10]}),
+  home('h5', 4, z, {num: 10, face: [0, -10]}),
+];
+const buckets = (z = -4) => [-4, -2.4, -0.8, 0.8, 2.4, 4].map((x, i) => B('b' + (i + 1), x, z - (i % 2) * 1.2, {face: [0, 10]}));
+
+/** @type {import('../types').Episode} */
+export default {
+  title: 'United vs 11 Buckets',
+  home: UNITED,
+  away: {name: 'Buckets FC', short: 'BKT', shirt: '#6f7a86', shorts: '#3d4650', socks: '#6f7a86'},
+  scenes: [
+    {
+      id: '01', tone: 'deadpan',
+      say: '[deadpan] Manchester United... versus eleven buckets.',
+      caption: 'UNITED {y|VS} 11 BUCKETS',
+      cam: {preset: 'wide', focus: [0, 0]}, rain: true,
+      cast: [...lineup(5), ...buckets(-3)], props: [goal()],
+    },
+    {
+      id: '02', tone: 'sarcastic',
+      say: '[sarcastic] Why buckets? [pause] Because the roof is... let us say... a work in progress.',
+      caption: 'BECAUSE THE ROOF IS A {b|WORK IN PROGRESS}',
+      cam: {preset: 'close', focus: [0, 0]}, rain: true,
+      cast: [B('b1', 0, 0, {face: [0, 20], anim: 'shrug'})],
+      tag: {actor: 'b1', text: 'BUCKET 1', sub: '100% WATERPROOF*', subColor: '#ff5a5a'},
+      props: [puddle(1.4, 1.4, 1.2, {appear: 0.5}), puddle(-1.8, 0.6, 0.8, {appear: 0.7})],
+    },
+    {
+      id: '03', tone: 'excited', clock: "3'", score: [0, 0],
+      say: '[excited] Third minute. Fernandes crosses.',
+      caption: "3' {y|FERNANDES} CROSSES",
+      cam: {preset: 'wide', focus: [-1, -2], focusTo: [0, -8]}, rain: true,
+      cast: [home('h3', -4, 4, {num: 8, hair: 'dark', to: [-4, -5], anim: 'sprint', end: 0.5}), ...buckets(-12).slice(2, 5)],
+      ball: {from: [-4, 0.3, -5.4], to: [0, 0.3, -11], arc: 7, start: 0.35, end: 0.95},
+    },
+    {
+      id: '04', tone: 'deadpan',
+      say: '[deadpan] The ball lands... in a bucket.',
+      caption: 'THE BALL LANDS IN A {y|BUCKET}',
+      cam: {preset: 'close', focus: [0, -16]}, rain: true,
+      cast: [B('b2', 0, -16, {face: [0, 20]})],
+      ball: {from: [0.2, 12, -15.8], to: [0, 2.5, -16], arc: 0, start: 0.3, end: 0.85},
+      tag: {actor: 'b2', text: 'BUCKET 2'},
+    },
+    {
+      id: '05', tone: 'laugh', crowd: 'jump', score: [0, 0], clock: "3'",
+      say: '[laughs] And the bucket keeps it. Rude.',
+      caption: 'THE BUCKET {r|KEEPS IT}',
+      cam: {preset: 'close', focus: [0, -16]}, rain: true,
+      cast: [B('b2', 0, -16, {face: [0, 20], anim: 'dance'})],
+    },
+    {
+      id: '06', tone: 'excited', clock: "11'", score: [0, 0],
+      say: '[excited] Eleven minutes. Mbeumo shoots! [gasps] Saved. By a bucket. Obviously.',
+      caption: "11' MBEUMO SHOOTS! {b|SAVED} BY A BUCKET",
+      cam: {preset: 'wide', focus: [1, -4], focusTo: [0, -9]}, rain: true,
+      cast: [home('h4', 3, 2, {num: 19, hair: 'red', to: [1, -7], anim: 'sprint', end: 0.4}), {id: 'k1', kind: 'keeper', hat: 'bucket', at: [0, -15], anim: 'panic'}],
+      ball: {from: [1, 0.3, -8], to: [0.4, 1.2, -15.5], arc: 2, start: 0.4, end: 0.8}, props: [goal(-16)],
+    },
+    {
+      id: '07', tone: 'shout', clock: "19'", score: [1, 0], crowd: 'jump', fx: 'flash', sfx: 'roar',
+      say: '[shouting] CUNHA SCORES! [crowd roars] ONE NIL!',
+      caption: '{g|CUNHA SCORES!}',
+      big: {text: '1-0'},
+      cam: {preset: 'wide', focus: [0, -9]}, rain: true,
+      cast: [home('h2', 0, -10, {num: 12, hair: 'dark', anim: 'celebrate'}), home('h3', -2.5, -8.5, {anim: 'celebrate'}), home('h4', 2.5, -8.5, {anim: 'celebrate'}), home('h5', 1, -3, {anim: 'run', to: [0, -9], end: 0.6})],
+      props: [goal(-16)],
+    },
+    {
+      id: '08', tone: 'whisper', clock: "19'", score: [1, 0],
+      say: '[whispers] But wait... VAR is checking.',
+      caption: 'BUT WAIT... {b|VAR CHECKS}',
+      cam: {preset: 'mid', focus: [0, -3]}, rain: true,
+      cast: [ref('v1', 0, -1.5, {hat: 'bucket', anim: 'point'})],
+      props: [sign(0, -3, 'VAR ROOM\nREVIEWING...', {size: [4.6, 2], y: 2.9, color: '#10213a', textColor: '#6bc0ff'})],
+    },
+    {
+      id: '09', tone: 'deadpan', clock: "19'", score: [0, 0], fx: 'shake',
+      say: '[serious] No goal. Reason: puddle interference.',
+      caption: '{r|NO GOAL}',
+      cam: {preset: 'mid', focus: [0, -3]}, rain: true,
+      cast: [ref('v1', 0, -3, {hat: 'bucket', anim: 'shrug'}), home('h2', -4, 0, {num: 12, anim: 'panic', face: [0, -3]})],
+      tag: {actor: 'v1', text: 'REASON:', sub: 'PUDDLE INTERFERENCE', subColor: '#ffd21f'},
+      props: [puddle(3.2, 0.4, 1.6, {appear: 0.5})],
+    },
+    {
+      id: '10', tone: 'sad', clock: "35'", score: [0, 0],
+      say: '[sighs] Time out. The groundsman brings a tarp. [pause] The tarp is also leaking.',
+      caption: "35' THE TARP IS ALSO {r|LEAKING}",
+      cam: {preset: 'top', focus: [0, 0]}, rain: true,
+      cast: [...[0, 1, 2, 3, 4].map((i) => home('h' + (i + 1), Math.cos((i / 5) * 6.28) * 3, Math.sin((i / 5) * 6.28) * 3, {num: i + 2, face: [0, 0]})), coat('g1', 0, 9, {to: [0, 1], end: 0.5, hat: 'umbrella'})],
+      props: [puddle(0, 0, 4.2, {appear: 0.55})],
+    },
+    {
+      id: '11', tone: 'laugh', clock: "60'", score: [0, 0],
+      say: '[laughs] Sixty minutes. Everyone is wearing a bucket. Even the referee.',
+      caption: "60' EVEN THE {y|REFEREE} HAS ONE",
+      cam: {preset: 'wide', focus: [0, 0]}, rain: true,
+      cast: [...lineup(6).map((a) => ({...a, hat: 'bucket'})), ...buckets(-4), ref('v1', 0, 2, {hat: 'bucket', anim: 'wave'})],
+      tag: {actor: 'v1', text: 'REFEREE'},
+    },
+    {
+      id: '12', tone: 'excited', clock: "80'", score: [0, 0],
+      say: '[excited] Eighty minutes. The club sells a striker... to buy a bigger bucket.',
+      caption: "80' CLUB SELLS A STRIKER TO BUY A {y|BIGGER BUCKET}",
+      cam: {preset: 'mid', focus: [2, 0]}, rain: true,
+      cast: [home('h5', -1, 0, {num: 9, hair: 'blond', anim: 'run', to: [-6, 4], end: 0.9, start: 0.3}), suit('s1', 3, 0, {anim: 'point', face: [-10, 0]})],
+      props: [bucket(4, -1.5, {size: [3.2, 3.2], appear: 0.6})],
+      tag: {actor: 'h5', text: 'STRIKER', sub: 'SOLD', subColor: '#ff5a5a'},
+    },
+    {
+      id: '13', tone: 'laugh', clock: "90'", score: [0, 0], crowd: 'jump', sfx: 'whistle',
+      say: '[shouting] Full time! Nil nil. [laughs] And the buckets were the best players.',
+      caption: 'THE {y|BUCKETS} WERE THE BEST PLAYERS',
+      big: {text: '0-0', color: '#ffffff'},
+      cam: {preset: 'orbit', focus: [0, 0]}, rain: true,
+      cast: [...buckets(-2).map((b) => ({...b, anim: 'celebrate'})), ...lineup(6).map((h) => ({...h, anim: 'shrug'}))],
+    },
+    {
+      id: '14', tone: 'deadpan', pad: 0.8,
+      say: '[deadpan] The manager says: we are looking at it. [pause] The roof says: drip. [laughs] Follow for more United pain.',
+      caption: 'THE ROOF SAYS: {b|DRIP}',
+      cam: {preset: 'mid', focus: [0, 0]}, rain: true,
+      cast: [suit('m1', 0, -1, {hair: 'none', anim: 'shrug', hat: 'umbrella'}), ...[-6, -3, 3, 6].map((x, i) => B('r' + i, x, 5, {face: [0, -1]}))],
+      props: [sign(0, -3, 'WE ARE\nLOOKING AT IT', {size: [5, 2], y: 2.9, color: '#d8161f', textColor: '#fff'})],
+    },
+  ],
+};
