@@ -8,7 +8,7 @@ export type SceneId = 's1' | 's2' | 's3' | 's4' | 's5';
 export const ORDER: SceneId[] = ['s1', 's2', 's3', 's4', 's5'];
 const cues = cuesJson as unknown as Record<SceneId, {dur: number; beats: {id: string; start: number}[]}>;
 const CFG: Record<SceneId, {off: number; tail: number}> = {
-  s1: {off: 0.05, tail: 0.05}, s2: {off: 0.05, tail: 0.05}, s3: {off: 0.05, tail: 0.05}, s4: {off: 0.05, tail: 0.05}, s5: {off: 0.05, tail: 1.3},
+  s1: {off: 0, tail: 0}, s2: {off: 0, tail: 0}, s3: {off: 0, tail: 0}, s4: {off: 0, tail: 0}, s5: {off: 0, tail: 1.3},
 };
 export const SCENE = {} as Record<SceneId, {start: number; voice: number; end: number}>;
 export interface Beat {id: string; scene: SceneId; start: number; end: number; dur: number; idx: number}

@@ -46,8 +46,28 @@ const matchInfo = (bid: string, t: number): {score: [number, number]; minute: st
 
 // ------------------------------------------------------------------ the Ten Hags (defending the +z goal, facing United)
 const THP: V3[] = [[0, 0, 50], [-4, 0, 43], [0, 0, 43], [4, 0, 43], [-6, 0, 38], [-2, 0, 38], [2, 0, 38], [6, 0, 38], [-4.4, 0, 32], [0, 0, 32], [4.4, 0, 32]];
-const ths = (t: number, over: Partial<Record<number, Partial<PlayerS>>> = {}): PlayerS[] =>
-  THP.map((p, i) => mkT(i, p, Math.PI, {hairA: 0.35 + 0.12 * Math.sin(t * 1.5), ...(over[i] ?? {})}));
+// every Ten Hag has his own routine: wanders around his spot, looks around, stretches, scratches his head, bounces…
+const lifeT = (i: number, t: number, base: V3): Partial<PlayerS> => {
+  const ph = i * 1.7 + 0.5, w = 0.55 + 0.1 * (i % 3), ax = 1.3 + 0.15 * (i % 3), az = 0.85;
+  const x = base[0] + Math.sin(t * w * 0.5 + ph) * ax, z = base[2] + Math.cos(t * w * 0.42 + ph * 1.3) * az;
+  const vx = Math.cos(t * w * 0.5 + ph) * ax * w * 0.5, vz = -Math.sin(t * w * 0.42 + ph * 1.3) * az * w * 0.42;
+  const vl = Math.hypot(vx, vz) + 1e-6; const fx = 0.55 * vx / vl, fz = 0.55 * vz / vl - 0.45;
+  const P = 6.5 + (i % 4) * 0.8, c = ((t + ph * 2.3) % P) / P;
+  const o: Partial<PlayerS> = {pos: [x, 0, z], ry: Math.atan2(fx, fz), run: 0.34, phase: t * 7 + ph, gest: 0, hairA: 0.3 + 0.2 * Math.sin(t * 2.2 + ph)};
+  if (c < 0.3) o.gest = 2;                                                      // hands on hips
+  else if (c < 0.5) o.lookYaw = 0.8 * Math.sin((c - 0.3) * 30);                // looks around
+  else if (c < 0.72) { o.raise = 0.75 * Math.sin(((c - 0.5) / 0.22) * Math.PI); o.lean = -0.1; }  // stretches
+  else if (c < 0.88) { o.arms = 0.85 * Math.sin(((c - 0.72) / 0.16) * Math.PI); o.head = 0.15; }  // scratches his head
+  else { o.jump = 0.16 * Math.abs(Math.sin((c - 0.88) * 26)); }                 // little bounce
+  if (i === 10) o.lean = 0.12;
+  return o;
+};
+const ths = (t: number, over: Partial<Record<number, Partial<PlayerS>>> = {}, opt: {still?: number[]; gk?: boolean; calm?: boolean} = {}): PlayerS[] =>
+  THP.map((p, i) => {
+    const ov = over[i];
+    const fixed = (opt.still ?? []).includes(i) || (ov && ov.pos) || (i === 0 && !opt.gk) || opt.calm;
+    return mkT(i, p, Math.PI, {hairA: 0.35 + 0.12 * Math.sin(t * 1.5), ...(fixed ? {} : lifeT(i, t, p)), ...(ov ?? {})});
+  });
 const withT = (S: FrameState, ts: PlayerS[]) => { S.players = S.players.concat(ts.map((w) => ({...w, id: w.id + 12}))); };
 const teamPhoto = (z0: number): PlayerS[] => {
   const back = [1, 2, 0, 3, 4, 9], front = [5, 6, 7, 8, 10]; const out: PlayerS[] = [];
@@ -73,34 +93,34 @@ SHOTS.b1 = ({u, S}) => {
   return cap({s: 'MANCHESTER ', t: 0}, {s: 'UNITED', c: RED, t: 0.55});
 };
 SHOTS.b2 = ({u, S, t}) => {
-  S.players = ths(t); S.hud.showScore = false; crowd(S, 0.6);
+  S.players = ths(t, {}, {gk: true}); S.hud.showScore = false; crowd(S, 0.6);
   S.cam = mixC(C([0, 8.5, 17], [0, 1.0, 37.5], 54), C([0, 7.6, 19], [0, 1.0, 37.5], 52), ease(u)); S.focus = [0, 0, 36];
   return cap({s: 'VS ', c: YEL, t: 0}, {s: 'ELEVEN ', t: 0.35}, {s: 'TEN HAGS', box: true, t: 0.9});
 };
 SHOTS.b3 = ({u, S, t}) => {
-  S.players = ths(t); S.hud.showScore = false; crowd(S, 0.6); chip(S, 'TEN HAG 1', 'BALD', YEL);
+  S.players = ths(t, {}, {gk: true, still: [8]}); S.hud.showScore = false; crowd(S, 0.6); chip(S, 'TEN HAG 1', 'BALD', YEL);
   S.cam = C([-4.4, 2.3, 23.2], [-4.4, 1.45, 32], 42); S.focus = [-4.4, 0, 32];
   return cap({s: 'TEN HAG 1: ', t: 0}, {s: 'BALD', c: YEL, t: 0.9});
 };
 SHOTS.b4 = ({u, S, t}) => {
-  S.players = ths(t, {9: {hairA: 0.55 + 0.15 * Math.sin(t * 2)}}); S.hud.showScore = false; crowd(S, 0.6); chip(S, 'TEN HAG 2', 'ONE LONG HAIR', RED);
+  S.players = ths(t, {9: {hairA: 0.55 + 0.15 * Math.sin(t * 2)}}, {gk: true, still: [9]}); S.hud.showScore = false; crowd(S, 0.6); chip(S, 'TEN HAG 2', 'ONE LONG HAIR', RED);
   S.cam = C([0, 2.5, 23], [0, 2.2, 32], 46); S.focus = [0, 0, 32];
   return cap({s: 'TEN HAG 2: ', t: 0}, {s: 'ONE HAIR', box: true, t: 1.2});
 };
 SHOTS.b5 = ({u, S, t}) => {
-  S.players = ths(t); S.hud.showScore = false; crowd(S, 0.6); chip(S, 'TEN HAG 3', 'BRIDGE LIFE', BLUE);
+  S.players = ths(t, {}, {gk: true, still: [10]}); S.hud.showScore = false; crowd(S, 0.6); chip(S, 'TEN HAG 3', 'BRIDGE LIFE', BLUE);
   S.cam = C([4.4, 2.2, 23.2], [4.4, 1.4, 32], 42); S.focus = [4.4, 0, 32];
   return cap({s: 'TEN HAG 3: ', t: 0}, {s: 'UNDER A BRIDGE', c: BLUE, t: 0.8});
 };
 SHOTS.b6 = ({u, S, t}) => {
-  S.players = ths(t); S.hud.showScore = false; crowd(S, 0.6);
+  S.players = ths(t, {}, {gk: true}); S.hud.showScore = false; crowd(S, 0.6);
   S.cam = mixC(C([-3, 5.4, 20.5], [-1, 1.2, 40], 54), C([3, 5.4, 20.5], [1, 1.2, 40], 54), ease(u)); S.focus = [0, 0, 38];
   return cap({s: 'THE OTHER 8: ', t: 0}, {s: 'VERY DUTCH', c: ORG, t: 0.7});
 };
 SHOTS.b7 = ({u, S, t, lt}) => {
   const k = (lt - 0.05) / 0.5;
   S.players = UK.map((p, i) => mkP(i, p, 0, i === 10 ? {kick: k >= 0 && k <= 1 ? k : -1} : {})).concat([mkP(11, [30, 0, 0], 0, {vis: false})]);
-  withT(S, TK.map((p, i) => mkT(i, p, Math.PI)));
+  withT(S, TK.map((p, i) => mkT(i, p, Math.PI, lifeT(i, t, p))));
   S.ball = {pos: lt < 0.3 ? [0, R, 0] : lerp3([0, R, 0], [-1, R, -2.5], clamp((lt - 0.3) / 0.4)), rot: [0, 0, 0], vis: true};
   S.hud.whistle = lt < 0.3; crowd(S, 0.9);
   S.cam = C([0, 16, -20], [0, 0, 2], 46); S.focus = [0, 0, 2];
@@ -238,13 +258,13 @@ SHOTS.b21 = ({u, S, t, lt}) => {
 };
 SHOTS.b22 = ({u, S, t, lt}) => {
   S.players = UK.map((p, i) => mkP(i, [p[0], 0, p[2] + 6], 0, {mood: 1})).concat([mkP(11, [3, 0, 8], 0.8, {})]);
-  withT(S, TK.map((p, i) => mkT(i, [p[0], 0, p[2] + 6], Math.PI)));
+  withT(S, TK.map((p, i) => mkT(i, [p[0], 0, p[2] + 6], Math.PI, lifeT(i, t, [p[0], 0, p[2] + 6]))));
   crowd(S, 0.4);
   S.cam = C([0, 16, -14], [0, 0, 8], 46); S.focus = [0, 0, 8];
   return cap({s: "60'", c: YEL});
 };
 SHOTS.b22b = ({u, S, t, lt}) => {
-  S.players = []; withT(S, ths(t).map((w) => ({...w, id: w.id - 12 + 0}))); S.players = S.players.map((w, i) => ({...w, id: i}));
+  S.players = []; withT(S, ths(t, {}, {gk: true}).map((w) => ({...w, id: w.id - 12 + 0}))); S.players = S.players.map((w, i) => ({...w, id: i}));
   S.players.forEach((p) => { p.mood = 1; });
   crowd(S, 0.4); S.cam = C([0, 6.5, 17], [0, 1, 37], 52); S.focus = [0, 0, 36];
   return cap({s: 'ALL ', t: 0}, {s: 'ELEVEN', c: YEL, t: 0.3});
@@ -322,7 +342,10 @@ SHOTS.b30 = ({u, S, t, lt}) => {
   S.cam = C([0, 2.9, -3.4], [0, 1.4, 6.6], 48); S.focus = [0, 0, 7];
   return cap({s: 'UNITED ', c: RED}, {s: 'SIGN HIM'});
 };
-const attackTH = (t: number, over: Partial<Record<number, Partial<PlayerS>>> = {}): PlayerS[] => THP.map((p, i) => mkT(i + 12, [p[0], 0, -p[2] + 8], Math.PI, {hairA: 0.35 + 0.12 * Math.sin(t * 1.5), ...(over[i] ?? {})}));
+const attackTH = (t: number, over: Partial<Record<number, Partial<PlayerS>>> = {}): PlayerS[] => THP.map((p, i) => {
+  const base: V3 = [p[0], 0, -p[2] + 8]; const ov = over[i]; const life = ov && ov.pos ? {} : lifeT(i, t, base);
+  return mkT(i + 12, base, Math.PI, {hairA: 0.35 + 0.12 * Math.sin(t * 1.5), ...life, ...(ov ?? {})});
+});
 SHOTS.b31 = ({u, S, t, lt}) => {
   S.players = defence(); S.players.push(...attackTH(t, {}));
   crowd(S, 0.5);
@@ -339,17 +362,15 @@ SHOTS.b32 = ({u, S, t, lt, dur}) => {
   return cap({s: 'CORNER FOR THE ', t: 0}, {s: 'TEN HAGS', c: YEL, box: true, t: 0.6});
 };
 const hairGoal = (S: FrameState, t: number, lt: number, l: number) => {
-  // l = time since b33 start. hair holds the ball, winds up, whips; ball flies into the net at GOAL_TH
+  // l = time since b33 start. The hair holds the ball, winds up and whips it so that it hits the net exactly at GOAL_TH
+  const goalAt = GOAL_TH - BEAT.b33.start, rel = goalAt - 0.35;
   const jumpU = clamp((l - 0.35) / 1.1); const jump = 1.0 * Math.sin(Math.PI * jumpU);
-  S.players = defence(); S.players[0] = mkP(0, [0, 0, -51.4], 0, {mood: 2, arms: l > 2.1 ? sstep(2.1, 2.5, l) : 0, jump: l > 2.1 ? 0.4 * Math.sin(Math.PI * clamp((l - 2.1) / 0.8)) : 0});
-  const bNow = [0.5, 2.7 + jump * 0.3, -47.0] as V3;
-  const hairHold = l >= 0.7 && l < 3.25; const whip = sstep(3.15, 3.35, l);
-  const th = mkT(9, [0.4, 0, -46.6], Math.PI, {jump, mood: 4, hairA: l < 3.15 ? lerp(0.5, -1.2, sstep(1.0, 3.1, l)) : lerp(-1.2, 2.3, whip)});
-  if (l >= 0.7 && l < 3.25) { th.hairT = toLocal(th, [0.5, 2.55 + jump, -47.0]); }
-  S.players.push(th, ...attackTH(t, {}).filter((w) => w.id !== 21));
-  const rel = 3.25; const goalAt = rel + 0.35;
-  const segs: Seg[] = [{t0: 0, t1: 0.7, a: [33.7, R, -52.1], b: [0.5, 2.55 + 0, -47.0], h: 0}, {t0: rel, t1: goalAt, a: [0.5, 2.9, -47.2], b: [0.9, 0.7, -53.0], h: 0}];
-  S.ball = {pos: l < 0.7 ? ballOn([{t0: -0.7, t1: 0.7, a: [33.7, R, -52.1], b: [0.5, 2.7, -47], h: 3.0}], l) : l < rel ? [0.5, 2.55 + jump, -47.0] : l < goalAt ? ballOn(segs.slice(1), l) : [0.9, R, -53.2], rot: [0, 0, 0], vis: true};
+  S.players = defence(); S.players[0] = mkP(0, [0, 0, -51.4], 0, {mood: 2, arms: sstep(rel - 1.0, rel - 0.6, l), jump: l > rel - 1.0 ? 0.4 * Math.sin(Math.PI * clamp((l - rel + 1.0) / 0.9)) : 0});
+  const whip = sstep(rel - 0.1, rel + 0.1, l);
+  const th = mkT(9, [0.4, 0, -46.6], Math.PI, {jump, mood: 4, hairA: l < rel - 0.1 ? lerp(0.5, -1.2, sstep(1.0, rel - 0.1, l)) : lerp(-1.2, 2.3, whip)});
+  if (l >= 0.7 && l < rel) th.hairT = toLocal(th, [0.5, 2.55 + jump, -47.0]);
+  S.players.push(th, ...attackTH(t, {9: {pos: [0.4, 0, -46.6]}}).filter((w) => w.id !== 21));
+  S.ball = {pos: l < 0.7 ? ballOn([{t0: -0.7, t1: 0.7, a: [33.7, R, -52.1], b: [0.5, 2.7, -47], h: 3.0}], l) : l < rel ? [0.5, 2.55 + jump, -47.0] : l < goalAt ? ballOn([{t0: rel, t1: goalAt, a: [0.5, 2.9, -47.2], b: [0.9, 0.7, -53.0], h: 0}], l) : [0.9, R, -53.2], rot: [0, 0, 0], vis: true};
   S.ball.rot = spin(S.ball.pos); crowd(S, 0.5, 0);
 };
 SHOTS.b33 = ({u, S, t, lt}) => {
