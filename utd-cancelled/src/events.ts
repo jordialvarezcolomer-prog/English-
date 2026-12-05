@@ -1,0 +1,20 @@
+import {BEAT} from './timeline';
+export interface Ev {t: number; k: string; g?: number}
+const at = (id: string, lt: number) => BEAT[id].start + lt;
+export const EVENTS: Ev[] = [];
+const E = (id: string, lt: number, k: string, g = 1) => EVENTS.push({t: at(id, lt), k, g});
+E('b1', 0.0, 'stinger', 0.9); E('b1', 0.05, 'whoosh', 0.8); E('b2', 0.0, 'whoosh', 0.6); E('b3', 0.2, 'buzz', 0.6);
+E('b4', 0.0, 'whoosh', 0.8); E('b4', 0.6, 'cheer', 0.5); E('b4b', 0.0, 'whoosh', 0.6); E('b5', 0.0, 'whoosh', 0.7); E('b5b', 0.0, 'rewind', 0.9);
+E('b6', 0.1, 'ding', 0.9); E('b6b', 0.0, 'whoosh', 0.6); E('b7', 0.1, 'ding', 0.9); E('b7b', 0.4, 'ding', 0.8);
+['b8a', 'b8b', 'b8c', 'b8d', 'b8e', 'b8f', 'b8g'].forEach((b) => E(b, 0.0, 'pop', 1));
+E('b9', 0.0, 'whoosh', 0.7);
+E('b10', 0.1, 'ding', 0.9); E('b10', 0.4, 'cheer', 0.6); E('b10b', 0.1, 'stinger', 0.9); E('b10c', 0.1, 'ding', 0.8);
+E('b11', 0.1, 'ding', 0.9); E('b11b', 0.05, 'stinger', 1.0); E('b11b', 0.1, 'groan', 0.9);
+E('b12', 0.1, 'ding', 0.9); E('b12b', 0.1, 'stinger', 0.9); E('b12c', 0.2, 'ding', 0.8);
+E('b13', 0.4, 'groan', 0.7); E('b13c', 0.05, 'stinger', 0.9);
+E('b14', 0.2, 'ding', 0.9); E('b14b', 0.0, 'whoosh', 0.7); E('b14c', 0.0, 'whoosh', 0.7); E('b14d', 0.0, 'whoosh', 0.7); E('b14e', 0.0, 'buzz', 0.8);
+E('b15', 0.0, 'whoosh', 0.8); E('b15', 0.4, 'cheer', 0.7); E('b15b', 0.0, 'whoosh', 0.6);
+E('b16', 0.0, 'ding', 0.8); E('b16', 0.8, 'ding', 0.8); E('b16', 1.5, 'ding', 0.8); E('b16b', 0.3, 'ding', 0.9);
+E('b17', 0.0, 'whoosh', 0.6);
+EVENTS.sort((a, b) => a.t - b.t);
+export const BREAKS: [number, number][] = [];
