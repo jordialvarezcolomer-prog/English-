@@ -6,6 +6,8 @@ import {EpisodeProps, Timing} from './types';
 import {episodes} from './episodes';
 import {Board, BoardProps, BoardTimings} from './Board';
 import ep02 from './episodes/ep02.js';
+import f343 from './episodes/f343.js';
+import {Match, MatchProps, MatchTimings} from './Match';
 
 const FPS = 30;
 const AUDIO_EXT = ['mp3', 'wav', 'm4a', 'ogg'];
@@ -75,6 +77,27 @@ export const Root: React.FC = () => (
           f += Math.ceil(timings[sc.id].dur * FPS);
         }
         return {durationInFrames: f + 6, props: {...props, data, timings, starts}};
+      }}
+    />
+    <Composition
+      id="Match"
+      component={Match}
+      width={1080}
+      height={1920}
+      fps={FPS}
+      durationInFrames={FPS * 60}
+      defaultProps={{episode: 'f343'} as MatchProps}
+      calculateMetadata={async ({props}) => {
+        const data = f343;
+        const res = await fetch(staticFile(`episodes/${props.episode}/timings.json`));
+        const timings = (await res.json()) as MatchTimings;
+        const starts: number[] = [];
+        let f = 0;
+        for (const sc of data.scenes) {
+          starts.push(f);
+          f += Math.ceil(timings[sc.id].dur * FPS);
+        }
+        return {durationInFrames: f + 30, props: {...props, data, timings, starts}};
       }}
     />
   </>

@@ -48,12 +48,24 @@ for (const sc of data.scenes) {
   for (let i = 0; i < w.length - 1; i++) {
     acc += w[i];
     const guess = start + (acc / tot) * (end - start);
-    const gi = Math.round(guess * 100), R = 25; // snap within +-250 ms to the quietest frame
+    const gi = Math.round(guess * 100), R = 20; // snap within +-200 ms, preferring quiet frames close to the guess
     let best = gi, bv = Infinity;
-    for (let k = Math.max(a, gi - R); k <= Math.min(b, gi + R); k++) if (sm[k] < bv) { bv = sm[k]; best = k; }
+    for (let k = Math.max(a, gi - R); k <= Math.min(b, gi + R); k++) {
+      const cost = sm[k] / peak + 0.35 * Math.pow((k - gi) / R, 2);
+      if (cost < bv) { bv = cost; best = k; }
+    }
     bounds.push(best / 100);
   }
   bounds.push(end);
+  // never let a beat be much shorter than its syllable share (min 55% of it, at least 0.4 s)
+  for (let i = 1; i < bounds.length - 1; i++) {
+    const exp = (w[i - 1] / tot) * (end - start);
+    if (bounds[i] - bounds[i - 1] < Math.max(0.4, exp * 0.55)) bounds[i] = bounds[i - 1] + Math.max(0.4, exp * 0.55);
+  }
+  for (let i = bounds.length - 2; i >= 1; i--) {
+    const exp = (w[i] / tot) * (end - start);
+    if (bounds[i + 1] - bounds[i] < Math.max(0.4, exp * 0.55)) bounds[i] = bounds[i + 1] - Math.max(0.4, exp * 0.55);
+  }
   out[sc.id] = {file: f, dur: nf / 100, start, end, beats: bounds};
   console.log(sc.id, f, 'dur', (nf / 100).toFixed(2), 'voice', start.toFixed(2), '-', end.toFixed(2), 'beats', bounds.map((x) => x.toFixed(2)).join(' '));
 }

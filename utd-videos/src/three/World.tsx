@@ -8,7 +8,7 @@ import {clamp, easeOut, lerp, rng} from '../util';
 const PITCH_W = 44, PITCH_L = 66;
 
 /* ------------------------------------------------------------ pitch */
-const Pitch: React.FC = () => {
+export const Pitch: React.FC = () => {
   const stripes = useMemo(() => Array.from({length: 14}, (_, i) => i), []);
   const sl = PITCH_L / 14;
   const line = (w: number, l: number, x: number, z: number, key: string) => (
@@ -42,7 +42,7 @@ const Pitch: React.FC = () => {
 };
 
 /* ------------------------------------------------------------ stadium */
-const Crowd: React.FC<{t: number; jump: boolean}> = ({t, jump}) => {
+export const Crowd: React.FC<{t: number; jump: boolean}> = ({t, jump}) => {
   const ref = useRef<THREE.InstancedMesh>(null!);
   const data = useMemo(() => {
     const r = rng(7);
@@ -86,7 +86,7 @@ const Crowd: React.FC<{t: number; jump: boolean}> = ({t, jump}) => {
   );
 };
 
-const Stands: React.FC = () => {
+export const Stands: React.FC = () => {
   const hw = PITCH_W / 2, hl = PITCH_L / 2;
   const rows = Array.from({length: 14}, (_, r) => r);
   const step = (key: string, pos: [number, number, number], size: [number, number, number]) => (
@@ -121,11 +121,6 @@ const Stands: React.FC = () => {
           <meshLambertMaterial color={s < 0 ? '#b3121f' : '#111'} />
         </mesh>
       ))}
-      {/* roof */}
-      <mesh position={[0, 24, 0]}>
-        <boxGeometry args={[220, 0.5, 240]} />
-        <meshBasicMaterial color="#0a0a14" />
-      </mesh>
     </group>
   );
 };
