@@ -4,6 +4,8 @@ import {getAudioDurationInSeconds} from '@remotion/media-utils';
 import {Episode} from './Episode';
 import {EpisodeProps, Timing} from './types';
 import {episodes} from './episodes';
+import {Board, BoardProps, BoardTimings} from './Board';
+import ep02 from './episodes/ep02.js';
 
 const FPS = 30;
 const AUDIO_EXT = ['mp3', 'wav', 'm4a', 'ogg'];
@@ -52,6 +54,27 @@ export const Root: React.FC = () => (
           from += frames;
         }
         return {durationInFrames: from, props: {...props, data, timings}};
+      }}
+    />
+    <Composition
+      id="Board"
+      component={Board}
+      width={1080}
+      height={1920}
+      fps={FPS}
+      durationInFrames={FPS * 60}
+      defaultProps={{episode: 'ep02'} as BoardProps}
+      calculateMetadata={async ({props}) => {
+        const data = ep02;
+        const res = await fetch(staticFile(`episodes/${props.episode}/timings.json`));
+        const timings = (await res.json()) as BoardTimings;
+        const starts: number[] = [];
+        let f = 0;
+        for (const sc of data.scenes) {
+          starts.push(f);
+          f += Math.ceil(timings[sc.id].dur * FPS);
+        }
+        return {durationInFrames: f + 6, props: {...props, data, timings, starts}};
       }}
     />
   </>
