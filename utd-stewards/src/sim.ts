@@ -75,10 +75,10 @@ const teamPhoto = (z0: number): PlayerS[] => {
 };
 const REF = (pos: V3, ry: number, o: Partial<PlayerS> = {}): PlayerS => mkP(11, pos, ry, o);
 const U = (z0: number, mood = 1): PlayerS[] => { const u = uni(z0, 0).map((p) => ({...p, mood})); u[11].vis = false; return u; };
-// hook line-up: steward 1 (torch) in front, the other ten in a row behind, all still
-const LINE_ORDER = [0, 1, 2, 10, 3, 4, 5, 6, 7, 8];
-const linePos = (i: number): V3 => (i === 9 ? [-1.4, 0, 25.5] : [-9.9 + 2.2 * LINE_ORDER.indexOf(i), 0, 33.5]);
-const lineTeam = (): PlayerS[] => PCB.map((_, i) => mkC(i, linePos(i), Math.PI, {gest: SW_LOOK[i] === 'stew' ? 2 : 0, mood: 1, aux: i === 9 ? 1 : 0}));
+// hook: the stewards pose like the United team photo (two rows, facing the camera, all still)
+const PH_BACK = [1, 2, 0, 3, 4, 8], PH_FRONT = [5, 6, 9, 7, 10];
+const phPos = (i: number): V3 => { const f = PH_FRONT.indexOf(i); return f >= 0 ? [(f - 2) * 1.7, 0, 37.1] : [(PH_BACK.indexOf(i) - 2.5) * 1.7, 0, 39.0]; };
+const lineTeam = (torch = 0): PlayerS[] => PCB.map((_, i) => mkC(i, phPos(i), Math.PI, {gest: SW_LOOK[i] === 'stew' ? 0 : 0, mood: 1, aux: i === 9 ? torch : 0}));
 
 // ------------------------------------------------------------------ storyboard
 type Ctx = {lt: number; dur: number; u: number; t: number; S: FrameState};
@@ -98,32 +98,31 @@ SHOTS.b1 = ({u, S}) => {
 };
 SHOTS.b2 = ({u, S}) => {
   S.players = lineTeam(); S.hud.showScore = false; crowd(S, 0.6);
-  S.cam = mixC(C([0, 3.4, 17], [0, 1.4, 33], 52), C([0, 3.0, 18.4], [0, 1.4, 33], 50), ease(u)); S.focus = [0, 0, 30];
+  S.cam = mixC(C([0, 2.7, 24], [0, 1.2, 39], 60), C([0, 2.4, 22.2], [0, 1.25, 39], 57), ease(u)); S.focus = [0, 0, 38];
   return cap({s: 'VS ', c: YEL, t: 0}, {s: 'ELEVEN ', t: 0.3}, {s: 'STEWARDS', box: true, t: 0.7});
 };
 SHOTS.b3 = ({u, S}) => {
-  S.players = lineTeam(); S.hud.showScore = false; crowd(S, 0.6);
+  S.players = lineTeam(1); S.hud.showScore = false; crowd(S, 0.6);
   chip(S, 'STEWARD 1', 'THE TORCH', YEL);
-  S.cam = mixC(C([0.2, 2.0, 18.6], [-1.4, 1.4, 25.5], 40), C([0.0, 1.9, 19.8], [-1.4, 1.35, 25.5], 36), ease(u)); S.focus = [-1, 0, 25];
+  S.cam = mixC(C([0.4, 2.0, 30.6], [0, 1.4, 37.1], 40), C([0.2, 1.9, 31.8], [0, 1.35, 37.1], 36), ease(u)); S.focus = [0, 0, 37];
   return cap({s: 'STEWARD 1: ', t: 0}, {s: 'TORCH', c: YEL, box: true, t: 0.5}, {s: ' POINTS AT EVERYONE', t: 1.1});
 };
-SHOTS.b4 = ({u, S, lt}) => {
+SHOTS.b4 = ({u, S}) => {
   S.players = lineTeam(); S.hud.showScore = false; crowd(S, 0.6);
   chip(S, 'STEWARD 2', 'THE RADIO', BLUE);
-  S.cam = mixC(C([-3.3, 2.0, 27.0], [-3.3, 1.5, 33.5], 40), C([-3.3, 1.9, 28.6], [-3.3, 1.55, 33.5], 34), ease(u)); S.focus = [-3, 0, 33];
+  S.cam = mixC(C([3.4, 2.0, 30.8], [3.4, 1.5, 37.1], 40), C([3.4, 1.9, 32.2], [3.4, 1.55, 37.1], 34), ease(u)); S.focus = [3, 0, 37];
   return cap({s: 'STEWARD 2: ', t: 0}, {s: 'RADIO', c: BLUE, box: true, t: 0.5}, {s: ' · BACKUP', t: 2.0});
 };
 SHOTS.b5 = ({u, S}) => {
   S.players = lineTeam(); S.hud.showScore = false; crowd(S, 0.6);
   chip(S, 'STEWARD 3', 'CHECKS TICKETS', GRN);
-  S.cam = mixC(C([7.7, 2.0, 27.0], [7.7, 1.5, 33.5], 40), C([7.7, 1.9, 28.4], [7.7, 1.5, 33.5], 36), ease(u)); S.focus = [7, 0, 33];
+  S.cam = mixC(C([1.7, 2.0, 30.8], [1.7, 1.5, 37.1], 40), C([1.7, 1.9, 32.2], [1.7, 1.5, 37.1], 36), ease(u)); S.focus = [1, 0, 37];
   return cap({s: 'STEWARD 3: ', t: 0}, {s: 'TICKETS', c: GRN, box: true, t: 0.5});
 };
-SHOTS.b5b = ({u, S, lt}) => {
+SHOTS.b5b = ({u, S}) => {
   S.players = lineTeam(); S.hud.showScore = false; crowd(S, 0.6);
-  S.players[7] = mkC(7, [7.7, 0, 30.6], Math.PI, {mood: 1});
-  S.players.push(mkP(7, [7.7, 0, 28.7], 0, {mood: 1, arms: 0, gest: 0}));
-  S.cam = C([12.8, 2.0, 29.65], [7.7, 1.4, 29.65], 48); S.focus = [7, 0, 30];
+  S.players.push(mkP(7, [1.7, 0, 35.2], 0, {mood: 1}));
+  S.cam = C([8.6, 2.0, 36.2], [1.7, 1.4, 36.2], 52); S.focus = [2, 0, 36];
   return cap({s: 'EVEN ', t: 0}, {s: 'THE PLAYERS', c: YEL, t: 0.4});
 };
 SHOTS.b6 = ({u, S, t, lt}) => {
