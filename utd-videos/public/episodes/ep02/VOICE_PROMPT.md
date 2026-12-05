@@ -31,7 +31,7 @@ SALIDA: solo voz, sin música, sin efectos, sin reverberación. Un archivo de au
 (Si la herramienta lee las marcas en voz alta, quita lo que va entre corchetes.)
 
 ESCENA 1
-[announcer, epic] The perfect formation. [quick] Not four-four-two. Not four-three-three. [shouts] THREE-FOUR-THREE! [dry] Yes. Three at the back. United fans, stay calm.
+[announcer, epic] The BEST formation in eleven-a-side football. [quick, sarcastic] Explained for IDIOTS. [smug] So simple, even a United defender understands it. [shouts] THREE-FOUR-THREE! [dry] Yes. Three at the back. United fans, stay calm.
 
 ESCENA 2
 [announcer] The back three. Three centre-backs. [fast] Why three? Because TWO can lose the ball. [flat] But three can lose it in COMBINATION. [laughs] Hahaha! [excited] Seriously: one steps up, two cover. [deadpan] Nobody gets exposed. Except whoever gets exposed.
