@@ -1,0 +1,24 @@
+import {BEAT} from './timeline';
+export interface Ev {t: number; k: string; g?: number}
+const at = (id: string, lt: number) => BEAT[id].start + lt;
+export const EVENTS: Ev[] = [];
+const E = (id: string, lt: number, k: string, g = 1) => EVENTS.push({t: at(id, lt), k, g});
+E('b1', 0.0, 'whoosh', 0.7); E('b2', 0.0, 'whoosh', 0.8); E('b3', 0.1, 'ding', 0.8); E('b4', 0.2, 'buzz', 0.6); E('b5', 0.1, 'ding', 0.8); E('b5b', 0.0, 'whoosh', 0.7);
+E('b6', 0.0, 'whistle', 1); E('b6', 0.3, 'kick', 0.9);
+E('b7', 1.1, 'thud', 0.9); E('b7', 1.25, 'thud', 0.7);
+E('b7b', 0.0, 'whoosh', 0.5); E('b7b', 1.0, 'thud', 0.6); E('b7b', 1.7, 'thud', 0.6);
+E('b8', 0.3, 'whoosh', 0.7); E('b8b', 0.1, 'ding', 0.9); E('b8c', 0.1, 'buzz', 0.9); E('b8d', 0.4, 'whoosh', 0.8);
+E('b9b', 0.1, 'buzz', 0.8); E('b9b', 0.35, 'kick', 1.0); E('b9c', 0.0, 'whoosh', 0.8);
+E('b10', 0.8, 'kick', 1.1); E('b10b', 0.12, 'net', 1); E('b10b', 0.15, 'cheer', 1.2);
+E('b11', 0.0, 'ding', 0.8); E('b11b', 0.3, 'buzz', 0.9); E('b12', 0.1, 'buzz', 1); E('b12', 0.2, 'groan', 1); E('b12b', 0.3, 'ding', 0.9);
+E('b13', 0.2, 'whoosh', 0.7); E('b13b', 0.15, 'thud', 1.1); E('b13c', 0.1, 'buzz', 0.8);
+E('b14', 1.3, 'kick', 0.9); E('b14b', 0.35, 'thud', 0.8); E('b14b', 0.95, 'thud', 0.8); E('b14b', 1.55, 'thud', 0.8); E('b14c', 0.0, 'stampede', 0.9);
+E('b15', 0.3, 'ding', 0.8); E('b15b', 0.2, 'whoosh', 0.8);
+E('b16b', 0.3, 'whistle', 1.0);
+E('b17c', 0.2, 'kick', 1.0); E('b17d', 0.3, 'whoosh', 0.8); E('b17d', 1.0, 'ding', 1.0); E('b17e', 0.1, 'buzz', 1.0);
+E('b18', 0.2, 'stampede', 1.0); E('b18c', 0.3, 'kick', 1.0); E('b18d', 0.2, 'thud', 1.0); E('b18e', 0.2, 'net', 1.1); E('b18e', 0.25, 'groan', 1.2);
+E('b20', 0.0, 'whistle', 1); E('b20', 0.4, 'groan', 0.8);
+E('b21', 0.3, 'ding', 0.8); E('b21b', 0.1, 'ding', 0.8); E('b21c', 0.1, 'buzz', 0.9);
+E('b22', 0.3, 'stampede', 0.8); E('b22b', 0.0, 'whoosh', 0.8);
+EVENTS.sort((a, b) => a.t - b.t);
+export const BREAKS: [number, number][] = [];
