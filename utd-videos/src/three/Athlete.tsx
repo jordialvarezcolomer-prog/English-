@@ -21,19 +21,19 @@ const numberTexture = (n: number, color: string) => {
   return numTex[k];
 };
 
+const Part: React.FC<{pos?: [number, number, number]; rot?: [number, number, number]; sc?: [number, number, number]; c: string; r?: number; geo: React.ReactNode; out?: number}> = ({pos, rot, sc, c, r = 0.8, geo, out = 1.09}) => (
+  <group position={pos} rotation={rot} scale={sc}>
+    <mesh>{geo}<meshStandardMaterial color={c} roughness={r} metalness={0.02} /></mesh>
+    <mesh scale={out}>{geo}<meshBasicMaterial color="#07070b" side={THREE.BackSide} /></mesh>
+  </group>
+);
 const M: React.FC<{c: string; r?: number}> = ({c, r = 0.8}) => <meshStandardMaterial color={c} roughness={r} metalness={0.02} />;
 
 const Limb: React.FC<{len: number; rad: number; top: string; bottom?: string; split?: number; y?: number}> = ({len, rad, top, bottom, split = 0.5, y = 0}) => (
   <group position={[0, y, 0]}>
-    <mesh position={[0, -len * split * 0.5, 0]}>
-      <capsuleGeometry args={[rad, Math.max(0.01, len * split - rad * 2), 4, 10]} />
-      <M c={top} />
-    </mesh>
+    <Part pos={[0, -len * split * 0.5, 0]} c={top} out={1.14} geo={<capsuleGeometry args={[rad, Math.max(0.01, len * split - rad * 2), 4, 10]} />} />
     {bottom && (
-      <mesh position={[0, -len * split - (len * (1 - split)) * 0.5 + rad * 0.5, 0]}>
-        <capsuleGeometry args={[rad * 0.92, Math.max(0.01, len * (1 - split) - rad * 1.4), 4, 10]} />
-        <M c={bottom} />
-      </mesh>
+      <Part pos={[0, -len * split - (len * (1 - split)) * 0.5 + rad * 0.5, 0]} c={bottom} out={1.14} geo={<capsuleGeometry args={[rad * 0.92, Math.max(0.01, len * (1 - split) - rad * 1.4), 4, 10]} />} />
     )}
   </group>
 );
@@ -91,19 +91,19 @@ export const Athlete: React.FC<{look: Look; pose: Pose; t: number; phase?: numbe
           const kn = s < 0 ? kneeL : kneeR;
           return (
             <group key={s} position={[s * 0.15, 0.78, 0]} rotation={[sw, 0, 0]}>
-              <mesh position={[0, -0.12, 0]}><capsuleGeometry args={[0.125, 0.12, 4, 10]} /><M c={look.shorts} /></mesh>
+              <Part pos={[0, -0.12, 0]} c={look.shorts} geo={<capsuleGeometry args={[0.125, 0.12, 4, 10]} />} />
               <group position={[0, -0.28, 0]} rotation={[kn, 0, 0]}>
-                <mesh position={[0, -0.22, 0]}><capsuleGeometry args={[0.095, 0.32, 4, 10]} /><M c={look.socks} /></mesh>
-                <mesh position={[0, -0.46, 0.05]}><boxGeometry args={[0.17, 0.1, 0.32]} /><M c={look.boots ?? '#141414'} r={0.5} /></mesh>
+                <Part pos={[0, -0.22, 0]} c={look.socks} geo={<capsuleGeometry args={[0.095, 0.32, 4, 10]} />} />
+                <Part pos={[0, -0.46, 0.05]} c={look.boots ?? '#141414'} r={0.5} geo={<boxGeometry args={[0.17, 0.1, 0.32]} />} />
                 <mesh position={[0, -0.5, 0.05]}><boxGeometry args={[0.175, 0.025, 0.33]} /><meshBasicMaterial color="#e8e8e8" /></mesh>
               </group>
             </group>
           );
         })}
         {/* hips + shorts */}
-        <mesh position={[0, 0.8, 0]}><cylinderGeometry args={[0.27, 0.3, 0.2, 14]} /><M c={look.shorts} /></mesh>
+        <Part pos={[0, 0.8, 0]} c={look.shorts} geo={<cylinderGeometry args={[0.27, 0.3, 0.2, 14]} />} />
         {/* torso */}
-        <mesh position={[0, 1.12, 0]} scale={[1, 1, 0.68]}><capsuleGeometry args={[0.29, 0.3, 6, 14]} /><M c={look.shirt} /></mesh>
+        <Part pos={[0, 1.12, 0]} sc={[1, 1, 0.68]} c={look.shirt} out={1.07} geo={<capsuleGeometry args={[0.29, 0.3, 6, 14]} />} />
         {num && (
           <mesh position={[0, 1.18, -0.2]} rotation={[0, Math.PI, 0]}>
             <planeGeometry args={[0.34, 0.34]} />
@@ -122,7 +122,7 @@ export const Athlete: React.FC<{look: Look; pose: Pose; t: number; phase?: numbe
         {/* neck + head */}
         <mesh position={[0, 1.56, 0]}><cylinderGeometry args={[0.07, 0.08, 0.1, 8]} /><M c={look.skin} /></mesh>
         <group position={[0, 1.8, 0]} rotation={[0, 0, headTilt]}>
-          <mesh scale={[1, 1.05, 1]}><sphereGeometry args={[0.285, 24, 18]} /><M c={look.skin} r={0.6} /></mesh>
+          <Part sc={[1, 1.05, 1]} c={look.skin} r={0.6} out={1.06} geo={<sphereGeometry args={[0.285, 24, 18]} />} />
           {[-1, 1].map((s) => (
             <mesh key={'e' + s} position={[s * 0.285, -0.02, 0]}><sphereGeometry args={[0.05, 8, 6]} /><M c={look.skin} /></mesh>
           ))}

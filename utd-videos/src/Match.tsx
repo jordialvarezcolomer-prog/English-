@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
-import {Pitch, Stands, Crowd} from './three/World';
+import {Arena} from './three/Arena';
 import {Athlete, Look, Pose} from './three/Athlete';
 import {parseCaption} from './Overlays';
 import {OURS, RIVALS, NUM, TAG} from './episodes/f343.js';
@@ -13,8 +13,8 @@ export type MatchTimings = Record<string, {file: string; dur: number; start: num
 export type MatchProps = {episode: string; data?: any; timings?: MatchTimings; starts?: number[]};
 
 const FONT = 'Anton, Impact, "Arial Narrow", sans-serif';
-const GL_SCALE = 0.8;
-const PS = 2.2; // figure scale (toy-like figures so they read on a vertical screen)
+const GL_SCALE = 0.85;
+const PS = 2.45; // figure scale (toy-like figures so they read on a vertical screen)
 const SW = 38, SL = 60;
 const toM = (n: number[]): [number, number] => [(n[0] - 0.5) * SW, (n[1] - 0.5) * SL];
 const stroke = '0 0 0 #000, 3px 3px 0 #000, -3px 3px 0 #000, 3px -3px 0 #000, -3px -3px 0 #000, 0 5px 8px rgba(0,0,0,.6)';
@@ -35,11 +35,18 @@ const lookFor = (id: string): Look => {
 };
 
 /* ---------------------------------------------------------------- cameras */
-type Cam = {k?: string; f?: number[]; d?: number};
+type Cam = {k?: string; f?: number[]; d?: number; w?: number; el?: number; az?: number};
 const camPose = (c: Cam): {pos: THREE.Vector3; look: THREE.Vector3; fov: number; drift: number} => {
   const F = toM(c.f ?? [0.5, 0.5]);
   const d = c.d ?? 12;
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  if (c.k === 'z') {
+    // tactical framing: fit a given WIDTH (metres) of pitch on screen from an elevated angle, optional diagonal (az)
+    const fov = 60, tanH = Math.tan((fov / 2) * Math.PI / 180) * (1080 / 1920);
+    const dist = ((c.w ?? 44) / 2) / tanH;
+    const el = ((c.el ?? 45) * Math.PI) / 180, az = ((c.az ?? 0) * Math.PI) / 180;
+    return {pos: V(F[0] + Math.sin(az) * Math.cos(el) * dist, Math.sin(el) * dist, F[1] + Math.cos(az) * Math.cos(el) * dist), look: V(F[0], 0.8, F[1]), fov, drift: 0.04};
+  }
   switch (c.k) {
     case 'top': return {pos: V(F[0] * 0.4, 44, F[1] + 27), look: V(F[0] * 0.4, 0, F[1] - 1), fov: 56, drift: 0.05};
     case 'back': return {pos: V(F[0] * 0.6, 3.4 + d * 0.22, F[1] + d), look: V(F[0] * 0.9, 2.4, F[1] - 4), fov: 58, drift: 0.12};
@@ -204,12 +211,11 @@ export const Match: React.FC<MatchProps> = ({episode, data, timings, starts}) =>
         <ThreeCanvas width={Math.round(width * GL_SCALE)} height={Math.round(height * GL_SCALE)} camera={{fov: 60, near: 0.1, far: 400, position: [0, 30, 40]}} gl={{antialias: true}}>
           <CamRig cam={cam} />
           <color attach="background" args={['#0a0a14']} />
-          <ambientLight intensity={1.0} />
+          <ambientLight intensity={0.95} />
           <hemisphereLight args={['#ffffff', '#3a6a3a', 0.6]} />
           <directionalLight position={[14, 30, 18]} intensity={1.7} />
-          <Pitch />
-          <Stands />
-          <Crowd t={absT} jump={b.crowd === 'jump'} />
+          <fog attach="fog" args={['#0a0a14', 120, 330]} />
+          <Arena t={absT} jump={b.crowd === 'jump'} />
           {ids.map((id) => (
             <group key={id} position={[M[id][0], 0, M[id][1]]} rotation={[0, YAW[id], 0]} scale={hl.includes(id) ? 1.08 : 1}>
               <Athlete look={lookFor(id)} pose={poseOf(id)} t={t} phase={phaseOf(id)} scale={PS} fallP={clamp(t / 0.35)} />
@@ -227,6 +233,10 @@ export const Match: React.FC<MatchProps> = ({episode, data, timings, starts}) =>
 
       {/* HUD */}
       <div style={{position: 'absolute', top: 58, left: 0, right: 0, textAlign: 'center', color: '#fff9', fontFamily: FONT, fontSize: 30, letterSpacing: 8, textShadow: '0 2px 6px #000'}}>TACTICS FOR IDIOTS</div>
+            <div style={{position: 'absolute', left: 36, bottom: 40, display: 'flex', gap: 22, fontFamily: FONT, fontSize: 34, color: '#fff', textShadow: '0 2px 6px #000'}}>
+        <span><span style={{display: 'inline-block', width: 22, height: 22, borderRadius: 11, background: '#d8161f', border: '3px solid #fff', marginRight: 10}} />UNITED 3-4-3</span>
+        <span><span style={{display: 'inline-block', width: 22, height: 22, borderRadius: 11, background: '#1f63e0', border: '3px solid #fff', marginRight: 10}} />RIVAL 4-4-2</span>
+      </div>
       {words.length > 0 && (
         <div style={{position: 'absolute', left: 50, right: 50, top: 120, height: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontFamily: FONT, fontSize: 96, lineHeight: 1.04, textShadow: stroke, transform: `scale(${0.88 + 0.12 * capPop})`, opacity: capPop}}>
           <div>{words.map((x, i) => <span key={i} style={{color: x.c, marginRight: 20, display: 'inline-block'}}>{x.w}</span>)}</div>
@@ -235,7 +245,7 @@ export const Match: React.FC<MatchProps> = ({episode, data, timings, starts}) =>
       {hl.map((id) => {
         const [sx, sy] = tagProj(id);
         const lab = id.startsWith('r') && id !== 'GK' ? TAG[id] : id;
-        return <div key={'tg' + id} style={{position: 'absolute', left: sx, top: sy, transform: 'translate(-50%,-100%)', fontFamily: FONT, fontSize: 30, color: '#fff', background: id.startsWith('r') && id !== 'GK' ? '#1f63e0' : '#d8161f', border: '3px solid #fff', borderRadius: 8, padding: '2px 12px'}}>{lab}</div>;
+        return <div key={'tg' + id} style={{position: 'absolute', left: sx, top: sy, transform: 'translate(-50%,-100%)', fontFamily: FONT, fontSize: 34, color: '#fff', background: id.startsWith('r') && id !== 'GK' ? '#1f63e0' : '#d8161f', border: '3px solid #fff', borderRadius: 8, padding: '2px 12px'}}>{lab}</div>;
       })}
       {(b.labels ?? []).map((l: any, i: number) => {
         const m = where(l.at);
