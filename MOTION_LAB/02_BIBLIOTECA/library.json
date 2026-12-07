@@ -1,0 +1,825 @@
+{
+ "_leer": "Biblioteca modular. Cada entrada: id, de qué vídeo sale (ref), descripción visual, y 'impl' = id/ruta del código que lo dibuja si ya existe. Las entradas SIN impl son recursos por crear (pendientes). Referencias: A_tree=fútbol, B_trim/C_full=prisión. Nunca copiar fotogramas: se reconstruye el recurso.",
+ "characters": [
+  {
+   "id": "young_star_spiky",
+   "ref": "A_tree 10-12s",
+   "rol": "joven estrella / protagonista",
+   "rasgos": "pelo oscuro en pinchos con puntas doradas (mechas), aparato dental, delgado, camiseta a rayas horizontales (verde-blanco) y pantalón corto negro; piernas muy largas",
+   "paleta": [
+    "#16080d",
+    "#2d7a3a",
+    "#f8f3e7",
+    "#d4a62a"
+   ],
+   "impl": null
+  },
+  {
+   "id": "old_manager_suit",
+   "ref": "A_tree 18-19s, 31-33s",
+   "rol": "entrenador veterano",
+   "rasgos": "calvo con mechones blancos laterales, piel rosada (#f2c1b6), traje negro, camisa blanca y corbata roja, auriculares/orejeras grises; cara roja + vapor cuando se enfada",
+   "paleta": [
+    "#16080d",
+    "#f2c1b6",
+    "#c8102e",
+    "#ffffff"
+   ],
+   "impl": null
+  },
+  {
+   "id": "teammate_red_kit",
+   "ref": "A_tree 7-9s, 24-29s",
+   "rol": "compañeros / rivales (multitud)",
+   "rasgos": "3 variantes de pelo (rizado castaño, flequillo negro, cresta); camiseta roja lisa + shorts blancos; ojos de párpado caído",
+   "paleta": [
+    "#af020b",
+    "#ffffff",
+    "#16080d"
+   ],
+   "impl": null
+  },
+  {
+   "id": "crowd_head",
+   "ref": "A_tree 0-18s",
+   "rol": "público (instanciado en miles)",
+   "rasgos": "cabeza 2D diminuta con pelo de 6 colores, bufanda/camiseta del color del equipo, boca abierta/cerrada; reaccionan en bloque",
+   "impl": null
+  },
+  {
+   "id": "inmate_hero",
+   "ref": "C_full 0-24s",
+   "rol": "protagonista pícaro",
+   "rasgos": "flequillo castaño con mechón alzado, linterna frontal, mono naranja con botones en bola, cuerpo muy bajito y redondo, piernas marrón oscuro finas",
+   "paleta": [
+    "#16080d",
+    "#e8821f",
+    "#5a3a22",
+    "#f8f3e7"
+   ],
+   "impl": null
+  },
+  {
+   "id": "inmate_cellmate",
+   "ref": "C_full 0-24s",
+   "rol": "compañero de celda tranquilo",
+   "rasgos": "pelo negro liso en tazón, mono blanco-naranja, taza roja en la mano, mirada plana",
+   "impl": null
+  },
+  {
+   "id": "inmate_card_players",
+   "ref": "C_full 13-14s",
+   "rol": "presos secundarios",
+   "rasgos": "gafas redondas, gafas de sol + cadena dorada, gorro de lana azul; cartas en mano",
+   "impl": null
+  },
+  {
+   "id": "guard_aviator",
+   "ref": "C_full 38-47s",
+   "rol": "guardia",
+   "rasgos": "gorra plana azul marino con placa dorada, bigote grande, gafas de aviador espejadas azul-naranja, uniforme gris, cinturón",
+   "paleta": [
+    "#2a3350",
+    "#9aa3ad",
+    "#e8a33d"
+   ],
+   "impl": null
+  },
+  {
+   "id": "granny_cardigan",
+   "ref": "C_full 33-36s,49-54s",
+   "rol": "secundaria cómica",
+   "rasgos": "moño gris, gafas, rebeca morada, fiambrera en mano",
+   "impl": null
+  },
+  {
+   "id": "dave_farmer",
+   "ref": "demo propia",
+   "rol": "granjero (demo agrícola)",
+   "rasgos": "gorra verde, peinado de lado, mono azul",
+   "impl": "03_MOTOR/character2d.mjs · drawCharacter({hair:\"side\",hat:\"cap\",outfit:\"#2d6fb5\"})"
+  },
+  {
+   "id": "mabel_neighbour",
+   "ref": "demo propia",
+   "rol": "vecina (demo agrícola)",
+   "rasgos": "sombrero de paja, moño gris, blusa rosa con banda",
+   "impl": "03_MOTOR/character2d.mjs · drawCharacter({hair:\"bun\",hat:\"straw\",outfit:\"#c9486b\",outfit2:\"#f4e3ea\"})"
+  }
+ ],
+ "expressions": [
+  {
+   "id": "neutral",
+   "ref": "A,C",
+   "desc": "dos óvalos negros + raya de boca",
+   "impl": "EXPRESSIONS.neutral",
+   "uso": "reposo"
+  },
+  {
+   "id": "flat_bored",
+   "ref": "A 7-9s,C 22s",
+   "desc": "ojos de párpado pesado (línea gruesa sobre óvalo recortado), boca recta",
+   "impl": "EXPRESSIONS.flat",
+   "uso": "aburrido, escéptico, \"no tenían ni idea\""
+  },
+  {
+   "id": "smirk",
+   "ref": "A 9.6-10s,C 23s",
+   "desc": "párpado caído + sonrisa asimétrica de lado",
+   "impl": "EXPRESSIONS.smirk",
+   "uso": "confianza, picardía"
+  },
+  {
+   "id": "grin_teeth",
+   "ref": "A 10-10.9s",
+   "desc": "ojos punto + rejilla de dientes blancos en boca negra con gotitas",
+   "impl": "EXPRESSIONS.grin",
+   "uso": "alegría desbordada, aparato dental"
+  },
+  {
+   "id": "shock_rings",
+   "ref": "A 33s,C 4.4-4.7s",
+   "desc": "ojos = anillos blancos con pupila minúscula, boca \"o\" negra",
+   "impl": "EXPRESSIONS.shock",
+   "uso": "sorpresa/pánico"
+  },
+  {
+   "id": "angry_teeth_brows",
+   "ref": "A 18-19s",
+   "desc": "cejas gruesas inclinadas, dientes apretados, cara roja, vapor",
+   "impl": "EXPRESSIONS.angry",
+   "uso": "ira"
+  },
+  {
+   "id": "joy_tongue",
+   "ref": "A 11s,C 23s",
+   "desc": "ojos ^ ^, boca grande con lengua",
+   "impl": "EXPRESSIONS.joy",
+   "uso": "euforia"
+  },
+  {
+   "id": "wink_tongue",
+   "ref": "A 11s",
+   "desc": "un ojo punto, otro arco, lengua fuera",
+   "impl": "EXPRESSIONS.wink",
+   "uso": "travesura, \"fichado\""
+  },
+  {
+   "id": "worry_sweat",
+   "ref": "A 25-29s,C 16s",
+   "desc": "ojos punto, boca ondulada, gota de sudor azul",
+   "impl": "EXPRESSIONS.worry",
+   "uso": "nervios"
+  },
+  {
+   "id": "blink",
+   "ref": "A,C",
+   "desc": "dos arcos ⌣ finos, dura 2 fotogramas, cada ~3 s",
+   "impl": "EXPRESSIONS.blink",
+   "uso": "vida en reposo"
+  },
+  {
+   "id": "dizzy_stars",
+   "ref": "A 24-28s",
+   "desc": "ojos > <, dientes, estrellitas doradas orbitando la cabeza",
+   "impl": "pendiente",
+   "uso": "golpe/mareo"
+  },
+  {
+   "id": "sunglasses_grin",
+   "ref": "C 15-17s",
+   "desc": "gafas de sol negras sobre ojos, sonrisa de dientes, sudor",
+   "impl": "pendiente",
+   "uso": "confianza, trampa"
+  },
+  {
+   "id": "gritted_determined",
+   "ref": "C 0-1s,4.8-5s",
+   "desc": "cejas a V, dientes apretados en rejilla",
+   "impl": "pendiente",
+   "uso": "concentración"
+  },
+  {
+   "id": "evil_mask_grin",
+   "ref": "C 18-20s",
+   "desc": "antifaz negro de bandido + sonrisa amplia",
+   "impl": "pendiente",
+   "uso": "travesura criminal"
+  },
+  {
+   "id": "closed_serene",
+   "ref": "C 5s",
+   "desc": "ojos como líneas rectas, boca rejilla apretada",
+   "impl": "pendiente",
+   "uso": "esfuerzo/descanso"
+  }
+ ],
+ "poses": [
+  {
+   "id": "idle_stand",
+   "ref": "A,C",
+   "desc": "de pie, brazos colgando, balanceo de 2-3 px a 1 Hz (respiración)",
+   "impl": "drawCharacter pose{}"
+  },
+  {
+   "id": "arm_wave",
+   "ref": "A 10.4-11s",
+   "desc": "un brazo sube en arco en ~0.25 s con rebote final",
+   "impl": "pose.armR 0→1"
+  },
+  {
+   "id": "point",
+   "ref": "A,C",
+   "desc": "brazo extendido señalando; el otro en la cadera",
+   "impl": "pose.armR .95"
+  },
+  {
+   "id": "hands_on_head",
+   "ref": "C 16-17s",
+   "desc": "ambos brazos doblados sobre la cabeza (pánico)",
+   "impl": "pose.armL/R 1.0 + bend .25"
+  },
+  {
+   "id": "shock_jump",
+   "ref": "A 33s",
+   "desc": "pequeño salto vertical + estiramiento y vuelta con squash",
+   "impl": "pose.squash + kick()"
+  },
+  {
+   "id": "push_lean",
+   "ref": "demo",
+   "desc": "torso inclinado ~0.37 rad, piernas abiertas .3, brazos adelantados, vaivén 2.4 Hz",
+   "impl": "pose.lean .38"
+  },
+  {
+   "id": "hop_celebrate",
+   "ref": "demo",
+   "desc": "salto continuo |sin| 1.7 Hz, brazos arriba",
+   "impl": "pose.bob"
+  },
+  {
+   "id": "sit_bunk",
+   "ref": "C 22-28s",
+   "desc": "sentado, pierna colgando, taza en mano",
+   "impl": "pendiente"
+  },
+  {
+   "id": "crawl_tumble",
+   "ref": "C 20.2-20.6s",
+   "desc": "rotación del cuerpo ~90° en 6 fotogramas al caer por el agujero; piernas arqueadas",
+   "impl": "pendiente"
+  },
+  {
+   "id": "emerge_from_hole",
+   "ref": "C 4.4-5.1s",
+   "desc": "solo cabeza y torso asoman; sube ~40 px en 0.4 s; la tapa de oro flota encima (objeto 3D)",
+   "impl": "pendiente"
+  },
+  {
+   "id": "carry_bag",
+   "ref": "C 8-10s",
+   "desc": "bolsa de dinero al hombro; cuerpo inclinado hacia delante",
+   "impl": "pendiente"
+  },
+  {
+   "id": "hold_prop",
+   "ref": "C 38-40s",
+   "desc": "objeto grande en una mano (fiambrera a cuadros) con balanceo",
+   "impl": "pendiente"
+  }
+ ],
+ "props": [
+  {
+   "id": "pelota_futbol",
+   "ref": "A",
+   "impl": "pendiente"
+  },
+  {
+   "id": "cronometro",
+   "ref": "A 12-13s",
+   "impl": "pendiente"
+  },
+  {
+   "id": "cartel_periodico",
+   "ref": "A 43-52s",
+   "impl": "pendiente"
+  },
+  {
+   "id": "billetes_3d",
+   "ref": "A 49-53s",
+   "impl": "pendiente"
+  },
+  {
+   "id": "sello_RECORD",
+   "ref": "A 52s",
+   "impl": "pendiente"
+  },
+  {
+   "id": "camiseta_numerada",
+   "ref": "A 24-37s,55-57s",
+   "impl": "pendiente"
+  },
+  {
+   "id": "taquilla_madera",
+   "ref": "A 24-37s",
+   "impl": "pendiente"
+  },
+  {
+   "id": "botella_oxigeno",
+   "ref": "A 27-29s",
+   "impl": "pendiente"
+  },
+  {
+   "id": "hielo_en_frente",
+   "ref": "A 43s",
+   "impl": "pendiente"
+  },
+  {
+   "id": "pala",
+   "ref": "C 0-1s",
+   "impl": "pendiente"
+  },
+  {
+   "id": "linterna_frontal",
+   "ref": "C",
+   "impl": "pendiente"
+  },
+  {
+   "id": "tapa_de_boveda_dorada",
+   "ref": "C 4-6s",
+   "impl": "pendiente"
+  },
+  {
+   "id": "saco_dinero",
+   "ref": "C 8-10s",
+   "impl": "pendiente"
+  },
+  {
+   "id": "fiambrera_cuadros",
+   "ref": "C 38-41s",
+   "impl": "pendiente"
+  },
+  {
+   "id": "pantalla_CCTV",
+   "ref": "C 42-43s",
+   "impl": "pendiente"
+  },
+  {
+   "id": "escaner_rayos_X",
+   "ref": "C 48-52s",
+   "impl": "pendiente"
+  },
+  {
+   "id": "cinta_transportadora",
+   "ref": "C 48-52s",
+   "impl": "pendiente"
+  },
+  {
+   "id": "mesa_cartas",
+   "ref": "C 13-14s",
+   "impl": "pendiente"
+  },
+  {
+   "id": "litera",
+   "ref": "C 0s,21-30s",
+   "impl": "pendiente"
+  },
+  {
+   "id": "tractor_verde",
+   "ref": "demo",
+   "impl": "04_RENDER/farm_scene.mjs · buildWorld().tractor"
+  },
+  {
+   "id": "balas_de_heno",
+   "ref": "demo",
+   "impl": "farm_scene.mjs"
+  },
+  {
+   "id": "granero_madera",
+   "ref": "demo",
+   "impl": "farm_scene.mjs"
+  },
+  {
+   "id": "silo",
+   "ref": "demo",
+   "impl": "farm_scene.mjs"
+  },
+  {
+   "id": "valla",
+   "ref": "demo",
+   "impl": "farm_scene.mjs"
+  },
+  {
+   "id": "arboles",
+   "ref": "demo",
+   "impl": "farm_scene.mjs"
+  },
+  {
+   "id": "barriles",
+   "ref": "demo",
+   "impl": "farm_scene.mjs"
+  },
+  {
+   "id": "cajas",
+   "ref": "demo",
+   "impl": "farm_scene.mjs"
+  },
+  {
+   "id": "cultivo_instanciado",
+   "ref": "demo",
+   "impl": "farm_scene.mjs"
+  }
+ ],
+ "sets": [
+  {
+   "id": "stadium_aerial",
+   "ref": "A 0-3s,57s",
+   "desc": "cenital sobre estadio rodeado de gradas; césped con bandas; luz de focos; zoom hacia el centro",
+   "impl": null
+  },
+  {
+   "id": "pitch_level",
+   "ref": "A 6-12s,14-24s",
+   "desc": "a ras de campo con gradas llenas de cabezas 2D al fondo, vallas LED con texto, líneas blancas",
+   "impl": null
+  },
+  {
+   "id": "locker_room",
+   "ref": "A 24-37s,54-56s",
+   "desc": "taquillas de madera con camisetas numeradas y escudo; suelo de baldosas crema con perspectiva",
+   "impl": null
+  },
+  {
+   "id": "plane_cabin",
+   "ref": "A 38-42s",
+   "desc": "pasillo largo con asientos azules, luces cálidas del techo, punto de fuga profundo",
+   "impl": null
+  },
+  {
+   "id": "newspaper_insert",
+   "ref": "A 43-52s",
+   "desc": "página de periódico inclinada en perspectiva con cabecera serif, titular, foto 2D y columnas grises; el 3D se oscurece alrededor",
+   "impl": null
+  },
+  {
+   "id": "cell_day",
+   "ref": "C 0-3s",
+   "desc": "celda clara: pared blanca, litera metálica, haz de luz de la ventana alta, suelo burdeos con rasguños",
+   "impl": null
+  },
+  {
+   "id": "cell_night",
+   "ref": "C 21-30s",
+   "desc": "celda azul noche, haz de luz de ventana, suelo con grieta incandescente (túnel)",
+   "impl": null
+  },
+  {
+   "id": "underground_cutaway",
+   "ref": "C 3s,6-12s,46-49s",
+   "desc": "corte de terreno por capas (hierba, tierra, arena, roca) con el túnel visible y la ciudad encima",
+   "impl": null
+  },
+  {
+   "id": "vault",
+   "ref": "C 4-10s,18-21s",
+   "desc": "puerta de cámara acorazada con engranajes y rueda; tarima de oro; luz cenital cálida; tapa de oro con grietas",
+   "impl": null
+  },
+  {
+   "id": "bank_street",
+   "ref": "C 6-12s",
+   "desc": "calle de perspectiva larga, edificio blanco con arcos, campanario, cielo azul con nubes",
+   "impl": null
+  },
+  {
+   "id": "canteen",
+   "ref": "C 13-14s",
+   "desc": "mesa redonda negra con taburetes, rejas al fondo, TV morada",
+   "impl": null
+  },
+  {
+   "id": "cell_block",
+   "ref": "C 31-41s",
+   "desc": "pasillo de celdas con barrotes turquesa, luz de pared cálida, suelo con números pintados",
+   "impl": null
+  },
+  {
+   "id": "xray_checkpoint",
+   "ref": "C 48-53s",
+   "desc": "puesto de control con escáner de rayos X, cinta, pantallas con UI, cartel LANE 2",
+   "impl": null
+  },
+  {
+   "id": "farm_day",
+   "ref": "demo propia",
+   "desc": "campo arado + hierba + camino de tierra, granero rojo, silo, valla, balas de heno, árboles, cielo degradado cálido, niebla de profundidad",
+   "impl": "04_RENDER/farm_scene.mjs · buildWorld()"
+  }
+ ],
+ "shots": [
+  {
+   "id": "establishing_high",
+   "desc": "cenital/alto, grandes masas, cámara descendiendo con curva ref_soft; 2-3 s",
+   "camera": "push+tilt",
+   "curve": "ref_soft",
+   "dur": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "medium_frontal",
+   "desc": "personaje frontal, cabeza 30-40 % del ancho, fondo 3D desenfocado, push-in lento",
+   "camera": "push-in 6-12 %",
+   "curve": "ref_medium",
+   "dur": [
+    1.5,
+    3
+   ]
+  },
+  {
+   "id": "close_reaction",
+   "desc": "cabeza 70-100 % del ancho, expresión dura, fondo desenfocado y vacío",
+   "camera": "micro-push",
+   "curve": "ref_soft",
+   "dur": [
+    0.8,
+    1.8
+   ]
+  },
+  {
+   "id": "insert_graphic",
+   "desc": "objeto/UI/periódico en perspectiva, ocupa la pantalla; revela la cifra o el giro",
+   "camera": "deriva + zoom",
+   "curve": "ref_soft",
+   "dur": [
+    2,
+    4
+   ]
+  },
+  {
+   "id": "two_shot_dolly",
+   "desc": "dos personajes, travelling lateral lento con paralaje claro (fondo se mueve menos que primer plano)",
+   "camera": "truck",
+   "curve": "ref_medium",
+   "dur": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "cutaway_section",
+   "desc": "corte de terreno / maqueta en sección; personaje diminuto se desplaza dentro",
+   "camera": "paneo horizontal",
+   "curve": "ref_medium",
+   "dur": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "low_angle_payoff",
+   "desc": "contrapicado, personaje grande contra cielo/techo; clímax",
+   "camera": "push-in + tilt up",
+   "curve": "ref_soft",
+   "dur": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "whip_transition",
+   "desc": "barrido direccional de 4 fotogramas, corte oculto en el pico",
+   "camera": "yaw ±1 rad",
+   "curve": "whip",
+   "dur": [
+    0.13,
+    0.13
+   ]
+  }
+ ],
+ "motion": [
+  {
+   "id": "expr_swap",
+   "desc": "cambio duro de expresión en 1-2 fotogramas, sincronizado con la palabra clave",
+   "params": {
+    "frames": [
+     1,
+     2
+    ]
+   },
+   "estado": "OBSERVADO"
+  },
+  {
+   "id": "pop_in_spring",
+   "desc": "entrada con muelle amortiguado: overshoot 6-18 %, 3 Hz, zeta .5",
+   "params": {
+    "freq": 3.0,
+    "zeta": 0.5
+   },
+   "impl": "motion.mjs · spring()",
+   "estado": "PROPUESTA"
+  },
+  {
+   "id": "kick_wobble",
+   "desc": "sacudida decreciente tras un impacto (cabeza/inclinación)",
+   "params": {
+    "amp": [
+     0.04,
+     0.09
+    ],
+    "freq": [
+     2.2,
+     3
+    ],
+    "decay": [
+     4,
+     5
+    ]
+   },
+   "impl": "demo_farm.mjs · kick()",
+   "estado": "PROPUESTA"
+  },
+  {
+   "id": "idle_breath",
+   "desc": "vaivén vertical 2-3 px a ~1 Hz + parpadeo 2 fotogramas cada ~3 s",
+   "impl": "demo_farm.mjs",
+   "estado": "OBSERVADO/PROPUESTA"
+  },
+  {
+   "id": "arm_raise",
+   "desc": "brazo sube en ~0.25-0.35 s con velocidad continua (track PCHIP) y leve rebote",
+   "impl": "motion.mjs · track()",
+   "estado": "OBSERVADO (A 10.4-10.6 s)"
+  },
+  {
+   "id": "push_cycle",
+   "desc": "ciclo de empuje 2.4 Hz: bob ±9 px, inclinación ±.04 rad",
+   "impl": "demo_farm.mjs",
+   "estado": "PROPUESTA"
+  },
+  {
+   "id": "camera_drift",
+   "desc": "deriva basal 0.035-0.044 pantalla/s (suma de senos incommensurables)",
+   "impl": "motion.mjs · drift()",
+   "estado": "MEDIDO"
+  }
+ ],
+ "curves": [
+  {
+   "id": "ref_camera",
+   "bezier": [
+    0.4,
+    0.17,
+    0.63,
+    0.89
+   ],
+   "desc": "mediana global de 65 movimientos de cámara",
+   "estado": "MEDIDO"
+  },
+  {
+   "id": "ref_soft",
+   "bezier": [
+    0.42,
+    0.21,
+    0.64,
+    0.85
+   ],
+   "desc": "tercio lento (pico .14/s, 1.7 s)",
+   "estado": "MEDIDO"
+  },
+  {
+   "id": "ref_medium",
+   "bezier": [
+    0.3,
+    0.14,
+    0.62,
+    0.89
+   ],
+   "desc": "tercio medio (pico .28/s, 1.4 s)",
+   "estado": "MEDIDO"
+  },
+  {
+   "id": "ref_fast",
+   "bezier": [
+    0.4,
+    0.16,
+    0.63,
+    0.92
+   ],
+   "desc": "tercio rápido (pico .59/s, 1.1 s)",
+   "estado": "MEDIDO"
+  },
+  {
+   "id": "settle",
+   "bezier": [
+    0.16,
+    0.84,
+    0.3,
+    1.0
+   ],
+   "desc": "salida rápida y frenada larga",
+   "estado": "PROPUESTA"
+  },
+  {
+   "id": "anticipate",
+   "bezier": [
+    0.36,
+    0,
+    0.66,
+    -0.56
+   ],
+   "desc": "retroceso previo",
+   "estado": "PROPUESTA"
+  },
+  {
+   "id": "whip",
+   "bezier": [
+    0.55,
+    0,
+    1,
+    1
+   ],
+   "desc": "barrido de 4 fotogramas: acelera hasta el corte (velocidad máx. en el corte); la salida es el espejo",
+   "estado": "PROPUESTA"
+  },
+  {
+   "id": "USUARIO_4claves_infl83",
+   "bezier": null,
+   "desc": "4 claves 0/33/67/100 %, velocidad 0 en todas, influencia 82.5/85 %: pico 6.16× media, 4 paradas, 70 % del tiempo casi quieta. NO USAR.",
+   "estado": "MEDIDO (tools/analyze_user_curve.py)"
+  }
+ ],
+ "vfx": [
+  {
+   "id": "billetes_lluvia",
+   "ref": "A 49-53s"
+  },
+  {
+   "id": "sello_inclinado",
+   "ref": "A 52s"
+  },
+  {
+   "id": "estrellas_mareo",
+   "ref": "A 24-28s"
+  },
+  {
+   "id": "vapor_ira",
+   "ref": "A 18-19s"
+  },
+  {
+   "id": "gota_sudor",
+   "ref": "A 25s,C 16s"
+  },
+  {
+   "id": "chispas_escombros",
+   "ref": "C 1-2s,29-30s"
+  },
+  {
+   "id": "haz_luz_volumetrico",
+   "ref": "C 0-3s,15-17s,22s"
+  },
+  {
+   "id": "humo",
+   "ref": "demo"
+  },
+  {
+   "id": "destello_camiseta",
+   "ref": "A 56s"
+  },
+  {
+   "id": "pantalla_UI_diegetica",
+   "ref": "C 42-52s"
+  },
+  {
+   "id": "desenfoque_direccional_whip",
+   "ref": "A 9.5s"
+  },
+  {
+   "id": "fundido_cruzado_3f",
+   "ref": "C 4.0s,12s,26s"
+  }
+ ],
+ "transitions": [
+  {
+   "id": "whip",
+   "frames": 4,
+   "detalle": "desenfoque direccional creciente; corte en pico; nuevo plano sale borroso → nítido en 1-2 f"
+  },
+  {
+   "id": "dissolve",
+   "frames": 3,
+   "detalle": "fundido cruzado con la cámara ya en movimiento (match-move)"
+  },
+  {
+   "id": "hard_cut_on_beat",
+   "frames": 0,
+   "detalle": "corte en la palabra clave"
+  },
+  {
+   "id": "iris_to_insert",
+   "frames": 0,
+   "detalle": "el inserto gráfico aparece con un pequeño empuje desde fuera de cuadro"
+  }
+ ]
+}

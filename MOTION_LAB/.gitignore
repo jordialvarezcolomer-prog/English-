@@ -1,0 +1,8 @@
+node_modules/
+ref/*/source.mp4
+ref/*/frames1s/
+04_RENDER/out/frames/
+04_RENDER/out/still_*.png
+04_RENDER/out/_*.png
+data/_user_v.npy
+__pycache__/

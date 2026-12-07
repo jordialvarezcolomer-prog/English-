@@ -1,0 +1,15 @@
+{
+  "fps": 30, "resolucion": [1080, 1920],
+  "planos": [
+    {
+      "id": 1, "t0": 0.0, "t1": 2.9,
+      "tipo": "establishing_high",
+      "escenario": "",
+      "camara": { "desde": { "pos": [0,0,0], "mira": [0,0,0], "fov": 40 }, "hasta": { "pos": [0,0,0], "mira": [0,0,0], "fov": 36 }, "curva": "ref_soft", "deriva": 0.035 },
+      "dof_px": 0,
+      "personajes": [ { "id": "", "pos": [0,0,0], "expresiones": [[0,"neutral"]], "pose_keys": [] } ],
+      "subtitulo": { "texto": "", "clave": "" },
+      "transicion_salida": "whip|dissolve|cut"
+    }
+  ]
+}

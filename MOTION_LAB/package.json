@@ -1,0 +1,3 @@
+{ "name": "motion-lab", "private": true, "type": "module", "version": "0.1.0",
+  "scripts": { "test": "node 03_MOTOR/motion.test.mjs", "render:demo": "node 04_RENDER/render_demo.mjs" },
+  "dependencies": { "three": "^0.170.0" } }

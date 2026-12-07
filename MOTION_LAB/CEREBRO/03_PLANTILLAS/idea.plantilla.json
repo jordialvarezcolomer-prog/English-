@@ -1,0 +1,15 @@
+{
+  "tema": "",
+  "mensaje_en_una_frase": "",
+  "gancho_2s": "",
+  "tono": "dato real + giro",
+  "idioma": "en-GB",
+  "duracion_objetivo_s": 45,
+  "hechos": [ { "dato": "", "fuente": "", "verificado": false } ],
+  "personas_reales": [ { "nombre": "", "rasgos_reconocibles": "", "equipacion_generica": "", "cumple_reglas_CLAUDE_md": false } ],
+  "protagonistas": [ { "rol": "", "pelo_sombrero": "", "objeto_en_mano": "", "rasgo": "", "id_biblioteca": "" } ],
+  "escenarios": [ { "id_biblioteca": "", "luz": "calida|fria", "3_objetos_clave": ["", "", ""] } ],
+  "inserto_grafico_climax": "",
+  "giro_visual": "",
+  "pendiente_de_crear": []
+}
