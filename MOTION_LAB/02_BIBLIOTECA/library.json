@@ -113,105 +113,120 @@
    "ref": "A,C",
    "desc": "dos óvalos negros + raya de boca",
    "impl": "EXPRESSIONS.neutral",
-   "uso": "reposo"
+   "uso": "reposo",
+   "estado": "dibujada (atlas/expressions.png)"
   },
   {
    "id": "flat_bored",
    "ref": "A 7-9s,C 22s",
    "desc": "ojos de párpado pesado (línea gruesa sobre óvalo recortado), boca recta",
    "impl": "EXPRESSIONS.flat",
-   "uso": "aburrido, escéptico, \"no tenían ni idea\""
+   "uso": "aburrido, escéptico, \"no tenían ni idea\"",
+   "estado": "dibujada (atlas/expressions.png)"
   },
   {
    "id": "smirk",
    "ref": "A 9.6-10s,C 23s",
    "desc": "párpado caído + sonrisa asimétrica de lado",
    "impl": "EXPRESSIONS.smirk",
-   "uso": "confianza, picardía"
+   "uso": "confianza, picardía",
+   "estado": "dibujada (atlas/expressions.png)"
   },
   {
    "id": "grin_teeth",
    "ref": "A 10-10.9s",
    "desc": "ojos punto + rejilla de dientes blancos en boca negra con gotitas",
    "impl": "EXPRESSIONS.grin",
-   "uso": "alegría desbordada, aparato dental"
+   "uso": "alegría desbordada, aparato dental",
+   "estado": "dibujada (atlas/expressions.png)"
   },
   {
    "id": "shock_rings",
    "ref": "A 33s,C 4.4-4.7s",
    "desc": "ojos = anillos blancos con pupila minúscula, boca \"o\" negra",
    "impl": "EXPRESSIONS.shock",
-   "uso": "sorpresa/pánico"
+   "uso": "sorpresa/pánico",
+   "estado": "dibujada (atlas/expressions.png)"
   },
   {
    "id": "angry_teeth_brows",
    "ref": "A 18-19s",
    "desc": "cejas gruesas inclinadas, dientes apretados, cara roja, vapor",
    "impl": "EXPRESSIONS.angry",
-   "uso": "ira"
+   "uso": "ira",
+   "estado": "dibujada (atlas/expressions.png)"
   },
   {
    "id": "joy_tongue",
    "ref": "A 11s,C 23s",
    "desc": "ojos ^ ^, boca grande con lengua",
    "impl": "EXPRESSIONS.joy",
-   "uso": "euforia"
+   "uso": "euforia",
+   "estado": "dibujada (atlas/expressions.png)"
   },
   {
    "id": "wink_tongue",
    "ref": "A 11s",
    "desc": "un ojo punto, otro arco, lengua fuera",
    "impl": "EXPRESSIONS.wink",
-   "uso": "travesura, \"fichado\""
+   "uso": "travesura, \"fichado\"",
+   "estado": "dibujada (atlas/expressions.png)"
   },
   {
    "id": "worry_sweat",
    "ref": "A 25-29s,C 16s",
    "desc": "ojos punto, boca ondulada, gota de sudor azul",
    "impl": "EXPRESSIONS.worry",
-   "uso": "nervios"
+   "uso": "nervios",
+   "estado": "dibujada (atlas/expressions.png)"
   },
   {
    "id": "blink",
    "ref": "A,C",
    "desc": "dos arcos ⌣ finos, dura 2 fotogramas, cada ~3 s",
    "impl": "EXPRESSIONS.blink",
-   "uso": "vida en reposo"
+   "uso": "vida en reposo",
+   "estado": "dibujada (atlas/expressions.png)"
   },
   {
    "id": "dizzy_stars",
    "ref": "A 24-28s",
    "desc": "ojos > <, dientes, estrellitas doradas orbitando la cabeza",
-   "impl": "pendiente",
-   "uso": "golpe/mareo"
+   "impl": "EXPRESSIONS.dizzy_stars",
+   "uso": "golpe/mareo",
+   "estado": "dibujada (atlas/expressions.png)"
   },
   {
    "id": "sunglasses_grin",
    "ref": "C 15-17s",
    "desc": "gafas de sol negras sobre ojos, sonrisa de dientes, sudor",
-   "impl": "pendiente",
-   "uso": "confianza, trampa"
+   "impl": "EXPRESSIONS.sunglasses_grin",
+   "uso": "confianza, trampa",
+   "estado": "dibujada (atlas/expressions.png)"
   },
   {
    "id": "gritted_determined",
    "ref": "C 0-1s,4.8-5s",
    "desc": "cejas a V, dientes apretados en rejilla",
-   "impl": "pendiente",
-   "uso": "concentración"
+   "impl": "EXPRESSIONS.gritted_determined",
+   "uso": "concentración",
+   "estado": "dibujada (atlas/expressions.png)"
   },
   {
    "id": "evil_mask_grin",
    "ref": "C 18-20s",
    "desc": "antifaz negro de bandido + sonrisa amplia",
-   "impl": "pendiente",
-   "uso": "travesura criminal"
+   "impl": "EXPRESSIONS.evil_mask_grin",
+   "uso": "travesura criminal",
+   "estado": "dibujada (atlas/expressions.png)"
   },
   {
    "id": "closed_serene",
    "ref": "C 5s",
    "desc": "ojos como líneas rectas, boca rejilla apretada",
-   "impl": "pendiente",
-   "uso": "esfuerzo/descanso"
+   "impl": "EXPRESSIONS.closed_serene",
+   "uso": "esfuerzo/descanso",
+   "estado": "dibujada (atlas/expressions.png)"
   }
  ],
  "poses": [
@@ -219,73 +234,87 @@
    "id": "idle_stand",
    "ref": "A,C",
    "desc": "de pie, brazos colgando, balanceo de 2-3 px a 1 Hz (respiración)",
-   "impl": "drawCharacter pose{}"
+   "impl": "drawCharacter pose{}",
+   "estado": "dibujada (atlas/poses.png)"
   },
   {
    "id": "arm_wave",
    "ref": "A 10.4-11s",
    "desc": "un brazo sube en arco en ~0.25 s con rebote final",
-   "impl": "pose.armR 0→1"
+   "impl": "pose.armR 0→1",
+   "estado": "dibujada (atlas/poses.png)"
   },
   {
    "id": "point",
    "ref": "A,C",
    "desc": "brazo extendido señalando; el otro en la cadera",
-   "impl": "pose.armR .95"
+   "impl": "pose.armR .95",
+   "estado": "dibujada (atlas/poses.png)"
   },
   {
    "id": "hands_on_head",
    "ref": "C 16-17s",
    "desc": "ambos brazos doblados sobre la cabeza (pánico)",
-   "impl": "pose.armL/R 1.0 + bend .25"
+   "impl": "pose.armL/R 1.0 + bend .25",
+   "estado": "dibujada (atlas/poses.png)"
   },
   {
    "id": "shock_jump",
    "ref": "A 33s",
    "desc": "pequeño salto vertical + estiramiento y vuelta con squash",
-   "impl": "pose.squash + kick()"
+   "impl": "pose.squash + kick()",
+   "estado": "dibujada (atlas/poses.png)"
   },
   {
    "id": "push_lean",
    "ref": "demo",
    "desc": "torso inclinado ~0.37 rad, piernas abiertas .3, brazos adelantados, vaivén 2.4 Hz",
-   "impl": "pose.lean .38"
+   "impl": "pose.lean .38",
+   "estado": "dibujada (atlas/poses.png)",
+   "nota": "rebote/overshoot = PROPUESTA (no medible en las referencias por oclusión)"
   },
   {
    "id": "hop_celebrate",
    "ref": "demo",
    "desc": "salto continuo |sin| 1.7 Hz, brazos arriba",
-   "impl": "pose.bob"
+   "impl": "pose.bob",
+   "estado": "dibujada (atlas/poses.png)",
+   "nota": "rebote/overshoot = PROPUESTA (no medible en las referencias por oclusión)"
   },
   {
    "id": "sit_bunk",
    "ref": "C 22-28s",
    "desc": "sentado, pierna colgando, taza en mano",
-   "impl": "pendiente"
+   "impl": "drawCharacter pose{sit:1, prop:'mug'}",
+   "estado": "dibujada (atlas/poses.png)"
   },
   {
    "id": "crawl_tumble",
    "ref": "C 20.2-20.6s",
    "desc": "rotación del cuerpo ~90° en 6 fotogramas al caer por el agujero; piernas arqueadas",
-   "impl": "pendiente"
+   "impl": "pose{spin:1.55, bob:-60}",
+   "estado": "dibujada (atlas/poses.png)"
   },
   {
    "id": "emerge_from_hole",
    "ref": "C 4.4-5.1s",
    "desc": "solo cabeza y torso asoman; sube ~40 px en 0.4 s; la tapa de oro flota encima (objeto 3D)",
-   "impl": "pendiente"
+   "impl": "pose{cut:-215} (recorte; el agujero va en el 3D)",
+   "estado": "dibujada (atlas/poses.png)"
   },
   {
    "id": "carry_bag",
    "ref": "C 8-10s",
    "desc": "bolsa de dinero al hombro; cuerpo inclinado hacia delante",
-   "impl": "pendiente"
+   "impl": "pose{prop:'bag', lean:.12}",
+   "estado": "dibujada (atlas/poses.png)"
   },
   {
    "id": "hold_prop",
    "ref": "C 38-40s",
    "desc": "objeto grande en una mano (fiambrera a cuadros) con balanceo",
-   "impl": "pendiente"
+   "impl": "pose{prop:'mug'|'shovel'|'bag'}",
+   "estado": "dibujada (atlas/poses.png)"
   }
  ],
  "props": [
@@ -435,85 +464,123 @@
    "id": "stadium_aerial",
    "ref": "A 0-3s,57s",
    "desc": "cenital sobre estadio rodeado de gradas; césped con bandas; luz de focos; zoom hacia el centro",
-   "impl": null
+   "impl": null,
+   "estado": "pendiente (variante de cámara cenital del builder stadium; no renderizada)"
   },
   {
    "id": "pitch_level",
    "ref": "A 6-12s,14-24s",
    "desc": "a ras de campo con gradas llenas de cabezas 2D al fondo, vallas LED con texto, líneas blancas",
-   "impl": null
+   "impl": "scenes_extra.mjs#stadium",
+   "still": "atlas/scenes/stadium.png",
+   "estado": "construido"
   },
   {
    "id": "locker_room",
    "ref": "A 24-37s,54-56s",
    "desc": "taquillas de madera con camisetas numeradas y escudo; suelo de baldosas crema con perspectiva",
-   "impl": null
+   "impl": "scenes_extra.mjs#lockerRoom",
+   "still": "atlas/scenes/locker_room.png",
+   "estado": "construido"
   },
   {
    "id": "plane_cabin",
    "ref": "A 38-42s",
    "desc": "pasillo largo con asientos azules, luces cálidas del techo, punto de fuga profundo",
-   "impl": null
+   "impl": null,
+   "estado": "pendiente (descrito, sin construir)"
   },
   {
    "id": "newspaper_insert",
    "ref": "A 43-52s",
    "desc": "página de periódico inclinada en perspectiva con cabecera serif, titular, foto 2D y columnas grises; el 3D se oscurece alrededor",
-   "impl": null
+   "impl": "scenes_extra.mjs#newspaper(headline,sub)",
+   "still": "atlas/scenes/newspaper_insert.png",
+   "estado": "construido"
   },
   {
    "id": "cell_day",
    "ref": "C 0-3s",
    "desc": "celda clara: pared blanca, litera metálica, haz de luz de la ventana alta, suelo burdeos con rasguños",
-   "impl": null
+   "impl": "scenes_extra.mjs#cell(false)",
+   "still": "atlas/scenes/cell_day.png",
+   "estado": "construido"
   },
   {
    "id": "cell_night",
    "ref": "C 21-30s",
    "desc": "celda azul noche, haz de luz de ventana, suelo con grieta incandescente (túnel)",
-   "impl": null
+   "impl": "scenes_extra.mjs#cell(true)",
+   "still": "atlas/scenes/cell_night.png",
+   "estado": "construido"
   },
   {
    "id": "underground_cutaway",
    "ref": "C 3s,6-12s,46-49s",
    "desc": "corte de terreno por capas (hierba, tierra, arena, roca) con el túnel visible y la ciudad encima",
-   "impl": null
+   "impl": "scenes_extra.mjs#underground",
+   "still": "atlas/scenes/underground.png",
+   "estado": "construido"
   },
   {
    "id": "vault",
    "ref": "C 4-10s,18-21s",
    "desc": "puerta de cámara acorazada con engranajes y rueda; tarima de oro; luz cenital cálida; tapa de oro con grietas",
-   "impl": null
+   "impl": "scenes_extra.mjs#vault",
+   "still": "atlas/scenes/vault.png",
+   "estado": "construido"
   },
   {
    "id": "bank_street",
    "ref": "C 6-12s",
    "desc": "calle de perspectiva larga, edificio blanco con arcos, campanario, cielo azul con nubes",
-   "impl": null
+   "impl": null,
+   "estado": "pendiente (descrito, sin construir)"
   },
   {
    "id": "canteen",
    "ref": "C 13-14s",
    "desc": "mesa redonda negra con taburetes, rejas al fondo, TV morada",
-   "impl": null
+   "impl": null,
+   "estado": "pendiente (descrito, sin construir)"
   },
   {
    "id": "cell_block",
    "ref": "C 31-41s",
    "desc": "pasillo de celdas con barrotes turquesa, luz de pared cálida, suelo con números pintados",
-   "impl": null
+   "impl": null,
+   "estado": "pendiente (descrito, sin construir)"
   },
   {
    "id": "xray_checkpoint",
    "ref": "C 48-53s",
    "desc": "puesto de control con escáner de rayos X, cinta, pantallas con UI, cartel LANE 2",
-   "impl": null
+   "impl": null,
+   "estado": "pendiente (descrito, sin construir)"
   },
   {
    "id": "farm_day",
    "ref": "demo propia",
    "desc": "campo arado + hierba + camino de tierra, granero rojo, silo, valla, balas de heno, árboles, cielo degradado cálido, niebla de profundidad",
-   "impl": "04_RENDER/farm_scene.mjs · buildWorld()"
+   "impl": "farm_scene.mjs#buildWorld",
+   "still": "(demo_farm)",
+   "estado": "construido"
+  },
+  {
+   "id": "screen_insert_cctv",
+   "ref": "C 42-52s",
+   "desc": "monitor 3D con imagen CCTV: scanlines, ruido, REC parpadeante, marca de tiempo",
+   "impl": "scenes_extra.mjs#screenInsert(title)",
+   "still": "atlas/scenes/screen_insert.png",
+   "estado": "construido"
+  },
+  {
+   "id": "crowd_instanced",
+   "ref": "A 6-24s",
+   "desc": "multitud de cabezas 2D con contorno, torso de color, rebote desfasado y nivel de excitación; InstancedMesh (una sola llamada de dibujo; 400+ personas)",
+   "impl": "scenes_extra.mjs#crowd(scene,opts) → {update(t,excite)}",
+   "still": "atlas/scenes/stadium.png",
+   "estado": "construido"
   }
  ],
  "shots": [
@@ -777,7 +844,8 @@
   },
   {
    "id": "haz_luz_volumetrico",
-   "ref": "C 0-3s,15-17s,22s"
+   "ref": "C 0-3s,15-17s,22s",
+   "impl": "fx.mjs#shaft + dust"
   },
   {
    "id": "humo",
@@ -798,13 +866,19 @@
   {
    "id": "fundido_cruzado_3f",
    "ref": "C 4.0s,12s,26s"
+  },
+  {
+   "id": "dof_profundidad_real",
+   "ref": "A, C (fondo desenfocado)",
+   "desc": "círculo de confusión por píxel a partir del z-buffer; foco en el personaje; personajes 2D nítidos encima",
+   "impl": "fx.mjs#DOF"
   }
  ],
  "transitions": [
   {
    "id": "whip",
    "frames": 4,
-   "detalle": "desenfoque direccional creciente; corte en pico; nuevo plano sale borroso → nítido en 1-2 f"
+   "detalle": "MEDIDO: en las referencias el \"whip\" es un CORTE DURO + desenfoque horizontal posterior de 3-6 fotogramas (6 de 19 cortes en A). Ver data/transitions.json y data/blur_calibration.json. Impl: fx.mjs#hblur"
   },
   {
    "id": "dissolve",

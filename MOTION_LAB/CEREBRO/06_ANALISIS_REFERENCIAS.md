@@ -64,7 +64,7 @@ A: ink #16080d 22 %, crema #ebe4d3 12 %, #d0c2a9 11 %, césped #24d334 9 % / #42
 C: #695f62, #bdbec0, #a19486, #4c3135, #3c4666, #1e254a, #11101f, #ebe7e0, oro #ddb989.
 
 ## Límites de este análisis (honestidad)
-- La cámara se midió con flujo óptico sobre puntos estáticos del fondo; los personajes 2D en primer plano y los fundidos introducen ruido → los valores absolutos de velocidad subestiman los empujes rápidos y los whips. La **forma** de la curva (simetría, 1.4× pico/media) es robusta (65 movimientos, ajuste RMSE < 0.06 en todos).
+- Cámara: flujo óptico LK + RANSAC con máscara de tinta; **validado en vídeos sintéticos** (error de pico ≈ 0-3 %, ver `data/estimator_validation.json`). El supuesto anterior «el flujo óptico subestima empujes y whips» era **falso**: el problema era que los whips son cortes duros con desenfoque posterior, no movimientos. Forma de curva: 58 movimientos, Bézier mediana (.372,.182,.641,.884) con IC95 en `estilo.json`.
 - Ritmo de planos: ffmpeg cuenta barridos de cámara como cambios. Para A el número real de planos es algo menor que 46.
-- Las poses y expresiones se catalogaron **mirando** tiras a 15 fps; no hay seguimiento de esqueleto ni medición de ángulos.
-- No se analizó el audio (voz, música, efectos).
+- Cabezas/ojos/contorno: MEDIDOS en fotogramas completos (`data/head_measures.json`); cambio de expresión = 1 fotograma (medido). Poses: catalogadas mirando tiras a 15 fps; el rebote/overshoot de los muelles es PROPUESTA (el seguimiento falla por oclusión).
+- No se analizó el audio de las referencias; el audio del proyecto es propio (procedural + voz generada).

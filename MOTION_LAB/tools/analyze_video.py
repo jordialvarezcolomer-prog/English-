@@ -2,6 +2,8 @@
 """Análisis de un short: cortes, movimiento de cámara (dx,dy,zoom por fotograma), energía de movimiento, paleta.
 Uso: python3 analyze_video.py <carpeta_con_source.mp4> -> escribe data/<nombre>_analysis.json"""
 import sys, json, os, cv2, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from estimator import ink_mask
 d = sys.argv[1]; name = os.path.basename(d.rstrip('/'))
 cap = cv2.VideoCapture(os.path.join(d, 'source.mp4'))
 fps = cap.get(cv2.CAP_PROP_FPS); W,H = 288,512
@@ -13,13 +15,13 @@ while True:
     small = cv2.resize(fr,(W,H),interpolation=cv2.INTER_AREA)
     g = cv2.cvtColor(small,cv2.COLOR_BGR2GRAY)
     # ignorar zona de subtítulo/marca de agua al medir cámara: usar toda la imagen menos banda 0.60-0.72 y bordes inferior-dcha
-    mask = np.full(g.shape,255,np.uint8); mask[int(H*.60):int(H*.72),:]=0; mask[int(H*.78):,int(W*.7):]=0; mask[:int(H*.12),:int(W*.3)]=0
+    mask = ink_mask(fr,W,H); mask[int(H*.60):int(H*.72),:]=0; mask[int(H*.78):,int(W*.7):]=0; mask[:int(H*.12),:int(W*.3)]=0
     rec = dict(f=fi,t=round(fi/fps,4),mad=0.0,dx=0.0,dy=0.0,zoom=1.0,rot=0.0,inl=0,cut=False)
     if prev is not None:
         rec['mad'] = float(np.mean(cv2.absdiff(g,prev)))
         pts = cv2.goodFeaturesToTrack(prev,maxCorners=400,qualityLevel=0.01,minDistance=6,mask=mask)
         if pts is not None and len(pts)>=12:
-            nxt,st,err = cv2.calcOpticalFlowPyrLK(prev,g,pts,None,winSize=(21,21),maxLevel=3)
+            nxt,st,err = cv2.calcOpticalFlowPyrLK(prev,g,pts,None,winSize=(31,31),maxLevel=5)
             st=st.ravel()==1
             if st.sum()>=12:
                 M,inl = cv2.estimateAffinePartial2D(pts[st],nxt[st],method=cv2.RANSAC,ransacReprojThreshold=2.0)

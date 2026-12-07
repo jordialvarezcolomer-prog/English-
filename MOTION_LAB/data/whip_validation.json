@@ -1,0 +1,110 @@
+[
+ {
+  "total": 0.3,
+  "shutter": 0.5,
+  "variant": "LK+tinta",
+  "peak_true": 3.0937500000000013,
+  "peak_est": 3.0704917131808784,
+  "disp_true": 0.3,
+  "disp_est": 0.29616824854055573
+ },
+ {
+  "total": 0.3,
+  "shutter": 0.5,
+  "variant": "LK+tinta+ECC",
+  "peak_true": 3.0937500000000013,
+  "peak_est": 3.074852107092738,
+  "disp_true": 0.3,
+  "disp_est": 0.297613726233572
+ },
+ {
+  "total": 0.3,
+  "shutter": 1.0,
+  "variant": "LK+tinta",
+  "peak_true": 3.0937500000000013,
+  "peak_est": 3.0422283601759905,
+  "disp_true": 0.3,
+  "disp_est": 0.28881554008635785
+ },
+ {
+  "total": 0.3,
+  "shutter": 1.0,
+  "variant": "LK+tinta+ECC",
+  "peak_true": 3.0937500000000013,
+  "peak_est": 3.0228060196774704,
+  "disp_true": 0.3,
+  "disp_est": 0.28974391461168936
+ },
+ {
+  "total": 0.6,
+  "shutter": 0.5,
+  "variant": "LK+tinta",
+  "peak_true": 6.187500000000003,
+  "peak_est": 6.169422240126806,
+  "disp_true": 0.6,
+  "disp_est": 0.5953953146890506
+ },
+ {
+  "total": 0.6,
+  "shutter": 0.5,
+  "variant": "LK+tinta+ECC",
+  "peak_true": 6.187500000000003,
+  "peak_est": 6.167618210117022,
+  "disp_true": 0.6,
+  "disp_est": 0.5959723503134834
+ },
+ {
+  "total": 0.6,
+  "shutter": 1.0,
+  "variant": "LK+tinta",
+  "peak_true": 6.187500000000003,
+  "peak_est": 6.095437301058762,
+  "disp_true": 0.6,
+  "disp_est": 0.5852343081933019
+ },
+ {
+  "total": 0.6,
+  "shutter": 1.0,
+  "variant": "LK+tinta+ECC",
+  "peak_true": 6.187500000000003,
+  "peak_est": 6.025075931102037,
+  "disp_true": 0.6,
+  "disp_est": 0.5759483815895184
+ },
+ {
+  "total": 1.0,
+  "shutter": 0.5,
+  "variant": "LK+tinta",
+  "peak_true": 10.312500000000007,
+  "peak_est": 10.32944558941023,
+  "disp_true": 1.0,
+  "disp_est": 0.9949858816957688
+ },
+ {
+  "total": 1.0,
+  "shutter": 0.5,
+  "variant": "LK+tinta+ECC",
+  "peak_true": 10.312500000000007,
+  "peak_est": 10.253152378524343,
+  "disp_true": 1.0,
+  "disp_est": 0.9933362869519946
+ },
+ {
+  "total": 1.0,
+  "shutter": 1.0,
+  "variant": "LK+tinta",
+  "peak_true": 10.312500000000007,
+  "peak_est": 9.805568631862771,
+  "disp_true": 1.0,
+  "disp_est": 0.9170204273115597
+ },
+ {
+  "total": 1.0,
+  "shutter": 1.0,
+  "variant": "LK+tinta+ECC",
+  "peak_true": 10.312500000000007,
+  "peak_est": 9.794070074955622,
+  "disp_true": 1.0,
+  "disp_est": 0.9238744833403163
+ }
+]

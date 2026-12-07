@@ -61,7 +61,7 @@ export function buildWorld() {
   // personajes 2D como "billboards" con textura viva
   function char2D(opts) {
     const cv = document.createElement('canvas'); cv.width = SIZE.W; cv.height = SIZE.H; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: .02, fog: false, color: 0xffffff }); const W3 = 2.9, H3 = W3 * SIZE.H / SIZE.W;
+    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: .02, fog: false, color: 0xffffff }); const W3 = 2.9 * SIZE.W / 512, H3 = W3 * SIZE.H / SIZE.W;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(W3, H3), mat); const grp = new THREE.Group();
     m.position.y = H3 * SIZE.GY / SIZE.H - H3 / 2;                    // la línea de suelo del dibujo queda en y = 0 del mundo
     grp.add(m);

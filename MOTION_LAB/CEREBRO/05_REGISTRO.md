@@ -14,7 +14,15 @@
 - Cabeza al 30-40 % del ancho exige cámara a ≈ 8-10 m de un personaje de 2.9 m de ancho de billboard con fov 31-34°.
 - Contorno de referencia = casi negro limpio (la skill antigua decía «marrón ondulado»).
 **Pendiente / dudas**
-- Audio (voz + música + efectos) sin integrar.
+- Voz: el MP3 de ElevenLabs no pudo descargarse en la sesión (URL firmada denegada por permisos). Colocar `05_AUDIO/voice_farm.mp3` y ejecutar `python3 05_AUDIO/make_audio.py`.
 - Calibrar muelles/overshoot de personaje con medición real (ahora PROPUESTA).
 - El usuario debe confirmar si las 3 referencias son el estándar definitivo (aviso: son de otros creadores; solo estudio).
 - Enlace de artefacto de curvas: pedir «Copiar chaves» de más curvas.
+
+## Sesión 2 · mejoras («mejora todo esto primero»)
+- Cámara: estimador validado con vídeo sintético; corregida la afirmación falsa de subestimación; whip = corte duro + desenfoque horizontal (medido).
+- Personajes: cabeza/ojos/contorno calibrados por medición; lienzo del sprite ampliado a 768 px (**bug**: el torso inclinado de Mabel se recortaba al borde de la textura de 512 px).
+- 3D: DOF real por z-buffer (`fx.mjs`), haces volumétricos + polvo; 8 escenarios nuevos (`scenes_extra.mjs`) y multitud instanciada.
+- Biblioteca: 15/15 expresiones y 12/12 poses dibujadas.
+- Audio: música + efectos procedurales y mezcla ffmpeg; subtítulos y cortes re-sincronizados a las marcas de palabra de la voz.
+**Lecciones**: con `scene.background` definido, un pase transparente de personajes pinta el fondo opaco: poner `background = null` en ese pase. `MeshDepthMaterial` como `overrideMaterial` ignora alphaTest (los billboards deben ocultarse en el pase de profundidad).

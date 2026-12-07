@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>Escenarios 3D · biblioteca</title><body style="margin:0;background:#000">
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { SCENES, sprite } from './scenes_extra.mjs';
+import { DOF } from './fx.mjs';
+const W = 576, H = 1024, webgl = document.createElement('canvas'); webgl.width = W; webgl.height = H;
+const r = new THREE.WebGLRenderer({ canvas: webgl, antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.1; r.outputColorSpace = THREE.SRGBColorSpace;
+const out = document.createElement('canvas'); out.width = W; out.height = H; const g = out.getContext('2d'); const cam = new THREE.PerspectiveCamera(40, W / H, .1, 300); const dof = new DOF(r, W, H);
+window.show = (name, t = 1, k = 60) => {
+  const S = SCENES[name](); S.update(t); let spr = null;
+  if (S.char) { spr = sprite(S.scene, { outfit: '#2d6fb5', hair: 'side', hairColor: '#4a2d1a', hat: 'cap', hatColor: '#2f7d32', expr: name.startsWith('cell_night') ? 'worry' : name === 'stadium' ? 'joy' : name === 'vault' ? 'sunglasses_grin' : 'smirk', pose: { armR: .6, bendR: .4 } }, S.char); spr.draw({ outfit: '#2d6fb5', hair: 'side', hairColor: '#4a2d1a', hat: 'cap', hatColor: '#2f7d32', expr: name === 'stadium' ? 'joy' : name === 'vault' ? 'sunglasses_grin' : name === 'cell_night' ? 'worry' : 'smirk', pose: { armR: name === 'stadium' ? 1 : .55, bendR: .4, bob: Math.sin(t * 6) * 3 } }); spr.grp.lookAt(S.cam.p[0], 0, S.cam.p[2]); spr.grp.rotation.x = 0; spr.grp.rotation.z = 0; }
+  cam.fov = S.cam.fov; cam.position.set(...S.cam.p); cam.lookAt(...S.cam.l); cam.updateProjectionMatrix();
+  // mundo + DOF real, personaje nítido encima
+  if (spr) spr.grp.visible = false; r.setClearColor(0x000000, 1); r.render(S.scene, cam);
+  if (spr && k > 0) { const focus = cam.position.distanceTo(spr.grp.position); dof.apply(S.scene, cam, webgl, g, { focus, k, maxCoC: 18 }); spr.grp.visible = true; const hide = S.scene.children.filter(o => o !== spr.grp); hide.forEach(o => { o._v = o.visible; o.visible = false; }); const bg = S.scene.background; S.scene.background = null; r.setClearColor(0, 0); r.render(S.scene, cam); S.scene.background = bg; hide.forEach(o => o.visible = o._v); g.drawImage(webgl, 0, 0); }
+  else { g.drawImage(webgl, 0, 0); if (spr) { spr.grp.visible = true; } }
+  const vg = g.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,5,20,.34)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  return out.toDataURL('image/png');
+};
+window.ready = true;
+</script>

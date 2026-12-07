@@ -23,6 +23,9 @@ npm install                                  # three.js
 npm test                                     # pruebas del motor de movimiento (03_MOTOR/motion.test.mjs)
 node 04_RENDER/render_demo.mjs --still 4.6   # un fotograma suelto a 04_RENDER/out/still_4.60.png
 node 04_RENDER/render_demo.mjs               # vídeo completo → 04_RENDER/out/demo_farm.mp4 (necesita ffmpeg + playwright/chromium)
+python3 05_AUDIO/make_audio.py               # música+efectos procedurales y mezcla → demo_farm_audio.mp4 (usa 05_AUDIO/voice_farm.mp3 si existe; música/efectos a la MITAD de la voz)
+node tools/render_scenes.mjs [nombre]        # stills de los escenarios 3D de la biblioteca → 02_BIBLIOTECA/atlas/scenes/
+node tools/make_atlas.mjs                    # atlas de expresiones, personajes y poses
 python3 tools/analyze_video.py ref/<carpeta>   # cortes, cámara, paleta de un vídeo de referencia
 python3 tools/extract_moves.py                 # segmenta movimientos de cámara y ajusta Béziers
 python3 tools/analyze_user_curve.py            # diagnostica una curva de claves del usuario
@@ -32,6 +35,7 @@ python3 tools/analyze_user_curve.py            # diagnostica una curva de claves
 - **Estilo = las 3 referencias + `estilo.json`.** No improvises valores ni mezcles otro estilo. Un cambio de estilo solo si el usuario lo pide; entonces se actualizan `estilo.json`, la biblia y el código **a la vez**.
 - **Movimiento:** toda animación de cámara usa `03_MOTOR/motion.mjs`. Prohibido «velocidad 0 en cada clave» y prohibido influencia > 50 % (ver `07_ANALISIS_CURVAS.md`). La cámara nunca está quieta (`drift`).
 - **Expresiones:** cambio duro en 1-2 fotogramas. **Poses:** interpoladas con velocidad continua.
+- **Efectos:** profundidad de campo = `04_RENDER/fx.mjs#DOF` (z-buffer real, nunca desenfoque por capas); luz = `shaft()` + `dust()`; whip = corte duro + `hblur` de 3-6 fotogramas (medido), no giro de cámara.
 - **Texturas:** nada plano en el 3D: relieve + suciedad + grano. ≥10 objetos legibles en tomas de entorno; 3 planos de profundidad; fondo desenfocado cuando el 2D está cerca.
 - **Subtítulos:** centro vertical y = 0.646 del alto, blanco con contorno negro grueso, cambio instantáneo, dorado para cifra/palabra clave.
 - **Personas reales:** sí, como protagonistas dibujados en el estilo (nombre real + rasgos reconocibles), con estas condiciones: (1) solo hechos verificados con fuente; si es dudoso, «según…» o no se usa; (2) no inventar frases ni motivos como reales; (3) nada de delitos, enfermedades o vida privada inventados; (4) tono respetuoso (muertes, lesiones, sanciones); (5) ni fotos ni retratos fotorrealistas, nunca suplantar su voz. Escudos oficiales y patrocinadores: no; equipaciones genéricas inspiradas en el club.

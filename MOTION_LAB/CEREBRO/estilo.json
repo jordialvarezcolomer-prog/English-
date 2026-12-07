@@ -1,62 +1,312 @@
 {
-  "_leyenda": "Procedencia de cada valor: MEDIDO = calculado por código sobre los 3 vídeos (tools/*.py, data/*.json); OBSERVADO = visto en fotogramas, sin medir; PROPUESTA = diseño nuestro a calibrar. Si un valor MEDIDO contradice a uno OBSERVADO/PROPUESTA, manda el MEDIDO.",
-  "_referencias": {
-    "A_tree": "Short de fútbol, 65,5 s, 576x1024, 30 fps (United en Lisboa 2003; estadio 3D + personajes 2D).",
-    "B_trim": "Short de fuga de prisión, 50,2 s: versión recortada/alternativa del mismo guion que C (animación ligeramente distinta en los primeros planos).",
-    "C_full": "Short de fuga de prisión, 59,3 s. Misma historia que B, versión completa."
+ "_leyenda": "Procedencia de cada valor: MEDIDO = calculado por código sobre los 3 vídeos (tools/*.py, data/*.json); OBSERVADO = visto en fotogramas, sin medir; PROPUESTA = diseño nuestro a calibrar. Si un valor MEDIDO contradice a uno OBSERVADO/PROPUESTA, manda el MEDIDO.",
+ "_referencias": {
+  "A_tree": "Short de fútbol, 65,5 s, 576x1024, 30 fps (United en Lisboa 2003; estadio 3D + personajes 2D).",
+  "B_trim": "Short de fuga de prisión, 50,2 s: versión recortada/alternativa del mismo guion que C (animación ligeramente distinta en los primeros planos).",
+  "C_full": "Short de fuga de prisión, 59,3 s. Misma historia que B, versión completa."
+ },
+ "formato": {
+  "origen": "576x1024 @30fps (9:16)",
+  "entrega": "1080x1920 @30fps",
+  "duracion_objetivo_s": [
+   30,
+   60
+  ],
+  "tarjeta_final_tiktok": "los vídeos de referencia traen marca de agua y 3-5 s de tarjeta TikTok final: NO se reproducen",
+  "estado": "MEDIDO"
+ },
+ "subtitulos": {
+  "centro_y": 0.646,
+  "tolerancia_y": 0.03,
+  "estado_posicion": "MEDIDO (mediana 29 muestras por vídeo: A=0.646, C=0.647)",
+  "tipografia": "sans-serif ultra-negra (tipo Montserrat/Roboto Black/Impact), MAYÚSCULAS en A, minúsculas/capitular en C",
+  "relleno": "#ffffff",
+  "contorno": "#000000 muy grueso (≈ 25 % del cuerpo del texto)",
+  "sombra": "suave opcional",
+  "palabras_por_bloque": "A: 2-4 palabras; C: 1-2 palabras (palabra a palabra)",
+  "cambio": "instantáneo, sin animación de entrada (OBSERVADO)",
+  "resalte": {
+   "color": "#ffd23f (dorado)",
+   "uso": "cifras y palabra clave (18 YEARS OLD, THE MOST EVER PAID, RECORD)",
+   "estado": "OBSERVADO"
   },
-  "formato": { "origen": "576x1024 @30fps (9:16)", "entrega": "1080x1920 @30fps", "duracion_objetivo_s": [30, 60], "tarjeta_final_tiktok": "los vídeos de referencia traen marca de agua y 3-5 s de tarjeta TikTok final: NO se reproducen", "estado": "MEDIDO" },
-  "subtitulos": {
-    "centro_y": 0.646, "tolerancia_y": 0.03, "estado_posicion": "MEDIDO (mediana 29 muestras por vídeo: A=0.646, C=0.647)",
-    "tipografia": "sans-serif ultra-negra (tipo Montserrat/Roboto Black/Impact), MAYÚSCULAS en A, minúsculas/capitular en C",
-    "relleno": "#ffffff", "contorno": "#000000 muy grueso (≈ 25 % del cuerpo del texto)", "sombra": "suave opcional",
-    "palabras_por_bloque": "A: 2-4 palabras; C: 1-2 palabras (palabra a palabra)", "cambio": "instantáneo, sin animación de entrada (OBSERVADO)",
-    "resalte": { "color": "#ffd23f (dorado)", "uso": "cifras y palabra clave (18 YEARS OLD, THE MOST EVER PAID, RECORD)", "estado": "OBSERVADO" },
-    "ritmo_voz_palabras_por_s": [2.5, 3.0], "estado_ritmo": "OBSERVADO"
+  "ritmo_voz_palabras_por_s": [
+   2.5,
+   3.0
+  ],
+  "estado_ritmo": "OBSERVADO"
+ },
+ "personaje_2d": {
+  "gramatica": "cabezón + cuerpo judía + brazos tubo + piernas palo. Nada de manos con dedos, nada de cuello.",
+  "cabeza": {
+   "forma": "huevo ancho (más ancha arriba, mandíbula redondeada)",
+   "ancho_en_plano_medio_pct_pantalla": [
+    30,
+    40
+   ],
+   "ancho_en_primer_plano_pct_pantalla": [
+    70,
+    100
+   ],
+   "estado": "OBSERVADO (plano medio) / OBSERVADO (primer plano)"
   },
-  "personaje_2d": {
-    "gramatica": "cabezón + cuerpo judía + brazos tubo + piernas palo. Nada de manos con dedos, nada de cuello.",
-    "cabeza": { "forma": "huevo ancho (más ancha arriba, mandíbula redondeada)", "ancho_en_plano_medio_pct_pantalla": [30, 40], "ancho_en_primer_plano_pct_pantalla": [70, 100], "estado": "OBSERVADO (plano medio) / OBSERVADO (primer plano)" },
-    "piel": "#f8f3e7 crema plano", "rubor": "#f6cfc3 degradado radial suave en pómulos/mentón (alpha ≈ .5)", "piel_mayor": "#f2c1b6 (rosado)", "estado_color": "MEDIDO (muestreo de píxel)",
-    "contorno": { "color": "#16080d (casi negro-violeta)", "grosor_pct_ancho_cabeza": 4, "trazo": "limpio, continuo, esquinas redondeadas, sin ondulación en estas 3 referencias", "estado": "MEDIDO (≈8-9 px sobre cabeza de 202 px)", "aviso": "La skill antigua decía «marrón ondulado». Las 3 referencias adjuntas muestran contorno limpio casi negro. Se sigue la referencia." },
-    "ojos": "óvalos negros sólidos; sin brillos; párpados = línea gruesa encima (OBSERVADO)",
-    "dientes": "rejilla blanca en boca negra, gotitas de saliva en los bordes (OBSERVADO)",
-    "pelo": "forma plana oscura con 1 mechón claro de volumen; variantes: pinchos, flequillo, moño, cresta (OBSERVADO)",
-    "torso": "judía de color + 1 sombreado lateral tipo degradado; detalles gráficos mínimos (botones, bandas, corbata)",
-    "brazos": "tubo de 2 segmentos con contorno del color de la ropa + punto negro como mano (OBSERVADO)",
-    "piernas": "palos negros/marrón oscuro, finos; longitud ≈ 1.2-1.5 × alto del torso (A), más cortas en C (OBSERVADO)",
-    "sombra_de_contacto": "elipse oscura suave bajo los pies (OBSERVADO)",
-    "iluminacion_sobre_el_2d": "el 2D recibe un tinte de color del plano (cálido / frío) y viñeta; nunca sombreado 3D (OBSERVADO)"
+  "piel": "#f8f3e7 crema plano",
+  "rubor": "#f6cfc3 degradado radial suave en pómulos/mentón (alpha ≈ .5)",
+  "piel_mayor": "#f2c1b6 (rosado)",
+  "estado_color": "MEDIDO (muestreo de píxel)",
+  "contorno": {
+   "color": "#16080d (casi negro-violeta)",
+   "grosor_pct_ancho_cabeza": 4,
+   "trazo": "limpio, continuo, esquinas redondeadas, sin ondulación en estas 3 referencias",
+   "estado": "MEDIDO (≈8-9 px sobre cabeza de 202 px)",
+   "aviso": "La skill antigua decía «marrón ondulado». Las 3 referencias adjuntas muestran contorno limpio casi negro. Se sigue la referencia."
   },
-  "expresiones": {
-    "regla": "CAMBIO DURO de 1-2 fotogramas (OBSERVADO 9.93→10.00 s en A: sonrisa irónica→dientes). Nunca interpolar bocas/ojos; sí interpolar pose.",
-    "lista": ["neutral", "flat_bored", "smirk", "grin_teeth", "shock_rings", "angry_teeth_brows", "joy_tongue", "wink_tongue", "worry_sweat", "dizzy_stars", "closed_serene", "sunglasses_grin", "gritted_determined", "evil_mask_grin"],
-    "efectos_cara": ["estrellitas girando (mareo)", "gota de sudor", "líneas de vapor blancas ondulantes (ira) + cara roja", "mejilla roja"]
+  "ojos": "óvalos negros sólidos; sin brillos; párpados = línea gruesa encima (OBSERVADO)",
+  "dientes": "rejilla blanca en boca negra, gotitas de saliva en los bordes (OBSERVADO)",
+  "pelo": "forma plana oscura con 1 mechón claro de volumen; variantes: pinchos, flequillo, moño, cresta (OBSERVADO)",
+  "torso": "judía de color + 1 sombreado lateral tipo degradado; detalles gráficos mínimos (botones, bandas, corbata)",
+  "brazos": "tubo de 2 segmentos con contorno del color de la ropa + punto negro como mano (OBSERVADO)",
+  "piernas": "palos negros/marrón oscuro, finos; longitud ≈ 1.2-1.5 × alto del torso (A), más cortas en C (OBSERVADO)",
+  "sombra_de_contacto": "elipse oscura suave bajo los pies (OBSERVADO)",
+  "iluminacion_sobre_el_2d": "el 2D recibe un tinte de color del plano (cálido / frío) y viñeta; nunca sombreado 3D (OBSERVADO)",
+  "calibracion_medida": {
+   "_fuente": "tools/measure_heads.py + tools/track_head.py (data/head_measures.json, head_tracks.json)",
+   "contorno_sobre_ancho_cabeza": "0.049-0.088 según plano (≈4-5 % en medios, hasta 8.8 % en planos cortos de A)",
+   "relacion_ancho_alto_cabeza": "1.29-1.34 (blob ancho); 1.12 en cabeza girada/enfadada",
+   "ojos": {
+    "ancho": 0.086,
+    "alto": 0.097,
+    "separacion": 0.35,
+    "y": 0.33,
+    "unidad": "fracción del ancho de cabeza"
+   },
+   "cambio_de_expresion": "1 fotograma (data/expr_swap_series.json)",
+   "implementado": "character2d.mjs: cabeza 220×201 (ancho/alto 1.09), contorno 12 px (5.5 % del ancho), ojos 10×10.5 px",
+   "estado": "MEDIDO",
+   "rebote_overshoot_de_poses": "PROPUESTA: no medible, el seguimiento falla con oclusiones (n=1 válido)",
+   "desviacion_conocida": "la cabeza dibujada es más redonda (1.09) que la medida en la referencia (1.29-1.34, bloque ancho). NO corregido en esta sesión: exige recolocar ojos, pelo y gorras. Contorno y ojos sí siguen la medición"
+  }
+ },
+ "expresiones": {
+  "regla": "CAMBIO DURO de 1-2 fotogramas (OBSERVADO 9.93→10.00 s en A: sonrisa irónica→dientes). Nunca interpolar bocas/ojos; sí interpolar pose.",
+  "lista": [
+   "neutral",
+   "flat_bored",
+   "smirk",
+   "grin_teeth",
+   "shock_rings",
+   "angry_teeth_brows",
+   "joy_tongue",
+   "wink_tongue",
+   "worry_sweat",
+   "dizzy_stars",
+   "closed_serene",
+   "sunglasses_grin",
+   "gritted_determined",
+   "evil_mask_grin"
+  ],
+  "efectos_cara": [
+   "estrellitas girando (mareo)",
+   "gota de sudor",
+   "líneas de vapor blancas ondulantes (ira) + cara roja",
+   "mejilla roja"
+  ]
+ },
+ "camara": {
+  "_fuente": "tools/analyze_video.py (LK + RANSAC, máscara de tinta) + tools/extract_moves.py sobre A y C; validado con vídeos sintéticos (tools/validate_estimator.py)",
+  "deriva_basal_pantalla_por_s": {
+   "mediana": [
+    0.035,
+    0.044
+   ],
+   "p90": [
+    0.079,
+    0.084
+   ],
+   "regla": "la cámara NUNCA está quieta",
+   "estado": "MEDIDO"
   },
-  "camara": {
-    "_fuente": "tools/analyze_video.py + tools/extract_moves.py sobre A y C (65 movimientos de cámara segmentados)",
-    "deriva_basal_pantalla_por_s": { "mediana": [0.035, 0.044], "p90": [0.079, 0.084], "regla": "la cámara NUNCA está quieta", "estado": "MEDIDO" },
-    "movimientos": { "n": 65, "duracion_s": { "p10": 0.65, "mediana": 1.37, "p90": 2.78 }, "pico_velocidad_pantalla_por_s": { "p10": 0.13, "mediana": 0.28, "p90": 0.85 }, "posicion_del_pico_en_la_duracion": { "mediana": 0.52, "pct_entre_0.35_y_0.65": 68 }, "estado": "MEDIDO" },
-    "curva_bezier_mediana": [0.39, 0.176, 0.634, 0.893], "curva_bezier_redondeada": [0.40, 0.17, 0.63, 0.89],
-    "curva_por_clase": { "suave(pico .14, dur 1.7s)": [0.42, 0.21, 0.64, 0.85], "media(pico .28, dur 1.4s)": [0.30, 0.14, 0.62, 0.89], "rapida(pico .59, dur 1.1s)": [0.40, 0.16, 0.63, 0.92] },
-    "conclusion": "LA FORMA ES UNA SOLA; cambian duración y amplitud. Pico ≈ 1.4 × velocidad media. Influencias efectivas ≈ 30-45 %, nunca 80 %.",
-    "ritmo_de_planos": { "A": "≈46 eventos de cambio (cortes + barridos) en 61 s; mediana 0.9 s, media 1.3 s", "C": "solo 2-3 cortes duros en 55 s: cámara continua + fundidos de ~3 fotogramas + whips de ~4 fotogramas", "estado": "MEDIDO (ffmpeg scene>0.10) / OBSERVADO" },
-    "transiciones": { "whip_pan": "≈4 fotogramas: desenfoque direccional creciente, el corte ocurre en el pico y el nuevo plano sale borroso y se afila en 1-2 fotogramas (OBSERVADO A 9.47-9.67 s)", "fundido_cruzado": "≈3 fotogramas (4.00-4.13 s en C)", "match_move": "el empuje del plano anterior continúa en el siguiente (C 3.0→5.5 s)" },
-    "profundidad_de_campo": "fondo 3D desenfocado cuando el personaje 2D está en primer plano (bokeh suave); en tomas anchas todo nítido (OBSERVADO)"
+  "movimientos": {
+   "n": 58,
+   "duracion_s": {
+    "p10": 0.65,
+    "mediana": 1.37,
+    "p90": 2.78
+   },
+   "pico_velocidad_pantalla_por_s": {
+    "p10": 0.13,
+    "mediana": 0.28,
+    "p90": 0.85
+   },
+   "posicion_del_pico_en_la_duracion": {
+    "mediana": 0.52,
+    "pct_entre_0.35_y_0.65": 68
+   },
+   "estado": "MEDIDO",
+   "n_nota": "58 movimientos continuos tras excluir cortes duros y el desenfoque posterior (antes 65 incluía artefactos)",
+   "duracion_s_mediana_IC95": [
+    1.335,
+    [
+     1.13,
+     1.67
+    ]
+   ],
+   "pico_velocidad_pantalla_por_s_mediana_IC95": [
+    0.2835,
+    [
+     0.236,
+     0.35
+    ]
+   ],
+   "posicion_del_pico_mediana_IC95": [
+    0.54,
+    [
+     0.44,
+     0.615
+    ]
+   ]
   },
-  "escenario_3d": {
-    "regla": "personaje 2D PLANO delante, mundo 3D con volumen, textura y luz",
-    "A_estadio": "campo con bandas de césped, gradas con miles de cabezas 2D diminutas (instanciadas), vallas LED con texto, vista aérea cenital → 3/4 → a ras de campo; vestuario con taquillas de madera y camisetas numeradas; cabina de avión de pasillo largo en perspectiva",
-    "C_prision": "realismo PBR estilizado: ladrillo, hormigón, metal (cámara acorazada con engranajes y oro), bóveda, calle con perspectiva larga; corte de terreno por capas (tierra, arena, roca) que muestra el túnel; luz volumétrica en haces con partículas de polvo; humo/chispas en la excavación",
-    "texturas": "SIEMPRE relieve + suciedad + grano (rasguños en suelo, manchas, desconchones). Superficie plana lisa = fallo.",
-    "atrezo_por_plano": ">= 10 objetos legibles en tomas de entorno; 3 planos de profundidad (primero/medio/fondo)"
+  "curva_bezier_mediana": [
+   0.372,
+   0.182,
+   0.641,
+   0.884
+  ],
+  "curva_bezier_redondeada": [
+   0.4,
+   0.17,
+   0.63,
+   0.89
+  ],
+  "curva_por_clase": {
+   "suave(pico .14, dur 1.7s)": [
+    0.42,
+    0.21,
+    0.64,
+    0.85
+   ],
+   "media(pico .28, dur 1.4s)": [
+    0.3,
+    0.14,
+    0.62,
+    0.89
+   ],
+   "rapida(pico .59, dur 1.1s)": [
+    0.4,
+    0.16,
+    0.63,
+    0.92
+   ]
   },
-  "color": {
-    "A": { "outline": "#16080d", "cesped_vivo": ["#24d334", "#42e94c"], "tribuna_verde": "#18792e", "rojo_camiseta": "#af020b", "crema_vestuario": ["#ebe4d3", "#d0c2a9"], "madera": "#4a2e25", "noche": "#10193e", "estado": "MEDIDO (kmeans 12, share 4-22 %)" },
-    "C": { "azul_noche": ["#1e254a", "#3c4666", "#11101f"], "burdeos_suelo": ["#4c3135", "#604345"], "naranja_mono": "#cd8a43 (zona clara) / saturado en frame", "oro_boveda": ["#ddb989", "#8e5c35"], "gris_hormigon": ["#695f62", "#bdbec0"], "estado": "MEDIDO (kmeans 12)" },
-    "regla": "contraste cálido/frío en cada plano: personaje cálido (naranja/rojo/verde vivo) sobre fondo frío o neutro, o al revés; un color dominante por escena; 1 acento de saturación máxima",
-    "grano_viñeta": "grano fino constante + viñeta suave (OBSERVADO)"
+  "conclusion": "LA FORMA ES UNA SOLA; cambian duración y amplitud. Pico ≈ 1.4 × velocidad media. Influencias efectivas ≈ 30-45 %, nunca 80 %.",
+  "ritmo_de_planos": {
+   "A": "≈46 eventos de cambio (cortes + barridos) en 61 s; mediana 0.9 s, media 1.3 s",
+   "C": "solo 2-3 cortes duros en 55 s: cámara continua + fundidos de ~3 fotogramas + whips de ~4 fotogramas",
+   "estado": "MEDIDO (ffmpeg scene>0.10) / OBSERVADO"
   },
-  "vfx": ["lluvia de billetes 3D con texto £50", "sello rojo 'RECORD' inclinado", "estrellitas de mareo", "vapor de ira", "chispas y escombros al excavar", "luz volumétrica con polvo", "bocanadas de humo", "pantallas UI diegéticas (CCTV, rayos X, cronómetro)", "periódico en perspectiva con titular y foto 2D", "camiseta numerada con destello y estrellas"],
-  "narrativa": { "gancho_s": 2, "estructura": "dato real + giro; cada frase cambia de plano; clímax con inserto gráfico (periódico/cámara/cifra)", "estado": "OBSERVADO" }
+  "transiciones": {
+   "whip": "MEDIDO: es un CORTE DURO + desenfoque horizontal posterior de 3-6 fotogramas (6 de 19 cortes en A); no hay giro de cámara continuo. Calibración en data/blur_calibration.json y data/transitions.json. Impl: fx.mjs#hblur",
+   "fundido_cruzado": "≈3 fotogramas (4.00-4.13 s en C) OBSERVADO",
+   "match_move": "el empuje del plano anterior continúa en el siguiente (C 3.0→5.5 s) OBSERVADO",
+   "estado": "whip MEDIDO"
+  },
+  "profundidad_de_campo": "MEDIDO/OBSERVADO: fondo desenfocado cuando el 2D está en primer plano. Implementado como DOF real por z-buffer (fx.mjs#DOF); en tomas anchas todo nítido",
+  "curva_bezier_IC95": {
+   "x1": [
+    0.311,
+    0.45
+   ],
+   "y1": [
+    0.148,
+    0.231
+   ],
+   "x2": [
+    0.612,
+    0.671
+   ],
+   "y2": [
+    0.862,
+    0.919
+   ]
+  },
+  "error_del_estimador": {
+   "estado": "MEDIDO en vídeo sintético con movimiento conocido",
+   "push_pan_mixto": "pico estimado/real = 0.997-0.998, desplazamiento 0.997-1.001, RMSE 0.006-0.011 (unidades de pantalla)",
+   "whip_con_obturador_1.0": "pico estimado/real ≈ 0.98 (3.04 vs 3.09)",
+   "conclusion": "el flujo óptico NO subestima empujes rápidos; la afirmación anterior era falsa. Lo que faltaba eran los whips, que son cortes duros (no movimientos de cámara)"
+  }
+ },
+ "escenario_3d": {
+  "regla": "personaje 2D PLANO delante, mundo 3D con volumen, textura y luz",
+  "A_estadio": "campo con bandas de césped, gradas con miles de cabezas 2D diminutas (instanciadas), vallas LED con texto, vista aérea cenital → 3/4 → a ras de campo; vestuario con taquillas de madera y camisetas numeradas; cabina de avión de pasillo largo en perspectiva",
+  "C_prision": "realismo PBR estilizado: ladrillo, hormigón, metal (cámara acorazada con engranajes y oro), bóveda, calle con perspectiva larga; corte de terreno por capas (tierra, arena, roca) que muestra el túnel; luz volumétrica en haces con partículas de polvo; humo/chispas en la excavación",
+  "texturas": "SIEMPRE relieve + suciedad + grano (rasguños en suelo, manchas, desconchones). Superficie plana lisa = fallo.",
+  "atrezo_por_plano": ">= 10 objetos legibles en tomas de entorno; 3 planos de profundidad (primero/medio/fondo)"
+ },
+ "color": {
+  "A": {
+   "outline": "#16080d",
+   "cesped_vivo": [
+    "#24d334",
+    "#42e94c"
+   ],
+   "tribuna_verde": "#18792e",
+   "rojo_camiseta": "#af020b",
+   "crema_vestuario": [
+    "#ebe4d3",
+    "#d0c2a9"
+   ],
+   "madera": "#4a2e25",
+   "noche": "#10193e",
+   "estado": "MEDIDO (kmeans 12, share 4-22 %)"
+  },
+  "C": {
+   "azul_noche": [
+    "#1e254a",
+    "#3c4666",
+    "#11101f"
+   ],
+   "burdeos_suelo": [
+    "#4c3135",
+    "#604345"
+   ],
+   "naranja_mono": "#cd8a43 (zona clara) / saturado en frame",
+   "oro_boveda": [
+    "#ddb989",
+    "#8e5c35"
+   ],
+   "gris_hormigon": [
+    "#695f62",
+    "#bdbec0"
+   ],
+   "estado": "MEDIDO (kmeans 12)"
+  },
+  "regla": "contraste cálido/frío en cada plano: personaje cálido (naranja/rojo/verde vivo) sobre fondo frío o neutro, o al revés; un color dominante por escena; 1 acento de saturación máxima",
+  "grano_viñeta": "grano fino constante + viñeta suave (OBSERVADO)"
+ },
+ "vfx": [
+  "lluvia de billetes 3D con texto £50",
+  "sello rojo 'RECORD' inclinado",
+  "estrellitas de mareo",
+  "vapor de ira",
+  "chispas y escombros al excavar",
+  "luz volumétrica con polvo",
+  "bocanadas de humo",
+  "pantallas UI diegéticas (CCTV, rayos X, cronómetro)",
+  "periódico en perspectiva con titular y foto 2D",
+  "camiseta numerada con destello y estrellas"
+ ],
+ "narrativa": {
+  "gancho_s": 2,
+  "estructura": "dato real + giro; cada frase cambia de plano; clímax con inserto gráfico (periódico/cámara/cifra)",
+  "estado": "OBSERVADO"
+ },
+ "audio": {
+  "estado": "PROCEDURAL + SIN VOZ",
+  "musica": "05_AUDIO/make_audio.py: C mayor 112 bpm, ukelele+bajo+percusión (original, sin muestras)",
+  "efectos": "tos de motor, boing, whoosh en el corte, golpe, arranque de motor, ding, saltitos",
+  "nivel": "música y efectos a la MITAD del nivel de la voz (regla de la skill); si no hay voz usa referencia -20 dBFS",
+  "voz": "ElevenLabs (voz generada con marcas de palabra en 05_AUDIO/voice_farm.words.json); el MP3 no está en el repo",
+  "no_medido": "no se analizó el audio de las referencias"
+ }
 }
