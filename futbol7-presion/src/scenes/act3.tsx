@@ -118,7 +118,6 @@ export const s14: Scene = {
   overlay: (t) => (
     <>
       <Spotlight x={0} z={-17.5} o={out((t - 54.1) / 0.6)} />
-      <Label3D text="LA CLAVE" pos={[0, 4.25, -17.5]} h={0.34} age={t < 55.8 ? t - 54.6 : 0} />
     </>
   ),
 };
