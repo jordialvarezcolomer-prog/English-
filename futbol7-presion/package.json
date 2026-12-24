@@ -1,0 +1,25 @@
+{
+  "name": "futbol7-presion",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Futbol7Presion out/futbol7_presion.mp4 --codec=h264 --crf=16",
+    "sfx": "python3 scripts/sfx.py"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.0.8",
+    "@react-three/fiber": "^9.3.0",
+    "@react-three/postprocessing": "^3.0.4",
+    "@remotion/cli": "^4.0.545",
+    "@remotion/three": "^4.0.545",
+    "@types/react": "^19.3.0",
+    "@types/three": "^0.170.0",
+    "postprocessing": "^6.37.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.545",
+    "three": "^0.170.0",
+    "typescript": "^5.9.0"
+  }
+}
