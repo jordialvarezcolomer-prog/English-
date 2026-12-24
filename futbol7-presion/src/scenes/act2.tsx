@@ -85,7 +85,7 @@ export const s6: Scene = {
       <Arrow pts={J} progress={sm(t, 19.15, 22.2)} time={t} width={0.34} />
       <PassLine pts={[[16.8, -15.6], [9, -12.5], [3.6, -9.8]]} color="red" progress={out((t - 21.4) / 0.6)} time={t} />
       <BlockX x={11.6} z={-13} age={t - 21.9} time={t} y={1.6} size={0.65} />
-      <Label3D text="EN CURVA" pos={[13.6, 6, -15]} h={0.85} age={t - 20.6} border="#24e6ff" color="#24e6ff" />
+      <Label3D text="EN CURVA" pos={[12.4, 2.8, -13]} h={0.75} age={t - 20.6} border="#24e6ff" color="#24e6ff" />
     </>
   ),
 };

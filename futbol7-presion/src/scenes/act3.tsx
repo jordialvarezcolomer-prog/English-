@@ -32,7 +32,7 @@ export const s11: Scene = {
         <BlockX x={13} z={-19.2} age={t - 39.4} time={t} size={0.55} />
       </>}
       <PassLine pts={[[16.6, -16], [2.8, -19.4]]} color="green" progress={out((t - 41.05) / 0.45) * (t < 42.1 ? 1 : 0)} time={t} />
-      <Label3D text="¡ROBO!" pos={[16, 6, -15.5]} h={1.8} age={t < 41.2 ? t - 40.05 : 0} border="#27ff8c" color="#27ff8c" />
+      <Label3D text="¡ROBO!" pos={[16.6, 3.6, -15.8]} h={0.8} age={t < 41.2 ? t - 40.05 : 0} border="#27ff8c" color="#27ff8c" />
       <Label3D text="¡GOOOL!" pos={[0, 4.4, -24]} h={1.05} age={t - 42.5} border="#ffc93c" color="#ffc93c" />
       <Confetti x={-1} z={-23} age={t - 42.5} />
     </>
