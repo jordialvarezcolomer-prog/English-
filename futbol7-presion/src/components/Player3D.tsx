@@ -14,7 +14,7 @@ const KIT: Record<Team, {shirt: string; dark: string; shorts: string; socks: str
   red: {shirt: '#e11d2e', dark: '#9b0f1c', shorts: '#f2f2f2', socks: '#d5182a', num: '#ffffff', sleeve: '#e11d2e'},
   redgk: {shirt: '#8b2fd6', dark: '#5d1b95', shorts: '#2a1145', socks: '#7a25bd', num: '#ffffff', sleeve: '#8b2fd6'},
 };
-const SKIN = ['#f1c27d', '#c68642', '#8d5524', '#e0ac69', '#ffdbac'];
+const SKIN = ['#e3a672', '#b06f36', '#7d471c', '#cc8a52', '#eeb288'];
 const HAIR = ['#1c1410', '#3b2314', '#0d0d0d', '#a5682a', '#d8b56a'];
 
 const shirtTex = (team: Team, num: number) => canvasTex(`shirt-${team}-${num}`, 512, 256, (g) => {
@@ -41,8 +41,13 @@ const torsoGeo = new THREE.LatheGeometry(
   [[0.165, 0], [0.175, 0.08], [0.17, 0.18], [0.2, 0.34], [0.235, 0.46], [0.22, 0.54], [0.13, 0.6], [0.075, 0.62]].map(([x, y]) => new THREE.Vector2(x, y)), 28);
 
 const M: React.FC<{c: string; r?: number}> = ({c, r = 0.65}) => <meshStandardMaterial color={c} roughness={r} />;
-const Cap: React.FC<{r: number; l: number; y: number; c: string}> = ({r, l, y, c}) => (
-  <mesh position={[0, y, 0]} castShadow><capsuleGeometry args={[r, l, 5, 12]} /><M c={c} /></mesh>
+/** tapered limb segment with rounded ends, hanging down from `y` */
+const Limb: React.FC<{r0: number; r1: number; l: number; y: number; c: string}> = ({r0, r1, l, y, c}) => (
+  <group position={[0, y, 0]}>
+    <mesh position={[0, -l / 2, 0]} castShadow><cylinderGeometry args={[r0, r1, l, 16]} /><M c={c} /></mesh>
+    <mesh><sphereGeometry args={[r0, 14, 10]} /><M c={c} /></mesh>
+    <mesh position={[0, -l, 0]}><sphereGeometry args={[r1, 14, 10]} /><M c={c} /></mesh>
+  </group>
 );
 
 const Hair: React.FC<{style: number; c: string}> = ({style, c}) => {
@@ -58,8 +63,8 @@ const Head: React.FC<{skin: string; hair: string; style: number; mouth: number; 
     <mesh castShadow scale={[0.94, 1.08, 0.98]}><sphereGeometry args={[0.145, 28, 22]} /><M c={skin} r={0.55} /></mesh>
     {[-1, 1].map((s) => (
       <group key={s}>
-        <mesh position={[s * 0.052, 0.02, 0.127]} scale={[1.25, 0.85, 0.6]}><sphereGeometry args={[0.023, 12, 10]} /><M c="#ffffff" r={0.2} /></mesh>
-        <mesh position={[s * 0.051, 0.018, 0.142]}><sphereGeometry args={[0.012, 10, 8]} /><M c="#2a1a10" r={0.1} /></mesh>
+        <mesh position={[s * 0.052, 0.02, 0.127]} scale={[1.25, 0.85, 0.6]}><sphereGeometry args={[0.019, 12, 10]} /><M c="#ffffff" r={0.2} /></mesh>
+        <mesh position={[s * 0.051, 0.018, 0.142]}><sphereGeometry args={[0.0105, 10, 8]} /><M c="#2a1a10" r={0.1} /></mesh>
         <mesh position={[s * 0.055, 0.062, 0.134]} rotation={[0, s * 0.3, s * 0.12]}><boxGeometry args={[0.05, 0.012, 0.014]} /><M c={hair} /></mesh>
         <mesh position={[s * 0.136, 0, 0]} scale={[0.45, 1, 0.75]}><sphereGeometry args={[0.04, 10, 10]} /><M c={skin} /></mesh>
       </group>
@@ -145,12 +150,13 @@ export const Player3D: React.FC<PlayerProps> = ({team, num, seed, x, z, yaw, ani
           <mesh castShadow position={[0, -0.01, 0]} scale={[1, 1, 0.72]}><cylinderGeometry args={[0.168, 0.18, 0.2, 18]} /><M c={k.shorts} /></mesh>
           {[0, 1].map((i) => (
             <group key={i} position={[(i ? 1 : -1) * 0.1, -0.06, 0]} rotation={[leg[i].hip, 0, leg[i].side]}>
-              <Cap r={0.072} l={0.28} y={-0.19} c={skin} />
-              <mesh castShadow position={[0, -0.1, 0]}><cylinderGeometry args={[0.09, 0.087, 0.24, 14]} /><M c={k.shorts} /></mesh>
+              <Limb r0={0.092} r1={0.062} l={0.4} y={0} c={skin} />
+              <mesh castShadow position={[0, -0.11, 0]}><cylinderGeometry args={[0.108, 0.09, 0.27, 16]} /><M c={k.shorts} /></mesh>
               <group position={[0, -0.4, 0]} rotation={[leg[i].knee, 0, 0]}>
-                <mesh><sphereGeometry args={[0.064, 12, 10]} /><M c={skin} /></mesh>
-                <Cap r={0.06} l={0.27} y={-0.2} c={k.socks} />
-                <mesh position={[0, -0.075, 0]}><cylinderGeometry args={[0.064, 0.064, 0.035, 14]} /><M c="#ffffff" /></mesh>
+                <Limb r0={0.062} r1={0.043} l={0.4} y={0} c={skin} />
+                <mesh position={[0, -0.12, -0.008]} scale={[1, 1.9, 1]}><sphereGeometry args={[0.066, 14, 12]} /><M c={k.socks} /></mesh>
+                <Limb r0={0.063} r1={0.047} l={0.3} y={-0.11} c={k.socks} />
+                <mesh position={[0, -0.1, 0]}><cylinderGeometry args={[0.069, 0.068, 0.028, 16]} /><M c="#ffffff" /></mesh>
                 <group position={[0, -0.42, 0.04]}>
                   <mesh castShadow scale={[0.85, 0.65, 1.7]}><sphereGeometry args={[0.082, 16, 12]} /><M c={seed % 2 ? '#f5f5f5' : '#15151a'} r={0.3} /></mesh>
                   {[-0.07, 0.01, 0.09].map((dz) => [-0.035, 0.035].map((dx) => <mesh key={dz + '' + dx} position={[dx, -0.062, dz]}><cylinderGeometry args={[0.012, 0.008, 0.03, 6]} /><M c="#c9d1d9" /></mesh>))}
@@ -162,17 +168,17 @@ export const Player3D: React.FC<PlayerProps> = ({team, num, seed, x, z, yaw, ani
             <mesh geometry={torsoGeo} castShadow scale={[1, 1, 0.68]}><meshStandardMaterial map={shirtTex(team, num)} roughness={0.75} /></mesh>
             {[0, 1].map((i) => (
               <group key={i} position={[(i ? 1 : -1) * 0.215, 0.49, 0]} rotation={[arm[i].sh, 0, arm[i].side]}>
-                <mesh><sphereGeometry args={[0.078, 14, 12]} /><M c={k.sleeve} /></mesh>
-                <Cap r={0.06} l={0.1} y={-0.08} c={k.sleeve} />
-                <Cap r={0.047} l={0.17} y={-0.17} c={skin} />
+                <Limb r0={0.075} r1={0.055} l={0.14} y={0} c={k.sleeve} />
+                <Limb r0={0.052} r1={0.042} l={0.17} y={-0.12} c={skin} />
                 <group position={[0, -0.29, 0]} rotation={[arm[i].el, 0, 0]}>
-                  <Cap r={0.042} l={0.18} y={-0.12} c={skin} />
+                  <Limb r0={0.043} r1={0.031} l={0.23} y={0} c={skin} />
                   <mesh position={[0, -0.27, 0]} scale={[0.75, 1.15, 1]}><sphereGeometry args={[0.048, 12, 10]} /><M c={team.endsWith('gk') ? '#eaff3d' : skin} /></mesh>
                 </group>
               </group>
             ))}
-            <mesh position={[0, 0.645, 0]}><cylinderGeometry args={[0.058, 0.064, 0.1, 14]} /><M c={skin} /></mesh>
-            <group position={[0, 0.8, 0.01]} rotation={[hx, hy, 0]}>
+            <mesh position={[0, 0.615, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1, 0.8, 1]}><torusGeometry args={[0.079, 0.016, 10, 24]} /><M c={k.num} /></mesh>
+            <mesh position={[0, 0.66, 0]}><cylinderGeometry args={[0.064, 0.074, 0.12, 16]} /><M c={skin} /></mesh>
+            <group position={[0, 0.8, 0.01]} rotation={[hx, hy, 0]} scale={0.95}>
               <Head skin={skin} hair={hair} style={(seed * 7 + 2) % 5} mouth={mouth} beard={seed % 3 === 0} />
             </group>
           </group>

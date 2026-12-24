@@ -5,7 +5,7 @@ import {Player3D, Anim} from '../components/Player3D';
 import {HeadlessChicken3D, Poof} from '../components/HeadlessChicken3D';
 import {Ball, BALL_R} from '../components/Ball';
 import {PitchEnvironment} from '../components/PitchEnvironment';
-import {ease, lerp, clamp01, out, V3} from '../lib/math';
+import {ease, lerp, clamp01, out, sm, V3} from '../lib/math';
 import {Scene, Spec, P2, ROSTER} from './types';
 import {s1, s2, s3} from './act1';
 import {s4, s5, s6, s7, s8, s9, s10} from './act2';
@@ -126,7 +126,7 @@ export const World: React.FC<{t: number}> = ({t}) => {
   return (
     <>
       <Cam sc={sc} t={t} />
-      <PitchEnvironment open={sc.open} beams={!sc.open} />
+      <PitchEnvironment time={t} sink={sc.open ? sm(t, sc.from, sc.from + 0.7) : 0} />
       {Object.entries(sc.players).map(([id, s]) => {
         if (s.hide?.(t)) return null;
         const r = resolve(sc, s, t, [b.x, b.z]);

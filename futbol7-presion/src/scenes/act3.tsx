@@ -32,8 +32,8 @@ export const s11: Scene = {
         <BlockX x={13} z={-19.2} age={t - 39.4} time={t} size={0.55} />
       </>}
       <PassLine pts={[[16.6, -16], [2.8, -19.4]]} color="green" progress={out((t - 41.05) / 0.45) * (t < 42.1 ? 1 : 0)} time={t} />
-      <Label3D text="¡ROBO!" pos={[16.6, 3.6, -15.8]} h={0.8} age={t < 41.2 ? t - 40.05 : 0} border="#27ff8c" color="#27ff8c" />
-      <Label3D text="¡GOOOL!" pos={[0, 4.4, -24]} h={1.05} age={t - 42.5} border="#ffc93c" color="#ffc93c" />
+      <Label3D text="STEAL!" pos={[16.6, 3.6, -15.8]} h={0.8} age={t < 41.2 ? t - 40.05 : 0} border="#27ff8c" color="#27ff8c" />
+      <Label3D text="GOAL!" pos={[0, 4.4, -24]} h={1.05} age={t - 42.5} border="#ffc93c" color="#ffc93c" />
       <Confetti x={-1} z={-23} age={t - 42.5} />
     </>
   ),
@@ -136,10 +136,10 @@ export const s15: Scene = {
     <>
       <PassLine pts={[F.b6, F.b9, F.b8, F.b6]} color="cyan" progress={out((t - 58.1) / 0.6)} time={t} dashed={false} width={0.2} />
       <PassLine pts={[F.b4, F.b3, F.b2]} color="cyan" progress={out((t - 58.1) / 0.6)} time={t} dashed={false} width={0.2} />
-      <Label3D text="PORTERO" pos={[0, 6.4, 22]} h={2.9} age={t - 58.25} />
-      <Label3D text="DEFENSA ×3" pos={[0, 6.4, 13.6]} h={2.9} age={t - 58.55} />
-      <Label3D text="MEDIO ×2" pos={[0, 6.4, 3]} h={2.9} age={t - 58.85} />
-      <Label3D text="DELANTERO" pos={[0, 6.4, -7]} h={2.9} age={t - 59.15} />
+      <Label3D text="KEEPER" pos={[0, 6.4, 22]} h={2.9} age={t - 58.25} />
+      <Label3D text="DEFENDERS ×3" pos={[0, 6.4, 13.6]} h={2.9} age={t - 58.55} />
+      <Label3D text="MIDFIELDERS ×2" pos={[0, 6.4, 3]} h={2.9} age={t - 58.85} />
+      <Label3D text="STRIKER" pos={[0, 6.4, -7]} h={2.9} age={t - 59.15} />
     </>
   ),
 };

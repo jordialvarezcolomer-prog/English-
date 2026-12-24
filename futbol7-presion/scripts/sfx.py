@@ -47,6 +47,17 @@ t = t_(.9); add(44.0, np.sin(2 * np.pi * np.cumsum(300 + 900 * (t / .9) + 120 * 
 add(42.45, roar(2.2)); add(42.5, ding(523), 1)
 for x in (55.9,): t = t_(1.2); add(x, np.sin(2 * np.pi * 55 * t) * np.exp(-t * 3), 1.1)
 for i, x in enumerate((58.25, 58.55, 58.85, 59.15)): add(x, ding(660 * 1.12 ** i))
+# stadium crowd: murmur bed with swells, "ooh" when the lone press fails, chant, goal eruption
+tt = t_(61)
+bed = lp(rng.standard_normal(len(tt)), .09) - lp(rng.standard_normal(len(tt)), .01) * .5
+env = .34 + .08 * np.sin(2 * np.pi * .23 * tt) + .05 * np.sin(2 * np.pi * .71 * tt + 1)
+for c, w, a in ((2.6, .8, .3), (6.3, .5, .45), (17.2, .9, .35), (40.0, .7, .45), (43.2, 1.6, .9), (55.0, 1.0, -.22), (60.0, 1.2, .3)):
+    env += a * np.exp(-((tt - c) / w) ** 2)
+beat = np.clip(np.sin(2 * np.pi * 1.9 * tt), 0, 1) ** 8
+for a0, a1 in ((10.0, 15.8), (44.8, 49.0), (58.0, 61.0)):  # clapping chant
+    env_c = ((tt > a0) & (tt < a1)) * beat
+    out += lp(rng.standard_normal(len(tt)), .5) * env_c * .12
+out += bed * np.clip(env, .05, None) * np.minimum(1, tt / .15) * .85
 out = np.tanh(out * .9) * .9
 os.makedirs('public/audio', exist_ok=True)
 with wave.open('public/audio/sfx.wav', 'wb') as w:

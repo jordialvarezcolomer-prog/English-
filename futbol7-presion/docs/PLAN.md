@@ -21,7 +21,9 @@
 | 44–54 | objeción «¿y si se escapan?» + resumen con pollos |
 | 54–61 | blanco y negro, el delantero; pregunta para comentarios |
 
-**E. Narración:** la del autor, en `src/lib/timeline.ts`.
+**E. Narración:** versión en inglés británico del guion del autor, en `src/lib/timeline.ts`.
+
+**Versión 2:** estadio completo (dos anillos con público, techo con focos, vallas LED, marcador, banquillos) y ambiente de grada.
 
 **F. Visual:** 15 escenas en `src/scenes/`, un cambio de plano o de gráfico cada 2–4 s.
 

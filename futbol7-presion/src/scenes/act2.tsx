@@ -61,7 +61,7 @@ export const s5: Scene = {
         <Arrow pts={[[9, -7], [10.3, -10], [12.5, -13.6]]} progress={p} time={t} />
         <Arrow pts={[[-7, -7], [-3.5, -8], [0.6, -9]]} progress={p} time={t} />
         {[-9, 0, 9].map((x) => <Arrow key={x} pts={[[x, x ? 6 : 7], [x, x ? 1.2 : 2.2]]} progress={p} time={t} />)}
-        <Label3D text="¡SALTA!" pos={[7, 7, -14]} h={3.2} age={t - GO} border="#24e6ff" color="#24e6ff" />
+        <Label3D text="PRESS!" pos={[7, 7, -14]} h={3.2} age={t - GO} border="#24e6ff" color="#24e6ff" />
       </>
     );
   },
@@ -85,7 +85,7 @@ export const s6: Scene = {
       <Arrow pts={J} progress={sm(t, 19.15, 22.2)} time={t} width={0.34} />
       <PassLine pts={[[16.8, -15.6], [9, -12.5], [3.6, -9.8]]} color="red" progress={out((t - 21.4) / 0.6)} time={t} />
       <BlockX x={11.6} z={-13} age={t - 21.9} time={t} y={1.6} size={0.65} />
-      <Label3D text="EN CURVA" pos={[12.4, 2.8, -13]} h={0.75} age={t - 20.6} border="#24e6ff" color="#24e6ff" />
+      <Label3D text="CURVED RUN" pos={[12.4, 2.8, -13]} h={0.75} age={t - 20.6} border="#24e6ff" color="#24e6ff" />
     </>
   ),
 };
@@ -104,7 +104,7 @@ export const s7: Scene = {
   overlay: (t) => (
     <>
       <WallDefenders age={t - 23.7} time={t} x={20.3} z={-15.8} />
-      <Label3D text="+1 DEFENSA" pos={[18.8, 3.9, -15.8]} h={0.8} age={t - 24.6} border="#24e6ff" color="#24e6ff" />
+      <Label3D text="+1 DEFENDER" pos={[18.8, 3.9, -15.8]} h={0.8} age={t - 24.6} border="#24e6ff" color="#24e6ff" />
     </>
   ),
 };
@@ -152,7 +152,7 @@ export const s9: Scene = {
         <Zone z0={-3} z1={z - 1.2} color="red" opacity={0.3 * (1 - sm(t, 33.4, 34))} time={t} />
         <PassLine pts={[[-9, z], [0, z + 0.8 * (1 - step(t)) + 0.2], [9, z]]} color="cyan" progress={out((t - 31.4) / 0.6)} time={t} dashed={false} width={0.22} />
         {[-9, 0, 9].map((x) => <Arrow key={x} pts={[[x + 1.8, 7], [x + 1.8, 0.6]]} progress={out((t - 32) / 1.2) * (t < 34 ? 1 : 0)} time={t} width={0.2} />)}
-        <Label3D text="SIN HUECOS" pos={[0, 5, -4]} h={2.6} age={t - 33.7} border="#24e6ff" />
+        <Label3D text="NO GAPS" pos={[0, 5, -4]} h={2.6} age={t - 33.7} border="#24e6ff" />
       </>
     );
   },
@@ -168,5 +168,5 @@ export const s10: Scene = {
   },
   ball: [[35, 'r3']],
   cam: [[35, [9, 36, 12], [10, 0, -15], 46], [36, [-13, 24, 9], [-13, 0, -17], 46], [37.4, [0, 72, 42], [0, 0, -13], 46], [39, [0, 66, 40], [0, 0, -13], 46]],
-  overlay: (t) => <DistanceArc a={[17, -16.5]} b={[-17, -17]} progress={out((t - 36.9) / 0.9)} age={t - 37.6} time={t} label="34 metros" />,
+  overlay: (t) => <DistanceArc a={[17, -16.5]} b={[-17, -17]} progress={out((t - 36.9) / 0.9)} age={t - 37.6} time={t} label="34 metres" />,
 };

@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
-import {EffectComposer, Bloom, Vignette, ToneMapping} from '@react-three/postprocessing';
+import {EffectComposer, Bloom, Vignette, ToneMapping, HueSaturation, BrightnessContrast} from '@react-three/postprocessing';
 import {ToneMappingMode} from 'postprocessing';
 import * as THREE from 'three';
 import {World} from './scenes/Director';
@@ -41,7 +41,9 @@ export const Video: React.FC<Props> = ({sfx, voice}) => {
             <EffectComposer multisampling={4}>
               <Bloom mipmapBlur intensity={0.75} luminanceThreshold={1.05} luminanceSmoothing={0.2} />
               <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-              <Vignette offset={0.28} darkness={0.62} />
+              <HueSaturation saturation={0.12} />
+              <BrightnessContrast brightness={0.015} contrast={0.08} />
+              <Vignette offset={0.3} darkness={0.55} />
             </EffectComposer>
           </ThreeCanvas>
         </AbsoluteFill>

@@ -127,9 +127,9 @@ export const F11Compare: React.FC<{age: number; time: number}> = ({age, time}) =
           <mesh rotation={flat}><ringGeometry args={[5.6, 6.2, 48]} /><Holo c="#24e6ff" o={ghost} /></mesh>
         </group>
       )}
-      <Label3D text="¡Y CABE OTRO!" pos={[0, 5, -47]} h={8} age={age - 1.2} border="#24e6ff" />
-      <Label3D text="FÚTBOL 7" pos={[0, 5, 4]} h={6} age={age - 0.2} />
-      <Label3D text="FÚTBOL 11" pos={[0, 5, -69]} h={7} age={age - 0.6} color="#ffc93c" />
+      <Label3D text="AND ANOTHER FITS!" pos={[0, 5, -47]} h={8} age={age - 1.2} border="#24e6ff" />
+      <Label3D text="7-A-SIDE" pos={[0, 5, 4]} h={6} age={age - 0.2} />
+      <Label3D text="11-A-SIDE" pos={[0, 5, -69]} h={7} age={age - 0.6} color="#ffc93c" />
     </group>
   );
 };
@@ -194,8 +194,8 @@ export const Shockwave: React.FC<{x: number; z: number; age: number}> = ({x, z, 
 
 export const Spotlight: React.FC<{x: number; z: number; o: number}> = ({x, z, o}) => o <= 0 ? null : (
   <group position={[x, 0, z]}>
-    <mesh rotation={flat} position={[0, 0.07, 0]}><circleGeometry args={[2.6, 48]} /><meshBasicMaterial map={radial()} color={glow('#ffc93c', 1.3)} toneMapped={false} transparent opacity={0.8 * o} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>
-    <mesh position={[0, 5, 0]}><cylinderGeometry args={[0.7, 2.4, 10, 32, 1, true]} /><meshBasicMaterial color="#ffd97a" transparent opacity={0.09 * o} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} /></mesh>
+    <mesh rotation={flat} position={[0, 0.07, 0]}><circleGeometry args={[2.6, 48]} /><meshBasicMaterial map={radial()} color={glow('#ffc93c', 1)} toneMapped={false} transparent opacity={0.4 * o} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>
+    <mesh position={[0, 5, 0]}><cylinderGeometry args={[0.7, 2.4, 10, 32, 1, true]} /><meshBasicMaterial color="#ffd97a" transparent opacity={0.018 * o} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} /></mesh>
   </group>
 );
 

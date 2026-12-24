@@ -51,7 +51,7 @@ export const HeadlessChicken3D: React.FC<{x: number; z: number; yaw: number; num
           <Plumage />
           {/* shirt */}
           <group rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.02]}>
-            <mesh rotation={[0, Math.PI / 2, 0]} castShadow scale={[1.06, 1, 1]}><cylinderGeometry args={[0.51, 0.51, 0.48, 28, 1, true]} /><meshStandardMaterial map={bib(num)} roughness={0.75} side={THREE.DoubleSide} /></mesh>
+            <mesh rotation={[0, Math.PI / 2, 0]} castShadow scale={[0.99, 1, 0.95]}><cylinderGeometry args={[0.495, 0.495, 0.4, 32, 1, true]} /><meshStandardMaterial map={bib(num)} roughness={0.75} side={THREE.DoubleSide} /></mesh>
           </group>
           {/* neck stump: a fluffy tuft, nothing gory */}
           <group position={[0, 0.3, 0.38]} rotation={[0.55 + Math.sin(t * 17) * 0.25, 0, Math.sin(t * 11) * 0.25]}>

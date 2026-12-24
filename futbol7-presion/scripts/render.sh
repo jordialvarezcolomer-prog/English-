@@ -9,5 +9,5 @@ for n in 0 1 2 3 4 5 6; do
 done
 npx remotion render src/index.ts Futbol7Presion out/chunks/audio.wav --codec=wav > out/chunks/audio.log 2>&1 || exit 1
 printf "file 'c%s.mp4'\n" 0 1 2 3 4 5 6 > out/chunks/list.txt
-ffmpeg -y -loglevel error -f concat -i out/chunks/list.txt -i out/chunks/audio.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -shortest out/futbol7_presion.mp4
+ffmpeg -y -loglevel error -f concat -i out/chunks/list.txt -i out/chunks/audio.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -shortest out/pressing_7aside.mp4
 echo ALLDONE

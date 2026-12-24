@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts Futbol7Presion out/futbol7_presion.mp4 --codec=h264 --crf=16",
+    "render": "remotion render src/index.ts Futbol7Presion out/pressing_7aside.mp4 --codec=h264 --crf=16",
     "sfx": "python3 scripts/sfx.py"
   },
   "dependencies": {
