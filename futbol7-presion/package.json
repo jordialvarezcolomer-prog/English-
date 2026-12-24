@@ -5,7 +5,8 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts Futbol7Presion out/pressing_7aside.mp4 --codec=h264 --crf=16",
-    "sfx": "python3 scripts/sfx.py"
+    "sfx": "python3 scripts/sfx.py",
+    "align": "python3 scripts/align.py public/audio/voice.wav"
   },
   "dependencies": {
     "@react-three/drei": "^10.0.8",

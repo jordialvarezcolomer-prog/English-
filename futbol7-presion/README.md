@@ -7,7 +7,7 @@ bash scripts/render.sh  # render final por trozos -> out/pressing_7aside.mp4
 npm run sfx             # regenerar efectos (python + numpy)
 ```
 
-- **Tu voz:** copia el audio en `public/audio/` y pon `voice: 'audio/tu_voz.wav'` en `src/Root.tsx`.
-- **Sincronía:** tiempos de subtítulos en `src/lib/timeline.ts`; coreografía y cámaras (en segundos) en `src/scenes/`.
+- **Voz:** `public/audio/voice.wav`. Si grabas otra toma: `npm run align` (tiempos de cada palabra) y ajusta los pares [vídeo, guion] de `src/lib/sync.json`.
+- **Coreografía y cámaras:** en `src/scenes/`, en segundos del guion.
 - **Efectos:** `sfx: false` en `src/Root.tsx` los quita.
 - Con GPU, `remotion.config.ts` usa `angle`; sin GPU (nube), `swangle`.

@@ -1,8 +1,16 @@
+import SYNC from './sync.json';
 export const FPS = 60;
-export const DURATION_S = 61;
-export const TOTAL = FPS * DURATION_S; // 3660
+export const DURATION_S = 60.5;
+export const TOTAL = FPS * DURATION_S; // 3630
 
-/** SYNC MARKS. When the voice-over is recorded, only the numbers in this file need to move. */
+/** SYNC. The choreography (scenes, cameras) is written on the script's original marks ("story time").
+ *  `warp` maps the recorded voice (video time) onto it; the anchor pairs [video, story] live in sync.json.
+ *  `from`/`to` below are story time; subtitles use the word times of the recording (words.json). */
+export const warp = (v: number) => {
+  const k = SYNC as [number, number][];
+  let i = 0; while (i < k.length - 2 && v >= k[i + 1][0]) i++;
+  return k[i][1] + ((v - k[i][0]) / (k[i + 1][0] - k[i][0])) * (k[i + 1][1] - k[i][1]);
+};
 export type Line = {from: number; to: number; text: string; key: string[]};
 export const LINES: Line[] = [
   {from: 0, to: 4, text: "How do you press in 7-a-side without running like headless chickens?", key: ["press", "headless", "chickens"]},

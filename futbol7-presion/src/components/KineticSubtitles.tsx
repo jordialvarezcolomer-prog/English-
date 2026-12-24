@@ -1,20 +1,14 @@
 import React from 'react';
 import {LINES} from '../lib/timeline';
+import WORDS from '../lib/words.json';
 import {back, out} from '../lib/math';
 
 /** split a line into short on-screen phrases and give each word a time slot */
 type Word = {w: string; from: number; to: number; key: boolean};
 type Chunk = {words: Word[]; from: number; to: number};
-const CHUNKS: Chunk[] = LINES.flatMap((l) => {
-  const words = l.text.split(' ');
-  const weight = words.map((w) => w.length + 2 + (/[.,:?!]$/.test(w) ? 4 : 0));
-  const total = weight.reduce((a, b) => a + b, 0);
-  const span = (l.to - l.from) * 0.93;
-  let acc = 0;
-  const timed: Word[] = words.map((w, i) => {
-    const from = l.from + (acc / total) * span; acc += weight[i];
-    return {w, from, to: l.from + (acc / total) * span, key: l.key.includes(w.replace(/[¿?¡!.,:]/g, ''))};
-  });
+const CHUNKS: Chunk[] = LINES.flatMap((l, li) => {
+  const rec = WORDS.filter((w) => w.line === li);
+  const timed: Word[] = rec.map((w, i) => ({w: w.w, from: w.from, to: rec[i + 1]?.from ?? w.to + 0.25, key: l.key.includes(w.w.replace(/[¿?¡!.,:]/g, ''))}));
   const groups: Word[][] = [[]];
   timed.forEach((w, i) => {
     const g = groups[groups.length - 1];
@@ -23,7 +17,8 @@ const CHUNKS: Chunk[] = LINES.flatMap((l) => {
     const rest = timed.length - i - 1;
     if (rest > 1 && (g.length >= 4 || chars >= 22 || (g.length >= 2 && /[.,:?!]$/.test(w.w)))) groups.push([]);
   });
-  return groups.map((g, i) => ({words: g, from: g[0].from, to: i === groups.length - 1 ? l.to : groups[i + 1][0].from}));
+  const next = WORDS.find((w) => w.line === li + 1)?.from ?? Infinity;
+  return groups.map((g, i) => ({words: g, from: g[0].from, to: i === groups.length - 1 ? Math.min(next, g[g.length - 1].to + 0.5) : groups[i + 1][0].from}));
 });
 
 export const KineticSubtitles: React.FC<{t: number}> = ({t}) => {

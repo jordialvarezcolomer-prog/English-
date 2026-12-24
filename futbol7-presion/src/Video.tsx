@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import {World} from './scenes/Director';
 import {KineticSubtitles} from './components/KineticSubtitles';
 import {sm, clamp01} from './lib/math';
+import {warp} from './lib/timeline';
 
 const useFont = () => {
   const [ready, setReady] = useState(false);
@@ -22,7 +23,8 @@ export type Props = {sfx: boolean; voice: string | null};
 export const Video: React.FC<Props> = ({sfx, voice}) => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
-  const t = frame / fps;
+  const now = frame / fps; // video time (the voice)
+  const t = warp(now); // story time (the choreography)
   const ready = useFont();
   const gray = sm(t, 55.8, 56.25) * (t < 58 ? 1 : 0);
   // white flash on hard cuts and on the transformations
@@ -61,7 +63,7 @@ export const Video: React.FC<Props> = ({sfx, voice}) => {
           </svg>
         </AbsoluteFill>
       )}
-      <KineticSubtitles t={t} />
+      <KineticSubtitles t={now} />
       {flash > 0 && <AbsoluteFill style={{background: '#fff', opacity: flash}} />}
     </AbsoluteFill>
   );
