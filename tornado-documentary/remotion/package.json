@@ -1,0 +1,17 @@
+{
+  "name": "tornado-documentary",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render TornadoDocumentary ../tornado_documentary_10s.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "@remotion/media": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": { "@types/react": "^19.0.0", "typescript": "^5.6.0" }
+}
