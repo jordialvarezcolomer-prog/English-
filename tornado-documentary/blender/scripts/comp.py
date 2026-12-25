@@ -68,7 +68,7 @@ def splashes(f,s,W,H):
     """rain hitting the road: world-anchored, 2-3 frame life"""
     A=np.zeros((H,W),np.float32);M,p,foc=cam_at(f,s);k=foc/36*H;P=[];AL=[]
     for age in range(3):
-        r=np.random.RandomState((int(f)-age)*7+s);n=2600;y=p[1]+2.5+38*r.rand(n)**1.4;x=r.uniform(-3.6,3.6,n);h=.012+.05*r.rand(n)*(1,1.2,.5)[age];P.append(np.stack([x,y,h],1));AL.append((.75,.5,.22)[age]*(.4+.6*r.rand(n)))
+        r=np.random.RandomState(((int(f)-age)*7+s)%2**32);n=2600;y=p[1]+2.5+38*r.rand(n)**1.4;x=r.uniform(-3.6,3.6,n);h=.012+.05*r.rand(n)*(1,1.2,.5)[age];P.append(np.stack([x,y,h],1));AL.append((.75,.5,.22)[age]*(.4+.6*r.rand(n)))
     P=np.concatenate(P);AL=np.concatenate(AL);Q=P.copy();Q[:,2]=.03;a=proj(P,M,p,foc,W,H);b=proj(Q,M,p,foc,W,H);ok=a[2]>1.5; z=a[2][ok]
     streaks(A,a[0][ok].astype('f'),a[1][ok].astype('f'),b[0][ok].astype('f'),b[1][ok].astype('f'),np.maximum(k*.010/z,.5).astype('f'),(AL[ok]*np.clip(13/z,.15,1)*.55).astype('f'));return A
 PUFF=[]

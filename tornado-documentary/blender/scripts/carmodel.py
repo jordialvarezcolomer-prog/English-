@@ -110,10 +110,14 @@ def ell(name,rad,loc,m,col,parent,rot=(0,0,0),pw=2.6,n=48):
     V=np.stack([rad[0]*f(np.cos(A))*f(np.cos(B)),rad[1]*f(np.cos(A))*f(np.sin(B)),rad[2]*f(np.sin(A))],-1).reshape(-1,3);w=len(b);F=[(i*w+j,i*w+(j+1)%w,(i+1)*w+(j+1)%w,(i+1)*w+j) for i in range(len(a)-1) for j in range(w)]
     o=obj(name,new_mesh(name,V,np.array(F),mats=[m]),col,loc,rot);o.parent=parent;return o
 def mirror(col,parent,side):
-    paint=mat('CarPaintPlain',lambda q:q.n('ShaderNodeBsdfPrincipled',{'Base Color':(.25,.258,.265,1),'Metallic':.7,'Roughness':.3,'Coat Weight':.9,'Coat Roughness':.05,'Normal':bump(q,q.ramp(q.n('ShaderNodeTexVoronoi',{'Vector':q.n('ShaderNodeTexCoord').outputs['Object'],'Scale':110}).outputs[0],(0.,1.),(.4,0.)),.35,.004)}).outputs[0]); blk=mat('TrimBlack',flat((.012,.012,.013),.42)); gl=mat('MirrorGlass',lambda q:q.n('ShaderNodeBsdfPrincipled',{'Base Color':(.72,.76,.78,1),'Metallic':1.,'Roughness':.03,'Normal':bump(q,q.ramp(q.n('ShaderNodeTexVoronoi',{'Vector':q.n('ShaderNodeTexCoord').outputs['Object'],'Scale':75,'Randomness':1.}).outputs[0],(0.,1.),(.30,0.)),.28,.004)}).outputs[0])
+    paint=mat('CarPaintPlain',lambda q:q.n('ShaderNodeBsdfPrincipled',{'Base Color':(.25,.258,.265,1),'Metallic':.7,'Roughness':.3,'Coat Weight':.9,'Coat Roughness':.05,'Normal':bump(q,q.ramp(q.n('ShaderNodeTexVoronoi',{'Vector':q.n('ShaderNodeTexCoord').outputs['Object'],'Scale':110}).outputs[0],(0.,1.),(.4,0.)),.35,.004)}).outputs[0]); blk=mat('TrimBlack',flat((.012,.012,.013),.42)); gl=mat('MirrorGlass',lambda q:q.n('ShaderNodeBsdfPrincipled',{'Base Color':(.40,.43,.44,1),'Metallic':1.,'Roughness':.03,'Normal':bump(q,q.ramp(q.n('ShaderNodeTexVoronoi',{'Vector':q.n('ShaderNodeTexCoord').outputs['Object'],'Scale':150,'Randomness':1.}).outputs[0],(0.,1.),(.26,0.)),.10,.004)}).outputs[0])
     e=bpy.data.objects.new('MirrorRoot',None);col.objects.link(e);e.parent=parent;e.location=(side*1.005,.70,1.075)
     ell('mirrorshell',(.122,.075,.082),(0,.018,0),paint,col,e,pw=3.0);ell('mirrorlow',(.118,.070,.03),(0,.015,-.062),blk,col,e,pw=3.);rbox('mirrorarm',(.12,.05,.04),(-side*.115,.03,-.055),blk,col,e,(0,side*.25,0),.015)
-    ell('mirrorbezel',(.112,.012,.074),(0,-.048,.002),blk,col,e,pw=3.4); ell('mirrorglass',(.102,.006,.065),(0,-.0585,.002),gl,col,e,(math.radians(2),0,math.radians(-side*14)),pw=3.4); return e
+    # bezel + flat glass share one tilt (14 deg inboard, 3 up): from the front seats it reflects the road behind
+    h=bpy.data.objects.new('MirrorHead',None);col.objects.link(h);h.parent=e;h.location=(0,-.058,.002);h.rotation_euler=(math.radians(-3),0,math.radians(-side*14))
+    ell('mirrorbezel',(.112,.030,.074),(0,0,0),blk,col,h,pw=3.4)
+    th=np.linspace(0,2*np.pi,96,endpoint=False);c,sn=np.cos(th),np.sin(th);X=.101*np.sign(c)*np.abs(c)**(2/3.4);Z=.064*np.sign(sn)*np.abs(sn)**(2/3.4)
+    o=obj('mirrorglass',new_mesh('mirrorglass',np.stack([X,0*X-.0315,Z],1),[tuple(range(96))],mats=[gl],smooth=False),col);o.parent=h;return e
 def wheel(col,parent,x,y,r):
     e=bpy.data.objects.new('Wheel',None);col.objects.link(e);e.parent=parent;e.location=(x,y,WR);sg=1 if x>0 else -1
     W=.108;pr=[(-W*.72,.222),(-W*.98,.262),(-W,.300),(-W*.84,.334),(-W*.55,.345),(W*.55,.345),(W*.84,.334),(W,.300),(W*.98,.262),(W*.72,.222)]
@@ -257,4 +261,16 @@ def interior(sc,s):
     bonnet(col,R)
     for sd in(-1,1): mirror(col,R,sd)
     g=obj('ReflGround',new_mesh('ReflGround',[(-400,-900,0),(400,-900,0),(400,-1.,0),(-400,-1.,0)],[(0,1,2,3)],mats=[mat('ReflField',lambda q:pbr(q,(.032,.036,.024),.8),False)],smooth=False),col);g.visible_camera=False;g2=obj('ReflRoad',new_mesh('ReflRoad',[(-5.3,-900,.02),(1.9,-900,.02),(1.9,-1.,.02),(-5.3,-1.,.02)],[(0,1,2,3)],mats=[mat('ReflAsph',lambda q:pbr(q,(.03,.03,.031),.25),False)],smooth=False),col);g2.visible_camera=False
+    # what the door mirror sees behind the car: hazed tree lines, power poles, road edge line (reflection only)
+    rr=np.random.RandomState(4)
+    def back(n,V,F,c): o=obj(n,new_mesh(n,V,F,mats=[mat(n,flat(c,.9),False)],smooth=False),col);o.visible_camera=False
+    for k,(y,h,c) in enumerate(((-230.,9.,(.11,.12,.12)),(-120.,7.,(.045,.05,.047)))):
+        x=np.arange(-260,260,.7);z=np.zeros(len(x))
+        for _ in range(70 if k==0 else 26):
+            cx=rr.uniform(-250,250) if k==0 else rr.choice([-1,1])*rr.uniform(12,240);w=rr.uniform(3,9);z=np.maximum(z,h*rr.uniform(.5,1.)*np.sqrt(np.maximum(0,1-((x-cx)/w)**2)))
+        z=np.maximum(z*(1+.16*rr.randn(len(x))),.7);n=len(x);V=np.concatenate([np.stack([x,0*x+y,0*x],1),np.stack([x,0*x+y,z],1)]);q=np.arange(n-1)
+        back(f'ReflTrees{k}',V,np.stack([q,q+1,q+1+n,q+n],1),c)
+    for j,y in enumerate((-22.,-67.,-112.)):
+        x=6.4;back(f'ReflPole{j}',[(x-.14,y,0),(x+.14,y,0),(x+.10,y,9.5),(x-.10,y,9.5),(x-1.1,y,8.7),(x+1.1,y,8.7),(x+1.1,y,8.9),(x-1.1,y,8.9)],[(0,1,2,3),(4,5,6,7)],(.03,.03,.03))
+    back('ReflLine',[(1.55,-300,.03),(1.70,-300,.03),(1.70,-1,.03),(1.55,-1,.03)],[(0,1,2,3)],(.32,.33,.32))
     return R

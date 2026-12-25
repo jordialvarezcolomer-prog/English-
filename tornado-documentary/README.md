@@ -29,13 +29,31 @@
 
 On a machine with a GPU, raise the scale/sample arguments (`render_scene.py <frames> <scale%> <samples>`).
 
-## Open the Blender project
-`blender/tornado_shot3_exterior.blend` (exterior, car, trees, debris) and `blender/tornado_cabin.blend` open in Blender 5.2+.
-Car, camera, wheels and debris are ordinary keyframes. Foliage sway, cables and the storm background are set per frame by
-`world.update()` / `render_scene.set_plate()`, so scrubbing the timeline shows them frozen; use the scripts for animation renders.
+## Open the Blender projects (Blender 5.2+, textures packed)
+- `blender/tornado_shot3_exterior.blend`: road, trees, power line, debris and car, shot 3.
+- `blender/tornado_cabin.blend`: car interior, shot 2 (passenger side, door mirror).
+- `blender/tornado_volume.blend`: the tornado itself, linked to one sample OpenVDB frame beside it (`tornado_volume_f0160.vdb`).
+
+Other shots: `python blender/scripts/render_scene.py <frame> 10 1 --save x.blend`, `python blender/scripts/render_interior.py <shot> 10 1 --save x.blend`,
+then `python blender/scripts/pack.py x.blend`. Both need the storm plates (`run_volume.sh` + `plates.py`) in `cache/plates`.
+
+Car, camera, wheels and debris are ordinary keyframes. Foliage sway, cables and the storm background are set per frame by the scripts,
+so scrubbing the timeline shows them frozen; use the scripts for animation renders.
 
 ## Edit in Remotion
 `cd remotion && npm i && npm run studio`. Shots and the 8 audio stems are separate timeline layers.
+
+If Remotion cannot download its browser, set `REMOTION_BROWSER=/path/to/chrome-headless-shell` before `npm run render`.
+`remotion/public/footage/shot1-5.mp4` is the intermediate footage (near-lossless, one clip per shot), so the edit renders without Blender.
+
+## Limitations
+- Rendered with Blender's official Python module (`bpy`) on a 4-core CPU, no GPU. The 3D scene was rendered at 57% size (67% for shot 3),
+  the cabin at 85% and the storm at 50%, then scaled to 1080x1920 in compositing. Rain, spray, drops and grain are full size.
+- The tornado is a procedural density field animated in Python and rendered as OpenVDB in Cycles, not a fluid simulation.
+- Rain, mist, windscreen water and the grade are composited outside Blender. The cabin is one rendered plate per shot, moved with the
+  camera shake; the door-mirror reflection is therefore static.
+- Only the wiper sound is a generated sample; every other sound is synthesised. Levels were measured, the mix was not judged by ear.
+- EXR passes, storm plates and PNG frames are not in the repository (size); the rebuild steps recreate them.
 
 ## Asset sources and licences
 - Trees, leaf/bark/grass/dirt textures: ez-tree 1.1.0 by Daniel Greenheck, MIT (`assets/EZ-TREE-LICENSE.txt`).
