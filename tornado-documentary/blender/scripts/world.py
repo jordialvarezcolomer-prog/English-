@@ -270,6 +270,7 @@ def debris(sc,s,y0,r):
         o=obj('hero_'+k,me,D,sc=sz); cy=shots.car(shots.SHOTS[s][0]+T*30-.01)['y']+ya; vz=r.uniform(-1.2,.6); p=np.array([x-W[0]*sp*T,cy-W[1]*sp*T,z-vz*T]); w=r.uniform(3,7,3)*np.sign(r.randn(3)); 
         if k=='sh': w=np.array([5.2,3.1,2.2])
         fly(o,p,(W[0]*sp,W[1]*sp,vz),w,r.rand()*6,.15,.1)
+    if s==5: final_branch(D,twig2)
     # circulation around the vortex: lofted wreckage on helical orbits
     dk=mat('FarDebris',flat((.018,.016,.014),.8)); sh=[]
     for i in range(6): q=np.random.RandomState(i); V=q.uniform(-.5,.5,(8,3))*np.array([1,.5,.25])+0; sh.append(new_mesh('chunk',[(a*.5*q.uniform(.5,1),b*.28*q.uniform(.4,1),c*.1*q.uniform(.4,1)) for a in(-1,1) for b in(-1,1) for c in(-1,1)],[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],mats=[dk],smooth=False))
@@ -280,6 +281,10 @@ def debris(sc,s,y0,r):
             P=shots.tornado(f0+t*30.)[0] if f0+t*30<shots.SHOTS[s][1] else shots.tornado(shots.SHOTS[s][1]-1)[0]
             a=ph+w*t; q=rr*(1+.06*math.sin(t*3+k)); return ((P[0]+q*math.cos(a),P[1]+q*math.sin(a),z+vz*t),(sp[0]*t,sp[1]*t,sp[2]*t))
         DEB.append((o,f))
+def final_branch(D,me):
+    """last half second: a torn limb comes straight at the windscreen; the footage cuts before it lands"""
+    c=shots.car(299.9); end=np.array([c['x']-.30,c['y']+2.15,1.50]); vel=np.array([-5.5,-19.,-.9]); o=obj('hero_last',me,D,sc=2.3)
+    DEB.append((o,lambda t:(tuple(end+vel*(t-1.6)),(1.1+4.2*(t-1.6),.5+2.6*(t-1.6),2.0+3.1*(t-1.6)))))
 def key_animation(s):
     """bake debris trajectories to F-curves (motion blur + editable .blend)"""
     a,b=shots.SHOTS[s]; fr=list(range(a-1,b+1))

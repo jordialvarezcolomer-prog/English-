@@ -207,7 +207,7 @@ def frame(f,water,W,H):
         if s!=2:
             w=cv2.imread(wp,-1).astype('f')/65535;w=cv2.GaussianBlur(cv2.warpPerspective(cv2.resize(w,(W,H),interpolation=cv2.INTER_LINEAR),HM,(W,H),flags=cv2.INTER_LINEAR),(0,0),1.6*sc);im=im*(1-w[...,3:])+w[...,2::-1]*.10*w[...,3:]+.012*w[...,3:]
         I=cached(('i',s),lambda:cv2.resize(exr.read(f'{ROOT}/renders/interior/shot{s}.exr'),(W,H),interpolation=cv2.INTER_AREA));I=cv2.warpPerspective(I,HM,(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
-        ia=np.clip(I[...,3:],0,1);fl={1:1.1,2:1.35,4:.95,5:.88}[s]*(1+.03*_n(t*1.3,s));im=im*(1-ia)+np.maximum(I[...,:3],0)*fl
+        ia=np.clip(I[...,3:],0,1);fl={1:1.45,2:1.5,4:1.6,5:1.6}[s]*(1+.03*_n(t*1.3,s));im=im*(1-ia)+np.maximum(I[...,:3],0)*fl
     else:   # a few drops on the documentary camera's own front element
         r=np.random.RandomState(12);n=26;x=r.rand(n)*W;y=r.rand(n)*H;R=r.lognormal(math.log(9),.55,n)*sc;born=r.uniform(-1.5,2.0,n);k_=born<t;y=y+np.clip(t-born,0,9)*r.uniform(0,16,n)*sc
         NX,NY,C,E=drop_maps(W,H,*[q[k_].astype('f') for q in(x,y,R,R*1.12,r.rand(n))]);C=cv2.GaussianBlur(C,(0,0),4.5*sc);NX=cv2.GaussianBlur(NX,(0,0),4*sc);NY=cv2.GaussianBlur(NY,(0,0),4*sc);X,Y=np.meshgrid(np.arange(W,dtype='f'),np.arange(H,dtype='f'));rf=cv2.remap(im.astype('f'),X-NX*70*sc,Y-NY*70*sc,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT);im=im*(1-C[...,None]*.6)+cv2.GaussianBlur(rf,(0,0),5*sc)*C[...,None]*.6

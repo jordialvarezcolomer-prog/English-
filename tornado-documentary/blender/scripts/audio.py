@@ -92,6 +92,7 @@ put(ev,pan(sheet(1.15,.34),.0),E5+.86-.575)
 # braking: ABS pulse on wet skid, dive thump, settle
 n=int(1.3*SR);q=np.arange(n)/SR;sk=bp(R.randn(n,2),650,3400)*(.55+.45*np.sign(np.sin(2*np.pi*14*q)))[:,None]*np.clip(q*9,0,1)[:,None]*np.clip((1.27-q)*5,0,1)[:,None]*(1-.35*q)[:,None];sq=np.sin(2*np.pi*np.cumsum(880-190*q+35*np.sin(2*np.pi*14*q))/SR)*np.clip(q*5,0,1)*np.clip(1.2-q,0,1)*(.6+.4*np.sin(2*np.pi*14*q))
 put(ev,cabin(sk*.30+pan(sq*.045,0)),E5+.04);put(ev,cabin(pan(hit(58,.75,.5),0)),E5+.12);put(ev,cabin(pan(hit(47,.6,.5),0)),E5+1.27)
+put(ev,whoosh(1.0,240,1900,.35,-.1,.50),9.98-.5);put(ev,pan(crack(.45,7),.3),E5+.95)
 S['events']=ev*.85
 mixd=sum(S.values())*1.05
 # look-ahead limiter computed on the mix and applied identically to every stem (stems still sum to the limited master)
