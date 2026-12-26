@@ -7,7 +7,7 @@ K=[None]
 def cam_at(f,s):
     k=K[0];return cam_M(k,(f-shots.SHOTS[s][0]-CUT[k][3])/30)
 comp.cam_at=cam_at
-LOOK=dict(A=(4.6,.0,.8),B=(2.7,.5,1.),C=(2.75,.55,1.),D=(2.6,.55,1.),E=(2.7,.5,1.),F=(3.1,.07,.8),G=(3.3,.25,.45),H=(3.2,0,0),I=(3.7,0,0))   # exposure, mist, rain
+LOOK=dict(A=(4.6,.0,.8),B=(2.7,.5,1.),C=(2.75,.55,1.),D=(2.6,.55,1.),E=(2.7,.5,1.),F=(3.1,.07,.8),G=(3.3,.25,.45),H=(3.2,0,0),I=(6.0,0,0))   # exposure, mist, rain
 def frame(f,W,H,sd):
     k=which(f);K[0]=k;a,b,s,off=CUT[k];bf=shots.SHOTS[s][0]+off+f-a;t=(f-a)/30;q=H/1920;ev,ms,rn=LOOK[k];comp.puffs();HZ=comp.HZ0*comp.HC[s]
     im=np.maximum(exr.read(f'{sd}/{f:04d}.exr')[...,:3],0);im=cv2.resize(im,(W,H),interpolation=cv2.INTER_CUBIC);im=np.maximum(im+(im-cv2.GaussianBlur(im,(0,0),1.6*q))*.55,0);M,p,foc=cam_M(k,t);kk=foc/36*H
