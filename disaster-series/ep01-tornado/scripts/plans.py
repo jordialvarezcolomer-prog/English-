@@ -14,21 +14,28 @@ G=(.88,1.10,.84)
 def birds(S):
     import world
     S.road([(8,30,16)]);y=S.y;blk=world.mat('Crow',world.flat((.012,.012,.014),.45));B=[];r=np.random.RandomState(3);wires=[w for w in world.WIRES if y+5<w[1][0][1]<y+15]
-    body=world.new_mesh('crow',[(.17*cos(a)*sin(b)*1.,.055*sin(a)*sin(b),.055*cos(b)) for b in np.linspace(.05,3.09,8) for a in np.linspace(0,6.283,10,endpoint=False)],np.array([(j*10+i,j*10+(i+1)%10,(j+1)*10+(i+1)%10,(j+1)*10+i) for j in range(7) for i in range(10)]),mats=[blk])
-    wing=world.new_mesh('wing',[(.09,0,0),(-.09,0,0),(.11,.20,.02),(-.10,.20,.02),(.02,.44,0),(-.12,.40,0)],[(0,1,3,2),(2,3,5,4)],mats=[blk],smooth=False)
+    CV=[];CF=[]
+    def blob(c,rx,ry,rz,n=14,m=10,tw=0.):
+        k=len(CV)
+        for b in np.linspace(.04,3.10,m):
+            for a in np.linspace(0,2*math.pi,n,endpoint=False): x=-cos(b)*rx;q=sin(b);CV.append((c[0]+x*cos(tw)-q*sin(a)*rz*sin(tw),c[1]+q*cos(a)*ry,c[2]+x*sin(tw)+q*sin(a)*rz*cos(tw)))
+        CF.extend((k+j_*n+i_,k+j_*n+(i_+1)%n,k+(j_+1)*n+(i_+1)%n,k+(j_+1)*n+i_) for j_ in range(m-1) for i_ in range(n))
+    blob((0,0,0),.135,.056,.060);blob((.135,0,.040),.047,.036,.038);blob((.195,0,.036),.038,.011,.013);blob((-.165,0,-.012),.105,.034,.009,tw=.10)   # body, head, beak, tail
+    for q in(-1,1):blob((-.055,.047*q,.010),.150,.018,.046,tw=.08)                                                                                # folded wings
+    body=world.new_mesh('crow',CV,CF,mats=[blk]);wing=world.new_mesh('wing',[(.07,0,0),(-.08,0,0),(.10,.13,.02),(-.10,.14,.02),(.08,.27,.01),(-.10,.27,.0),(.00,.40,-.01),(-.09,.36,-.01),(-.03,.47,-.02),(-.08,.42,-.02)],[(0,1,3,2),(2,3,5,4),(4,5,7,6),(6,7,9,8)],mats=[blk],smooth=False)
     for i in range(34):
-        w=wires[r.randint(len(wires))];q=w[1][1:-1];a=q[int(r.rand()**1.7*len(q)*.8)]+np.array([0,r.uniform(-1.2,1.2),.05]);a[2]-=.0;o=world.obj('crow',body,S.X,tuple(a),sc=1.5);L=world.obj('wl',wing,S.X);R=world.obj('wr',wing,S.X);R.scale=(1,-1,1);L.parent=R.parent=o;B.append((o,L,R,a,r.uniform(.12,.55),r.uniform(-1,1),r.uniform(8,12),r.uniform(3,6),r.rand()*6))
+        w=wires[r.randint(len(wires))];q=w[1][1:-1];a=q[int(r.rand()**1.7*len(q)*.8)]+np.array([0,r.uniform(-1.2,1.2),.13]);a[2]-=.0;o=world.obj('crow',body,S.X,tuple(a),sc=1.5);L=world.obj('wl',wing,S.X);R=world.obj('wr',wing,S.X);R.scale=(1,-1,1);L.parent=R.parent=o;B.append((o,L,R,a,r.uniform(.12,.55),r.uniform(-1,1),r.uniform(8,12),r.uniform(3,6),r.rand()*6))
     for i in S.fr():
         t=i/30
         for o,L,R,a,t0,yw,v,up,ph in B:
-            u=max(0.,t-t0);h=2.4+.5*yw;p=a+np.array([-cos(h-1.6)*v*u*u*.9-.6*u,-(1.2+yw)*v*.55*u*u,up*u*(.5+u*.6)]);p[2]=max(p[2],a[2]-.05);o.location=p;o.rotation_euler=(.4*yw*min(1,u*3),-.35*min(1,u*4),3.1+yw*.7);g=1.0*sin(t*42+ph) if u>0 else -1.35
+            u=max(0.,t-t0);h=2.4+.5*yw;p=a+np.array([-cos(h-1.6)*v*u*u*.9-.6*u,-(1.2+yw)*v*.55*u*u,up*u*(.5+u*.6)]);p[2]=max(p[2],a[2]);o.location=p;o.rotation_euler=(.4*yw*min(1,u*3),-.80+.45*min(1,u*4),3.1+yw*(1.2-.5*min(1,u*3)));k=.04+.96*min(1,u*9);L.scale=(1,k,1);R.scale=(1,-k,1);g=1.0*sin(t*42+ph) if u>0 else -1.35
             L.rotation_euler=(g,0,0);R.rotation_euler=(-g,0,0)
-            for x in(o,L,R):x.keyframe_insert('rotation_euler',frame=S.F(i))
+            for x in(o,L,R):x.keyframe_insert('rotation_euler',frame=S.F(i));x.keyframe_insert('scale',frame=S.F(i))
             o.keyframe_insert('location',frame=S.F(i))
     S.cam=lambda t:shake(((4.9,y+1.5+.6*t,4.2),13-9*t,24+7*t,-3,30),t,2.,.4)
 @shot(11,10.98,s=1,off=0,ev=3.6,mist=0,rain=0,tint=G,calm=True)
 def wheatwoman(S):
-    y=S.y;S.road([(-24,30,0,('Trees','Grass'),(16,40))]);S.wheat(-15,-6,hole=(-15.35,4.6,.35));S.house(5,-26,66,20)
+    y=S.y;S.road([(-24,30,0,('Trees','Grass'),(16,40))]);S.wheat(-15,-6,n=6500,hole=(-15.35,4.6,.35));S.house(5,-26,66,20)
     S.stander('mia',(-15.35,y+4.6,0),-6,lambda t:{'Head':(0,-10*smooth(t/.8),14-26*smooth((t-.2)/.9)),'Neck':(0,-7*smooth(t/.8),0),'L UpperArm':(-30,4,0),'R UpperArm':(30,4,0)})
     S.cam=lambda t:((-14.75+.25*t,y+1.9+.55*t,1.50),-11,3.5+2*t,0,33)
 @shot(12,12.46,s=1,off=0,ev=3.0,mist=0,rain=0,tint=(.82,1.13,.78),calm=True)
@@ -355,7 +362,7 @@ def lightning(S):
     y=S.y;S.eye(62.,spin=.30,bright=.55);S.orbit(300,62.,8,260,w=1.1,big=2.);S.flash([(0,1.),(.05,.25),(.10,.9),(.22,.35),(.36,.15),(.40,1.),(.46,.2),(.52,.7),(.75,0)],.22);S.stander('mia',(.9,y+5.,0),10,lambda t:{'Head':(0,-30,0),'Neck':(0,-22,0),'L UpperArm':(24,-30,0),'L Forearm':(50,-50,-20)});S.cam=lambda t:shake(((.1,y-.5,.6),4,38,-6,16),t,53.,.9,1.6)
 @shot(60,65.08,s=1,off=0,ev=3.0,mist=0,rain=.1,calm=True,fx='1928')
 def farm28(S):
-    y=S.y;S.road([(-24,30,0,('Trees','Grass'),(16,40))]);S.wheat(-15,-6,n=11000);S.house(5,-22,46,28);S.tornado((-95,y+620,0),1.05,1,10);cloudlid(S,z=740,cy=620,cx=-95,spin=1.2,dark=.8);S.cam=lambda t:shake(((-15,y+.4*t,1.35),-7,9,0,26),t,54.,.5,1.2)
+    y=S.y;S.road([(-24,30,0,('Trees','Grass'),(16,40))]);S.wheat(-15,-6,n=6000);S.house(5,-22,46,28);S.tornado((-95,y+620,0),1.05,1,10);cloudlid(S,z=740,cy=620,cx=-95,spin=1.2,dark=.8);S.cam=lambda t:shake(((-15,y+.4*t,1.35),-7,9,0,26),t,54.,.5,1.2)
 @shot(61,66.36,s=1,off=0,ev=3.2,mist=0,rain=.1,calm=True,fx='1928')
 def farmer28(S):
     y=S.y;S.road([(-12,16,14)]);S.stander('farmer',(-12.3,y+4.2,0),172,lambda t:{'Head':(0,-6-26*smooth((t-.1)/.8),0),'Neck':(0,-22*smooth((t-.1)/.8),0),'Spine1':(0,-8*smooth(t/.9),0),'R UpperArm':(6,-34*smooth((t-.2)/.6),0),'R Forearm':(-60*smooth((t-.2)/.6),-70*smooth((t-.2)/.6),0)}).face(.5)
