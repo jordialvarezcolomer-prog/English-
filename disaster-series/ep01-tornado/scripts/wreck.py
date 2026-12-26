@@ -25,8 +25,9 @@ def m_brick(q):
 def m_fluff(q): P=_rest(q); return pbr(q,q.mix(q.noise(P,30,4),(.50,.28,.27,1),(.40,.20,.18,1)),.95,Normal=bump(q,q.noise(P,45,5,.8),1.,.03))
 def m_conc(q):
     P=_rest(q); n=q.noise(P,1.3,8,.72); return pbr(q,q.ramp(n,(.35,(.085,.084,.080)),(.68,(.21,.205,.19))),q.ramp(q.noise(P,.8,3),(.42,.12),(.58,.6)),Normal=bump(q,q.noise(P,24,6,.7),.35,.01))
-MATS=[('Clap',m_clap),('RawWood',m_raw),('Shingle',m_shingle),('Plaster',m_plaster),('Trim',m_trim),('Pane',m_pane),('Brick',m_brick),('Fluff',m_fluff),('Concrete',m_conc)]
-CL,RW,SH,PL,TR,PN,BR,FL,CO=range(9)
+def m_shard(q): return q.n('ShaderNodeMixShader',{0:.28,1:q.n('ShaderNodeBsdfTransparent',{0:(.80,.90,.88,1)}).outputs[0],2:q.n('ShaderNodeBsdfGlossy',{0:(.9,1,1,1),1:.03}).outputs[0]}).outputs[0]
+MATS=[('Clap',m_clap),('RawWood',m_raw),('Shingle',m_shingle),('Plaster',m_plaster),('Trim',m_trim),('Pane',m_pane),('Brick',m_brick),('Fluff',m_fluff),('Concrete',m_conc),('Shard',m_shard)]
+CL,RW,SH,PL,TR,PN,BR,FL,CO,GL=range(10)
 def rotm(ax,an):
     """axis-angle -> matrices, vectorised"""
     ax=ax/np.maximum(np.linalg.norm(ax,axis=1,keepdims=True),1e-9);c=np.cos(an);s=np.sin(an);x,y,z=ax.T;C=1-c
