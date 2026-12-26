@@ -2,3 +2,4 @@ cache/
 renders/
 __pycache__/
 *.blend1
+out/*_part*
