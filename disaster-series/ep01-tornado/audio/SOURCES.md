@@ -1,0 +1,3 @@
+- `narration.mp3`: supplied by the channel owner.
+- `*_elevenlabs.mp3`: generated with ElevenLabs Sound Effects on the owner's account; its plan's terms apply.
+- Low hits on the cuts: synthesised in `scripts/mix_hook.py`.
