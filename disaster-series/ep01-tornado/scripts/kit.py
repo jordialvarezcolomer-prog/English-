@@ -296,7 +296,7 @@ class Stage:
             alive=q.m('LESS_THAN',q.m('ADD',P.outputs[1],q.m('MULTIPLY',q.m('SUBTRACT',rnd,.5),160.)),pw.outputs[0]);wall=q.mix(rnd,(.10,.098,.092,1),(.26,.24,.21,1));wall=q.mix(q.noise(G.outputs['Position'],.12,5),wall,(.07,.068,.064,1))
             b=pbr(q,q.mix(gl,wall,(.020,.026,.030,1)),q.mix(gl,(.7,)*3+(1,),(.10,)*3+(1,)),Specular_IOR_Level=.7);e=q.n('ShaderNodeEmission',{0:q.mix(q.n('ShaderNodeSeparateXYZ',{0:W.outputs[1]}).outputs[0],(1.,.55,.22,1),(.95,.86,.70,1)),1:q.m('MULTIPLY',q.m('MULTIPLY',gl,on),q.m('MULTIPLY',alive,q.m('ADD',.012,q.m('MULTIPLY',q.m('POWER',q.n('ShaderNodeSeparateXYZ',{0:W.outputs[1]}).outputs[1],2.2),.17))))}).outputs[0];return q.n('ShaderNodeAddShader',{0:b,1:e}).outputs[0]
         M=mat('Tower',tower);S.tower=M;r=np.random.RandomState(seed)
-        S.ground(lambda q:(lambda P:pbr(q,q.mix(q.noise(P,.8,6),(.018,.019,.020,1),(.040,.040,.040,1)),q.ramp(q.noise(P,.22,5),(.42,.05),(.60,.42)),Normal=world.bump(q,q.noise(P,30,4),.25,.006),Specular_IOR_Level=.6))(q.n('ShaderNodeTexCoord').outputs['Object']),6000,0.,'WetStreet')
+        S.ground(lambda q:(lambda P:pbr(q,q.mix(q.noise(P,.8,6),(.018,.019,.020,1),(.040,.040,.040,1)),q.ramp(q.noise(P,.22,5),(.42,.05),(.60,.42)),Normal=world.bump(q,q.noise(P,30,4),.25,.006),Specular_IOR_Level=.6))(q.n('ShaderNodeTexCoord').outputs['Object']),27000,0.,'WetStreet')
         S.bl=[]
         for i in range(rows):
             for j in range(layers):

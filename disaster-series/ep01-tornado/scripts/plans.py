@@ -360,7 +360,7 @@ def rising(S):
 @shot(59,64.36,s=1,off=0,ev=2.1,**EY)
 def lightning(S):
     y=S.y;S.eye(62.,spin=.30,bright=.55);S.orbit(300,62.,8,260,w=1.1,big=2.);S.flash([(0,1.),(.05,.25),(.10,.9),(.22,.35),(.36,.15),(.40,1.),(.46,.2),(.52,.7),(.75,0)],.22);S.stander('mia',(.9,y+5.,0),10,lambda t:{'Head':(0,-30,0),'Neck':(0,-22,0),'L UpperArm':(24,-30,0),'L Forearm':(50,-50,-20)});S.cam=lambda t:shake(((.1,y-.5,.6),4,38,-6,16),t,53.,.9,1.6)
-@shot(60,65.08,s=1,off=0,ev=3.0,mist=0,rain=.1,calm=True,fx='1928')
+@shot(60,65.08,s=1,off=0,ev=4.4,mist=0,rain=.1,calm=True,fx='1928')
 def farm28(S):
     y=S.y;S.road([(-24,30,0,('Trees','Grass'),(16,40))]);S.wheat(-15,-6,n=6000);S.house(5,-22,46,28);S.tornado((-95,y+620,0),1.05,1,10);cloudlid(S,z=740,cy=620,cx=-95,spin=1.2,dark=.8);S.cam=lambda t:shake(((-15,y+.4*t,1.35),-7,9,0,26),t,54.,.5,1.2)
 @shot(61,66.36,s=1,off=0,ev=3.2,mist=0,rain=.1,calm=True,fx='1928')
@@ -394,10 +394,10 @@ def crowd(S,n,x0,y0,dy,seed=1,v=6.):
         x,d=x0[i%len(x0)]+r.uniform(-.4,.4),y0+dy*i;S.runner(W[(i+seed)%8],lambda t,x=x,d=d,k=r.uniform(.92,1.08):(x,S.y+d-v*k*t,.03),phase=r.rand(),speed=1.15,scream=.9)
 @shot(68,73.86,s=4,off=0,ev=2.8,mist=.25,rain=.8,calm=True)
 def notalone(S):
-    y=S.y;S.city(rows=9);cloudlid(S,z=680,cy=620,spin=1.6,dark=.75);S.tornado((-6,y+620,0),.95,0,16,haze=.12);S.cars([(3.4,y+16,.75,(0,0,.15)),(-4.2,y+24,.75,(0,0,3.3)),(5.4,y+33,.75,(0,0,-.5)),(-2.2,y+41,.75,(0,0,1.2))]);crowd(S,7,(-1.6,1.4,-.2,2.6),8.2,1.5);S.loose(260,(-9,12,3),(12,70,28),(-9,-6,1));S.cam=lambda t:shake(((.3,y+1.2-2.2*t,1.05),0,11,2,21),t,65.,1.7,2.1)
+    y=S.y;S.city(rows=7,width=24);cloudlid(S,z=680,cy=620,spin=1.6,dark=1.0);S.tornado((-8,y+600,0),.34,0,16,haze=.04,tint=(.36,.38,.40));S.cars([(3.4,y+16,.75,(0,0,.15)),(-4.2,y+24,.75,(0,0,3.3)),(5.4,y+33,.75,(0,0,-.5)),(-2.2,y+41,.75,(0,0,1.2))]);crowd(S,7,(-1.6,1.4,-.2,2.6),8.2,1.5);S.loose(260,(-9,12,3),(12,70,28),(-9,-6,1));S.cam=lambda t:shake(((.3,y+1.2-2.2*t,1.05),0,11,2,21),t,65.,1.7,2.1)
 @shot(69,75.06,s=4,off=6,ev=2.8,mist=.25,rain=.8,calm=True)
 def two(S):
-    y=S.y;S.city(rows=10,seed=5,width=15);cloudlid(S,z=690,cy=700,cx=-60,spin=1.6,dark=.7);S.tornado((-95,y+640,0),.86,0,30,haze=.10);S.tornado((120,y+780,0),.95,1,20,haze=.18,flip=True);S.loose(200,(-14,20,4),(16,80,34),(-12,-5,2));S.cam=lambda t:shake(((-3,y+4,2.0),1,17,-3,19),t,66.,1.2,2.)
+    y=S.y;S.city(rows=7,seed=5,width=36);cloudlid(S,z=690,cy=620,cx=0,spin=1.6,dark=1.0);S.tornado((-40,y+560,0),.23,0,30,haze=.03,tint=(.36,.38,.40));S.tornado((44,y+600,0),.25,1,20,haze=.05,flip=True,tint=(.36,.38,.40));S.loose(200,(-14,20,4),(16,80,34),(-12,-5,2));S.cam=lambda t:shake(((0,y+4,2.0),0,13,-3,26),t,66.,1.2,2.)
 @shot(70,75.80,s=4,off=10,ev=2.7,mist=.2,rain=.8,calm=True)
 def three(S):
     y=S.y;S.city(rows=12,seed=8,layers=5,y0=40);S.haze(1700);cloudlid(S,z=760,cy=900,spin=1.6,dark=.7)
@@ -420,7 +420,7 @@ def blackout(S):
 @shot(73,79.26,s=4,off=0,ev=2.8,mist=.2,rain=.8,calm=True)
 def peel(S):
     import wreck
-    y=S.y;S.city(rows=8,seed=17,width=12);cloudlid(S,z=650,cy=520,spin=1.7,dark=.7);S.tornado((-22,y+520,0),.9,1,22,haze=.1);g=wreck.Wreck(3);r=g.r;b=[q for q in S.bl if q[0]>0][3:];x,yy,w,d,h=min([q for q in S.bl if q[0]>0],key=lambda q:abs(q[1]-(y+48))+(0 if q[4]>30 else 60));fx=x-w/2-.08
+    y=S.y;S.city(rows=6,seed=17,width=17);cloudlid(S,z=650,cy=520,spin=1.7,dark=.7);S.tornado((-14,y+520,0),.32,1,22,haze=.04,tint=(.36,.38,.40));g=wreck.Wreck(3);r=g.r;b=[q for q in S.bl if q[0]>0][3:];x,yy,w,d,h=min([q for q in S.bl if q[0]>0],key=lambda q:abs(q[1]-(y+48))+(0 if q[4]>30 else 60));fx=x-w/2-.08
     for i in range(int(d/1.6)):
         for j in range(int(min(h,70)/1.9)):g.box((fx,yy-d/2+(i+.5)*1.6,1.+(j+.5)*1.9),(.03,1.5,1.8),r.choice([wreck.PN,wreck.GL,wreck.PN]))
     g.finish('Peel',S.X);g.dyn((-15,-9,3),.45,(1.,2.6),7.,1.);g.release(lambda c:.02+np.abs(c[:,2]-22)*.018+np.abs(c[:,1]-yy)*.012,.08);g.puff=1.2;S.W.append(g)
@@ -429,9 +429,9 @@ def peel(S):
 def clock2(S): clockwall(S,16*3600+58*60+30,0,(2.6,0),stop=True)
 @shot(75,81.18,s=4,off=0,ev=2.7,mist=.3,rain=.9,calm=True)
 def merge(S):
-    y=S.y;S.city(rows=9,seed=21,width=17);cloudlid(S,z=700,cy=600,spin=1.9,dark=.6)
-    for x,x1,k,i,s_,f in((-190,-60,0,3,.86,False),(-70,-20,2,22,.98,False),(80,22,1,36,.9,True),(210,64,0,28,.84,True)):
-        o=S.tornado((x,y+620+abs(x)*.4,0),s_,k,i,haze=.10,flip=f)
+    y=S.y;S.city(rows=6,seed=21,width=44);cloudlid(S,z=700,cy=600,spin=1.9,dark=.6)
+    for x,x1,k,i,s_,f in((-125,-34,0,3,.40,False),(-45,-12,2,22,.46,False),(40,12,1,36,.42,True),(120,38,0,28,.38,True)):
+        o=S.tornado((x,y+620+abs(x)*.4,0),s_*.82,k,i,haze=.05,flip=f,tint=(.36,.38,.40))
         S.up.append(lambda t,o=o,x=x,x1=x1:setattr(o.location,'x',x+(x1-x)*float(smooth(t/1.3))))
     S.stander('mia',(.2,y+7.5,.03),0,lambda t:{'Head':(0,-14,0),'Neck':(0,-8,0),'L UpperArm':(2,6,0),'R UpperArm':(-2,6,0)});S.loose(500,(-14,14,1),(16,80,36),(-7,-10,5),big=1.3);S.cam=lambda t:shake(((.75,y+3.6-1.2*t,.7),-2,14,0,19),t,71.,.9+.7*t,1.8)
 @shot(76,82.44,s=5,off=0,ev=2.9,mist=.5,rain=1.)
