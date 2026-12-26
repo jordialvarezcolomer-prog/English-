@@ -1,42 +1,42 @@
 PROMPT PARA LA VOZ
 
-Genera una narración en inglés, voz masculina adulta, grave y cercana.
-Estilo: documental de catástrofes de cine. Habla directamente a "you", como si el espectador estuviera
-allí. Empieza tranquilo e inquietante y sube la tensión escena a escena hasta el final. Serio, sin humor.
+Genera una narración en inglés, voz masculina adulta, grave, intensa y muy cercana.
+Estilo: tráiler de película de catástrofes. Habla directamente a "you", como si el espectador estuviera
+dentro. Engancha desde la PRIMERA palabra. Serio, sin humor.
 
 CALIDAD DE AUDIO: voz CLARA y cercana, micrófono de estudio. Sin eco, sin reverberación, sin sonido apagado.
 
-RITMO: unas 150 palabras por minuto. Pausas cortas entre frases (medio segundo), nunca largas.
+RITMO: rápido y cortante, unas 165 palabras por minuto. Frases cortas como golpes. Pausas mínimas.
 Sin silencio al principio ni al final de cada archivo.
 
-TONO: sigue las marcas entre corchetes. Palabras en MAYÚSCULAS: enfatizadas.
+TONO: sigue las marcas entre corchetes. Palabras en MAYÚSCULAS: golpeadas con fuerza.
 
 SALIDA: solo voz, sin música ni efectos. Un archivo por escena (8 archivos: 01.mp3 ... 08.mp3).
-Duración total esperada: entre 75 y 95 segundos. Si te sale menos de 65 segundos, dímelo.
+Duración total esperada: entre 70 y 85 segundos. Si te sale menos de 65 segundos, dímelo.
 
 ------------------------------------------------
 (Si la herramienta lee las marcas en voz alta, quita lo que va entre corchetes.)
 
 ESCENA 1
-[calm, ominous] What would happen if you were caught inside a TORNADO? [low] It starts with something strange. The birds go quiet. And the sky turns green.
+[intense, straight in] What would happen if you were caught inside a TORNADO? [fast] Your house. Your car. Your street. [cold] GONE. In seconds. [low] And it all starts... with silence.
 
 ESCENA 2
-[calm, tense] Then, the sirens. If you're lucky, you have about ten minutes. [darker] If you're not... you have none.
+[whisper, tense] The birds stop. The air goes still. The sky turns GREEN. [sudden, loud] Then, the SIRENS! [fast] You have ten minutes. Maybe less. Maybe NONE.
 
 ESCENA 3
-[building] The clouds begin to rotate. A funnel reaches down and touches the ground. [slow, heavy] It's more than a kilometre wide. And it's coming straight for you.
+[building] The clouds start to spin. Something reaches down. It touches the ground... [hard] and EVERYTHING it touches disappears. [slow, heavy] It's a kilometre wide. And it's coming for YOU.
 
 ESCENA 4
-[urgent] You run to your car. BAD idea. [fast] The strongest tornadoes can lift a car off the road, and throw it like a toy.
+[urgent] You run to your car. [hard] WRONG move. [fast] The wheels leave the road. One ton of metal, flying like a TOY.
 
 ESCENA 5
-[urgent, breathless] So you run inside. Your ears pop. The windows EXPLODE. [intense] And the wind isn't what kills you. It's what the wind is carrying.
+[breathless] So you hide inside. Your ears POP. The walls start to breathe. The windows... [shouting] EXPLODE! [cold] And it's not the wind that kills you. It's what's IN it.
 
 ESCENA 6
-[intense, rising] Wood. Glass. Metal. At three hundred kilometres an hour, a simple plank can go through a wall. [shouting] Then the roof is GONE!
+[fast, rising] Glass. Nails. Steel. Whole TREES. At three hundred kilometres an hour, a piece of wood goes straight through a wall. [quiet] You look up. [shouting] And the roof is GONE!
 
 ESCENA 7
-[whisper, sudden calm] And then... silence. You're in the eye. [awed] You look up, and see a spinning tunnel of cloud, lit by lightning. Almost nobody has seen this and lived.
+[whisper, sudden calm] Then... nothing. No wind. No sound. [awed] You're inside the EYE. A tunnel of cloud, a kilometre high, lit by lightning. In 1928, a farmer looked up into one. [low] And lived to tell it.
 
 ESCENA 8
-[low, slow] But the other side is still coming. [building] And this time, it isn't alone. Two. Three. FOUR tornadoes, closing in on the city. [pause, cold] You had ten minutes. [whisper] What would YOU have done?
+[low, fast] But you're only halfway. The other wall is coming. [building] And this time, it's not alone. Two. Three. FOUR of them. [shouting] The whole CITY! [pause, cold] You had ten minutes. [whisper] And you spent one of them... watching this.
