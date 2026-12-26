@@ -106,7 +106,7 @@ def lowering(S):
 @shot(20,21.98,s=2,off=0,ev=3.0,mist=.25,rain=.4,calm=True)
 def descend(S):
     y=S.y;S.road();cloudlid(S,z=700,cy=820,spin=1.6,dark=.75);S.tornado((-10,y+820,0),1.,0,24,grow=lambda t:.42+.46*smooth(t/1.35))
-    S.stander('ann',(-2.0,y+6.6,.03),8,lambda t:{'R UpperArm':(-10-14*t,-55*smooth(t/.35),0),'R Forearm':(0,-20,0),'Head':(0,-14,0)});S.stander('leo',(-.6,y+7.3,.03),-6,lambda t:{'Head':(0,-14,8),'L UpperArm':(8,-30,-20),'L Forearm':(60,-50,-40)})
+    S.stander('leo',(-.6,y+7.3,.03),-6,lambda t:{'Head':(0,-14,8),'L UpperArm':(8,-30,-20),'L Forearm':(60,-50,-40)})
     S.cam=lambda t:shake(((.7,y+.6,1.35),-6,11.5+t,1,31),t,13.,1.0,1.5)
 @shot(21,23.36,s=3,off=0,ev=2.9,mist=.3,rain=.4,calm=True)
 def touch(S):
@@ -135,22 +135,12 @@ def poles(S):
         for a,b in((t0,0),(t0+.03,2600),(t0+.07,400),(t0+.11,3200),(t0+.19,0)):
             if a>=0:L.data.energy=b;L.data.keyframe_insert('energy',frame=S.F(a*30))
     S.loose(260,(-9,6,.3),(16,40,7),(-22,-8,1));S.cam=lambda t:shake(((.4,y-1+2*t,.8),10,14,-4,22),t,16.,1.4,1.7)
-@shot(24,27.20,s=1,off=0,ev=2.7,mist=0,rain=.3,calm=True)
+@shot(24,27.20,s=3,off=0,ev=3.1,mist=0,rain=.5)
 def aerial(S):
-    import world,wreck
-    from world import mat,pbr,flat
-    y=S.y
-    def f(q):
-        P=q.n('ShaderNodeTexCoord').outputs['Object'];v=q.n('ShaderNodeTexVoronoi',{'Vector':q.n('ShaderNodeMapping',{0:P,3:(1.,.62,1.)}).outputs[0],'Scale':.0032},distance='CHEBYCHEV');c=q.n('ShaderNodeSeparateXYZ',{0:v.outputs[1]}).outputs[0];col=q.ramp(c,(.1,(.040,.050,.020)),(.4,(.105,.088,.040)),(.6,(.052,.066,.026)),(.9,(.080,.060,.036)));row=q.noise(q.n('ShaderNodeMapping',{0:P,3:(.20,.004,1.)}).outputs[0],1.,3);return pbr(q,q.mix(q.m('MULTIPLY',row,.5),col,q.mix(q.noise(P,.01,6),(.03,.032,.018,1),(.10,.09,.05,1))),.8)
-    S.ground(f,9000,0.,'Farmland');S.haze(5200,(.150,.166,.160));r=np.random.RandomState(6);road=mat('FarRoad',flat((.085,.083,.078),.3));T=mat('FarTree',flat((.020,.030,.012),.8));wh=mat('FarWall',flat((.42,.42,.40),.6));rf=mat('FarRoof',flat((.09,.07,.06),.6));rd=mat('FarBarn',flat((.16,.035,.022),.7))
-    S.box('rd',(9,12000,.4),(-60,y+3000,.2),road);S.box('rd',(9000,8,.4),(0,y+1050,.2),road);S.box('rd',(9000,8,.4),(0,y+2350,.2),road)
-    hm=world.new_mesh('FarHouse',[(-6,-5,0),(6,-5,0),(6,5,0),(-6,5,0),(-6,-5,6),(6,-5,6),(6,5,6),(-6,5,6),(-6,0,10),(6,0,10)],[(0,1,5,4),(2,3,7,6),(1,2,6,9,5),(3,0,4,8,7),(4,5,9,8),(6,7,8,9)],mats=[wh,rf,rd],mi=[0,0,0,0,1,1],smooth=False);bm=hm.copy();bm.polygons.foreach_set('material_index',[2,2,2,2,1,1]);tm=world.new_mesh('FarTreeM',[(4*cos(a)*sin(b)*(1+.2*sin(a*5+b*7)),4*sin(a)*sin(b)*(1+.2*sin(a*4)),4+4*cos(b)) for b in np.linspace(.1,3.,8) for a in np.linspace(0,6.283,10,endpoint=False)],np.array([(j*10+i,j*10+(i+1)%10,(j+1)*10+(i+1)%10,(j+1)*10+i) for j in range(7) for i in range(10)]),mats=[T])
-    for i in range(170):
-        x,z=r.uniform(-2600,2600),y+r.uniform(250,5200);x=-60+r.choice([-1,1])*r.uniform(20,60) if i<34 else x;z=y+r.uniform(250,2600) if i<34 else z;world.obj('h',hm,S.X,(x,z,0),(0,0,r.uniform(0,3)));world.obj('b',bm,S.X,(x+r.uniform(18,30),z+r.uniform(-20,20),0),(0,0,r.uniform(0,3)),1.4)
-        for _ in range(9):world.obj('t',tm,S.X,(x+r.normal(0,26),z+r.normal(0,26),0),(0,0,r.rand()*6),r.uniform(.8,1.8))
-    for i in range(2600): a=r.choice([-60,-900,840,1700,-1800]);world.obj('t',tm,S.X,(a+r.normal(0,14)+18,y+r.uniform(200,5000),0),(0,0,r.rand()*6),r.uniform(.7,1.9))
-    S.tornado((60,y+2700,-10),2.35,1,8,haze=.22);cloudlid(S,z=1620,cy=2700,cx=60,spin=1.8,dark=.8)
-    S.cam=lambda t:shake(((-190+50*t,y-60+40*t,330-10*t),6-1.5*t,3.5,-3+2*t,24),t,17.,.35)
+    # drone: over the tree tops, following the road straight at it
+    y=S.y;S.road([(-9,46,20)]);S.house(11,-9.5,46,12);S.car(lambda t:((-1.9,y+34-13*t,.75),(0,0,math.pi)))
+    S.tornado((4,y+400,0),.66,0,20,haze=.05);cloudlid(S,z=450,cy=400,cx=4,spin=1.8,dark=.7)
+    S.loose(420,(-60,60,6),(60,210,60),(-26,-14,2),big=2.2,seed=9);S.cam=lambda t:shake(((-7+4*t,y+2+13*t,17.5-2.2*t),-7+3*t,2.5-3*t,-6+7*t,22),t,17.,.8,1.4)
 @shot(25,28.64,s=5,off=2,ev=3.1,mist=.18,rain=.9)
 def coming(S):
     y=S.y;S.road()
