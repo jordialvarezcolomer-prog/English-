@@ -173,7 +173,7 @@ class Stage:
             P=fn(u,v,t);me.vertices.foreach_set('co',P.astype('f').ravel());me.attributes['velocity'].data.foreach_set('vector',((fn(u,v,t+.004)-fn(u,v,t-.004))/.008).astype('f').ravel());me.update();o.update_tag()
         S.up.append(up);return o
     # ---------------------------------------------------------------- living room of the farmhouse, window towards the storm
-    def room(S,lamp=True,window=True,ceiling=True,furn=True,broken=False,curtain='still',cloth=True):
+    def room(S,lamp=True,window=True,ceiling=True,furn=True,broken=False,curtain='still',cloth=True,skin='f'):
         import wreck,world
         from world import mat,pbr,flat,bump
         S.O=O=np.array([1.75,S.y+2.,.55]);w,d,h=5.0,5.6,2.75;x0=-w/2;A=wreck.Wreck(31);H=[(w/2-.95,w/2+.95,.75,2.15)];S.dim=(w,d,h)
@@ -187,7 +187,19 @@ class Stage:
             for j in range(10): A.box((0,(j+.5)*d/10,h+.12),(w,.045,.18),wreck.RW,None,7100+j//3)
         for x,y_,dx,dy in((0,d-.14,w,.02),(x0+.14,d/2,.02,d),(x0+w-.14,1.5,.02,3.)): A.box((x,y_,.07),(dx,dy,.14),wreck.TR)
         S.Rm=A.finish('Room',S.X,O);S.W.append(A)
-        S.haze(420)
+        S.haze(420);S.ground(world.m_ground,2500,O[2]-1.0,'Outside',60);S.skins=[]
+        if skin:
+            wp=mat('Wallpaper',lambda q:(lambda P:pbr(q,q.mix(q.ramp(q.noise(P,.9,6,.7),(.46,0.),(.72,.75)),q.mix(q.m('MULTIPLY',q.m('GREATER_THAN',q.m('SINE',q.m('MULTIPLY',q.m('ADD',q.n('ShaderNodeSeparateXYZ',{0:P}).outputs[0],q.n('ShaderNodeSeparateXYZ',{0:P}).outputs[1]),48.)),.35),.5),(.30,.29,.205,1),(.235,.245,.17,1)),(.13,.105,.066,1)),.78,Normal=bump(q,q.noise(P,70,3),.12,.002)))(q.n('ShaderNodeTexCoord').outputs['Object']));cl=mat('CeilPaint',lambda q:(lambda P:pbr(q,q.mix(q.ramp(q.noise(P,.8,6,.7),(.5,0.),(.75,.8)),(.40,.38,.33,1),(.20,.165,.11,1)),.85))(q.n('ShaderNodeTexCoord').outputs['Object']))
+            def sheet(nm,o,u,v,L,Hh,m,hole=None,nu=48,nv=30):
+                a=np.linspace(0,L,nu);b=np.linspace(0,Hh,nv)
+                if hole:a=np.unique(np.r_[a,hole[0],hole[1]]);b=np.unique(np.r_[b,hole[2],hole[3]])
+                A_,B_=np.meshgrid(a,b,indexing='ij');V=np.array(o)+A_[...,None]*np.array(u,float)+B_[...,None]*np.array(v,float);nb=len(b);i=np.arange((len(a)-1)*nb).reshape(len(a)-1,nb)[:,:-1];ca=(a[:-1]+a[1:])/2;cb=(b[:-1]+b[1:])/2;ok=np.ones(i.shape,bool)
+                if hole: ok=~((ca[:,None]>hole[0])&(ca[:,None]<hole[1])&(cb[None]>hole[2])&(cb[None]<hole[3]))
+                i=i[ok];me=world.new_mesh(nm,V.reshape(-1,3)+O,np.stack([i,i+nb,i+nb+1,i+1],1),mats=[m]);ob=world.obj(nm,me,S.X);S.skins.append((nm,ob,V.reshape(-1,3)))
+            e=.150
+            if 'f' in skin:sheet('SkinF',(x0,d-e,0),(1,0,0),(0,0,1),w,h,wp,H[0] if window else None)
+            sheet('SkinL',(x0+e,0,0),(0,1,0),(0,0,1),d,h,wp);sheet('SkinR',(x0+w-e,0,0),(0,1,0),(0,0,1),d,h,wp,(3.2,4.15,0.,2.1));sheet('SkinB',(x0,e,0),(1,0,0),(0,0,1),w,h,wp)
+            if ceiling:sheet('SkinC',(x0,0,h-.02),(1,0,0),(0,1,0),w,d,cl)
         if furn:
             dark=mat('DarkWood',lambda q:(lambda P:pbr(q,q.ramp(q.noise(q.n('ShaderNodeMapping',{0:P,3:(2,22,22)}).outputs[0],2,5),(.3,(.045,.022,.012)),(.75,(.13,.068,.036))),.32))(q.n('ShaderNodeTexCoord').outputs['Object']));sofa=mat('SofaCloth',lambda q:(lambda P:pbr(q,q.mix(q.noise(P,3,5),(.055,.085,.080,1),(.095,.125,.115,1)),.9,Normal=bump(q,q.noise(P,240,2,.8),.5,.002)))(q.n('ShaderNodeTexCoord').outputs['Object']));S.dark=dark
             b=lambda n,di,lo,m,rot=(0,0,0),bv=.05:S.box(n,di,O+np.array(lo),m,rot,None,bv)
@@ -200,13 +212,13 @@ class Stage:
                 e=bpy.data.objects.new('Frame',None);S.X.objects.link(e);e.location=O+np.array([x0+.16,y_,z_+c/2]);S.box('fr',(.03,a,c),(0,0,-c/2),dark,parent=e,bev=.006);S.box('pic',(.034,a-.07,c-.07),(.002,0,-c/2),gl,parent=e);S.frames.append(e)
         S.lamp=None
         if lamp:
-            e=bpy.data.objects.new('LampPivot',None);S.X.objects.link(e);e.location=O+np.array([.1,2.7,h]);sh=mat('Shade',lambda q:q.n('ShaderNodeBsdfPrincipled',{'Base Color':(.40,.33,.22,1),'Roughness':.8,'Emission Color':(1,.55,.22,1),'Emission Strength':1.1}).outputs[0],False);c=S.tube('cord',[(0,0,0),(0,0,-.62)],.006,mat('Cord',flat((.02,.02,.02),.5)));c.parent=e;a=S.lathe('shade',[(.07,-.60),(.10,-.62),(.21,-.80),(.205,-.80),(.10,-.63)],sh);a.parent=e;l=S.light('POINT',(0,0,-.86),46,(1,.66,.36),.05);l.parent=e;S.lamp,S.bulb=e,l
+            e=bpy.data.objects.new('LampPivot',None);S.X.objects.link(e);e.location=O+np.array([.1,2.7,h]);sh=mat('Shade',lambda q:q.n('ShaderNodeBsdfPrincipled',{'Base Color':(.40,.33,.22,1),'Roughness':.8,'Emission Color':(1,.55,.22,1),'Emission Strength':.45}).outputs[0],False);c=S.tube('cord',[(0,0,0),(0,0,-.62)],.006,mat('Cord',flat((.02,.02,.02),.5)));c.parent=e;a=S.lathe('shade',[(.07,-.60),(.10,-.62),(.21,-.80),(.205,-.80),(.10,-.63)],sh);a.parent=e;l=S.light('POINT',(0,0,-.86),46,(1,.66,.36),.05);l.parent=e;S.lamp,S.bulb=e,l
         S.fill=S.light('AREA',O+np.array([0,.5,2.5]),7,(.65,.8,.9),1.6,(.9,0,0))
         if cloth:
             cm=mat('Curtain',lambda q:(lambda c:q.n('ShaderNodeMixShader',{0:.45,1:pbr(q,c,.85),2:q.n('ShaderNodeBsdfTranslucent',{0:c}).outputs[0]}).outputs[0])((.42,.39,.32,1)));k={'still':0.,'suck':1.,'blow':-1.}[curtain]
             for sd in(-1,1):
                 def f(u,v,t,sd=sd):
-                    a=k*(min(1.,max(0.,t*2.2+.25)));fold=.045*np.sin(u*34+sd)*(1-.3*v);x=sd*(1.22-.62*u*(1-.15*np.sin(v*3)));y=d-.24+fold+a*v**1.6*(1.05+.22*np.sin(t*23+u*7+sd)+.10*np.sin(t*41+v*9))*(1 if k>0 else 1.25)+.008*np.sin(t*2+u*5);z=2.32-1.75*v+abs(a)*v**1.6*(.95+.12*np.sin(t*31+u*11));x=x*(1-.35*max(a,0)*v)
+                    a=k*(min(1.,max(0.,t*2.2+.25)));fold=.045*np.sin(u*34+sd)*(1-.3*v);x=sd*(1.22-.62*u*(1-.15*np.sin(v*3)));y=d-.24+fold+a*v**1.6*(1.05+.22*np.sin(t*23+u*7+sd)+.10*np.sin(t*41+v*9))*(1 if k>0 else 1.25)+.008*np.sin(t*2+u*5);z=2.32-1.75*v+abs(a)*v**1.6*(.95+.12*np.sin(t*31+u*11));x=x*(1-.52*max(a,0)*v)
                     return np.stack([O[0]+x,O[1]+y,O[2]+z],-1)
                 S.cloth('curtain',cm,60,40,f)
             S.tube('rod',[O+np.array([-1.35,d-.24,2.34]),O+np.array([1.35,d-.24,2.34])],.014,mat('Rod',flat((.10,.07,.03),.35,Metallic=.8)))
@@ -226,7 +238,7 @@ class Stage:
         g=wreck.Wreck(seed);r=g.r
         for i in range(n):
             a=r.uniform(*size)*r.uniform(.5,1.);R=wreck.rotm(np.array([[0,1.,0]]),np.array([r.uniform(0,3)]))[0];g.box((x+r.uniform(-w/2,w/2),y,z+r.uniform(-h/2,h/2)),(a,.004,a*r.uniform(.25,1.)),wreck.GL,R)
-        g.finish('Shards',S.X);g.dyn(vel,spread,k,16.,1.);c0=np.array([x,y,z]);g.release(lambda c:t0+np.hypot(c[:,0]-x,c[:,2]-z)*front,.03);g.floor=-9;S.W.append(g);return g
+        g.finish('Shards',S.X);g.dyn(vel,spread,k,16.,1.);c0=np.array([x,y,z]);g.release(lambda c:t0+np.hypot(c[:,0]-x,c[:,2]-z)*front,.03);g.floor=-9;g.nodust=True;S.W.append(g);return g
     # ---------------------------------------------------------------- inside the vortex
     def eye(S,R=70.,top=1100.,floor=True,spin=.22,bright=1.,flare=.35):
         import world
@@ -280,9 +292,9 @@ class Stage:
         def tower(q):
             G=q.n('ShaderNodeNewGeometry');P=q.n('ShaderNodeSeparateXYZ',{0:G.outputs['Position']});N=q.n('ShaderNodeSeparateXYZ',{0:G.outputs['Normal']});rnd=q.n('ShaderNodeObjectInfo').outputs['Random']
             u=q.n('ShaderNodeMix',{0:q.m('GREATER_THAN',q.m('ABSOLUTE',N.outputs[0]),.5),2:P.outputs[0],3:P.outputs[1]}).outputs[0];cu=q.m('DIVIDE',u,q.m('ADD',1.5,q.m('MULTIPLY',rnd,1.6)));cv=q.m('DIVIDE',P.outputs[2],3.7);fu=q.m('FRACT',cu);fv=q.m('FRACT',cv);gl=q.m('MULTIPLY',q.m('MULTIPLY',q.m('GREATER_THAN',fu,.12),q.m('GREATER_THAN',fv,.26)),q.m('LESS_THAN',N.outputs[2],.5))
-            W=q.n('ShaderNodeTexWhiteNoise',{0:q.n('ShaderNodeCombineXYZ',{0:q.m('FLOOR',cu),1:q.m('FLOOR',cv),2:q.m('MULTIPLY',rnd,91.)}).outputs[0]},noise_dimensions='3D');on=q.m('GREATER_THAN',W.outputs[0],.70);pw=q.n('ShaderNodeValue',name='Power');pw.outputs[0].default_value=1e6
+            W=q.n('ShaderNodeTexWhiteNoise',{0:q.n('ShaderNodeCombineXYZ',{0:q.m('FLOOR',cu),1:q.m('FLOOR',cv),2:q.m('MULTIPLY',rnd,91.)}).outputs[0]},noise_dimensions='3D');on=q.m('GREATER_THAN',W.outputs[0],.77);pw=q.n('ShaderNodeValue',name='Power');pw.outputs[0].default_value=1e6
             alive=q.m('LESS_THAN',q.m('ADD',P.outputs[1],q.m('MULTIPLY',q.m('SUBTRACT',rnd,.5),160.)),pw.outputs[0]);wall=q.mix(rnd,(.10,.098,.092,1),(.26,.24,.21,1));wall=q.mix(q.noise(G.outputs['Position'],.12,5),wall,(.07,.068,.064,1))
-            b=pbr(q,q.mix(gl,wall,(.020,.026,.030,1)),q.mix(gl,(.7,)*3+(1,),(.10,)*3+(1,)),Specular_IOR_Level=.7);e=q.n('ShaderNodeEmission',{0:q.mix(W.outputs[0],(1.,.62,.28,1),(.85,.92,1.,1)),1:q.m('MULTIPLY',q.m('MULTIPLY',gl,on),q.m('MULTIPLY',alive,q.m('ADD',.10,q.m('MULTIPLY',q.n('ShaderNodeSeparateXYZ',{0:W.outputs[1]}).outputs[1],.55))))}).outputs[0];return q.n('ShaderNodeAddShader',{0:b,1:e}).outputs[0]
+            b=pbr(q,q.mix(gl,wall,(.020,.026,.030,1)),q.mix(gl,(.7,)*3+(1,),(.10,)*3+(1,)),Specular_IOR_Level=.7);e=q.n('ShaderNodeEmission',{0:q.mix(q.n('ShaderNodeSeparateXYZ',{0:W.outputs[1]}).outputs[0],(1.,.55,.22,1),(.95,.86,.70,1)),1:q.m('MULTIPLY',q.m('MULTIPLY',gl,on),q.m('MULTIPLY',alive,q.m('ADD',.012,q.m('MULTIPLY',q.m('POWER',q.n('ShaderNodeSeparateXYZ',{0:W.outputs[1]}).outputs[1],2.2),.17))))}).outputs[0];return q.n('ShaderNodeAddShader',{0:b,1:e}).outputs[0]
         M=mat('Tower',tower);S.tower=M;r=np.random.RandomState(seed)
         S.ground(lambda q:(lambda P:pbr(q,q.mix(q.noise(P,.8,6),(.018,.019,.020,1),(.040,.040,.040,1)),q.ramp(q.noise(P,.22,5),(.42,.05),(.60,.42)),Normal=world.bump(q,q.noise(P,30,4),.25,.006),Specular_IOR_Level=.6))(q.n('ShaderNodeTexCoord').outputs['Object']),6000,0.,'WetStreet')
         S.bl=[]
@@ -293,7 +305,7 @@ class Stage:
                     o=S.box('Tower',(w,d,h),(x,y,h/2),M);S.bl.append((x,y,w,d,h))
                     if h>40: S.box('Tower',(w*.62,d*.6,h*.16),(x,y,h*1.08),M)
                     S.box('Kerb',(w+4,d+5,.16),(x-sd*1.5,y,.06),mat('Kerb',flat((.13,.128,.12),.45)))
-                    if j==0: S.box('Shop',(.5,d*.92,3.2),(x-sd*(w/2+.12),y,1.7),mat('Shop',lambda q:q.n('ShaderNodeBsdfPrincipled',{'Base Color':(.02,.02,.02,1),'Roughness':.1,'Emission Color':(1,.72,.42,1),'Emission Strength':.32}).outputs[0]))
+                    if j==0: S.box('Shop',(.5,d*.92,3.2),(x-sd*(w/2+.12),y,1.7),mat('Shop',lambda q:q.n('ShaderNodeBsdfPrincipled',{'Base Color':(.02,.02,.02,1),'Roughness':.1,'Emission Color':(1,.72,.42,1),'Emission Strength':.09}).outputs[0]))
         wl=mat('LaneW',flat((.42,.42,.40),.35))
         for i in range(70):
             for x in(-3.6,0.,3.6): S.box('ln',(.14,2.6,.006),(x,S.y+y0-20+i*7.,.004),wl if x else mat('LaneY',flat((.36,.24,.05),.35)))

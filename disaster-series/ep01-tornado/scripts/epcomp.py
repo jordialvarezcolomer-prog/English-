@@ -14,7 +14,7 @@ def old_film(o,f):
     H,W=o.shape[:2];q=H/1920;r=np.random.RandomState(f//2);g=cv2.GaussianBlur(o.astype('f').mean(-1)/255,(0,0),1.7*q);dx,dy=r.normal(0,2.2*q,2);g=cv2.warpAffine(g,np.float32([[1,0,dx],[0,1,dy]]),(W,H),borderMode=cv2.BORDER_REFLECT)
     g=np.clip((g-.07)*1.32,0,1);g=g*g*(3-2*g)*.55+g*.45;n=cv2.resize(r.randn(H//3,W//3).astype('f'),(W,H),interpolation=cv2.INTER_CUBIC);g=g*(1+.10*r.uniform(-1,1))+n*.055
     Y,X=np.mgrid[0:H,0:W].astype('f');g*=1-.62*np.clip(((X/W-.5)**2*1.6+(Y/H-.5)**2)*2.2-.12,0,1)
-    for i in range(r.poisson(2.)): x=int(r.rand()*W);cv2.line(g,(x,0),(x+int(r.normal(0,8*q)),H),float(r.choice([.85,.05])),1)
+    for i in range(r.poisson(1.1)): x=int(r.rand()*W);cv2.line(g,(x,0),(x+int(r.normal(0,8*q)),H),float(r.choice([.85,.05])),1)
     for i in range(r.poisson(9)): cv2.circle(g,(int(r.rand()*W),int(r.rand()*H)),int(r.uniform(1,7)*q)+1,float(r.choice([.9,.04])),-1,cv2.LINE_AA)
     x=np.stack([g*.90,g*.985,g*1.04],-1);return (np.clip(x,0,1)*255+.5).astype(np.uint8)
 def frame(f,W,H,sd):

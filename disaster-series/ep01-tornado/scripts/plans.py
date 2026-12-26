@@ -4,7 +4,7 @@ from kit import shot,look,hh,shake,smooth,_n
 sin,cos=math.sin,math.cos
 def turn(who_yaw,to,t,a,b): return who_yaw+(to-who_yaw)*float(smooth((t-a)/(b-a)))
 CROUCH={'Spine':(0,24,0),'Spine1':(0,20,0),'Neck':(0,22,0),'Head':(0,18,0),'L Thigh':(8,-112,6),'R Thigh':(-8,-104,-6),'L Calf':(0,128,0),'R Calf':(0,124,0),'L UpperArm':(-6,-105,-22),'R UpperArm':(6,-105,22),'L Forearm':(0,-118,-30),'R Forearm':(0,-118,30)}
-EARS={'L UpperArm':(22,-38,-14),'R UpperArm':(-22,-38,14),'L Forearm':(128,-34,-24),'R Forearm':(-128,-34,24),'Spine1':(0,10,0),'Neck':(0,10,0),'Head':(0,4,0)}
+EARS={'L UpperArm':(28,-34,-34),'R UpperArm':(-28,-34,34),'L Forearm':(146,-8,-10),'R Forearm':(-146,-8,10),'Spine1':(0,10,0),'Neck':(0,10,0),'Head':(0,4,0)}
 SHIELD={'L UpperArm':(8,-92,-20),'R UpperArm':(-2,-70,18),'L Forearm':(20,-62,-50),'R Forearm':(0,-70,40),'Spine':(0,10,8),'Neck':(0,12,10)}
 def wob(P,t,s,a=3.):
     return {k:tuple(x+a*_n(t*1.4,s+i*.7+j) for j,x in enumerate(v)) for i,(k,v) in enumerate(P.items())}
@@ -45,7 +45,7 @@ def greenface(S):
 def siren(S):
     import world
     from world import mat,flat
-    y=S.y;S.road([(8,20,14)]);w=mat('SirenPole',world.m_wood);m=mat('SirenPaint',flat((.20,.21,.17),.5));d=mat('SirenDark',flat((.02,.02,.02),.5));X,Y=(-9.5,y+13);S.tube('sp',[(X,Y,-.3),(X+.05,Y,9.4)],.15,w);import bpy
+    y=S.y;S.road([(8,20,14)]);w=mat('SirenPole',world.m_wood);m=mat('SirenPaint',flat((.15,.23,.17),.5));d=mat('SirenDark',flat((.02,.02,.02),.5));X,Y=(-9.5,y+13);S.tube('sp',[(X,Y,-.3),(X+.05,Y,9.4)],.15,w);import bpy
     e=bpy.data.objects.new('Siren',None);S.X.objects.link(e);e.location=(X+.05,Y,9.9)
     for q in(S.lathe('horn',[(.10,0),(.12,.25),(.17,.5),(.27,.8),(.46,1.05),(.62,1.12),(.64,1.13),(.60,1.10),(.42,1.0),(.10,.55)],m,rot=(math.pi/2,0,0)),S.lathe('horn2',[(.10,0),(.12,.2),(.20,.45),(.36,.62),(.38,.63),(.30,.55),(.05,.4)],m,rot=(-math.pi/2,0,0)),S.lathe('drum',[(.0,-.36),(.30,-.36),(.32,-.30),(.32,.30),(.30,.36),(0,.36)],m),S.lathe('base',[(.18,-.55),(.18,-.36)],d)): q.parent=e
     S.key(e,lambda t:((X+.05,Y,9.9),(0,0,-.95+1.5*t)));S.cam=lambda t:shake(((-7.9-.4*t,y+8.2+.3*t,2.3),-17,54+3*t,-9+4*t,50),t,6.,.5)
@@ -54,7 +54,7 @@ def street_run(S):
     y=S.y;S.road()
     for i,(w,x,d,ph) in enumerate((('ann',-.9,9.6,.1),('dan',.6,11.2,.5),('eva',2.0,8.8,.8))): S.runner(w,lambda t,x=x,d=d:(x+.2*t,y+d-6.0*t,.03),phase=ph,speed=1.15)
     S.cam=lambda t:shake(((.4,y+3.2-1.2*t,.75),4,6.5,2,23),t,8.,1.6,2.)
-@shot(16,17.30,s=4,off=2,ev=3.0,mist=0,rain=0,shutter=.3)
+@shot(16,17.30,s=4,off=2,ev=2.4,mist=0,rain=0,shutter=.3)
 def clock(S): clockwall(S,16*3600+48*60+30,28,(0,3.4))
 def clockwall(S,T,rate,shk,stop=False):
     import wreck,world,bpy
@@ -174,7 +174,7 @@ def tonmetal(S):
 @shot(31,35.10,s=3,off=4,ev=2.8,mist=.4,rain=.9)
 def toy(S):
     y=S.y;S.road()
-    def P(t): u=t/1.35;return np.array([3.2-3.0*u,y+27-25.6*u**1.25,2.0+4.4*sin(math.pi*min(1,u*.86+.05))-1.6*u])
+    def P(t): u=t/1.35;return np.array([3.2-3.0*u,y+22-20.6*u**1.15,2.0+4.4*sin(math.pi*min(1,u*.86+.05))-1.6*u])
     S.car(lambda t:(P(t),(-.5-5.2*t,.5+1.3*t,2.6+.9*t)));S.loose(260,(-9,5,.3),(16,34,8),(-9,-18,1))
     def c(t): q=P(t);a,e=look((.4,y+1.4,.8),q);return shake(((.4,y+1.4,.8),a*.6,max(8,min(e*.62,24)),4*sin(t*3),22),t,25.,1.5,2.)
     S.cam=c
@@ -197,6 +197,12 @@ def breathe(S,A,f=9.):
     w=S.W[0];c0=w.c.copy();p0=w.p.copy();O=S.O
     def up(t):
         k=A*(.35+.65*min(1,t/.8))*sin(t*f);q=c0-O;far=np.exp(-((q[:,1]-5.6)/.5)**2)*np.cos(np.clip(q[:,0]/2.5,-1,1)*1.57)*np.sin(np.clip(q[:,2]/2.75,0,1)*3.14);lf=np.exp(-((q[:,0]+2.5)/.4)**2)*np.sin(np.clip(q[:,1]/5.6,0,1)*3.14)*np.sin(np.clip(q[:,2]/2.75,0,1)*3.14);D=np.zeros_like(c0);D[:,1]=-far*k;D[:,0]=lf*k;w.c=c0+D
+        for nm,ob,V in S.skins:
+            D=np.zeros_like(V);fz=np.sin(np.clip(V[:,2]/2.75,0,1)*3.14)
+            if nm=='SkinF':D[:,1]=-k*np.cos(np.clip(V[:,0]/2.5,-1,1)*1.57)*fz
+            elif nm=='SkinL':D[:,0]=k*np.sin(np.clip(V[:,1]/5.6,0,1)*3.14)*fz
+            else: continue
+            ob.data.vertices.foreach_set('co',(V+D+O).astype('f').ravel());ob.data.update();ob.update_tag()
         for i,e in enumerate(getattr(S,'frames',[])): e.rotation_euler=(.35*sin(t*(f+3)+i)*min(1,t+.4),0,0);e.location.x=S.O[0]-2.5+.16+k*.8
     S.up.append(up)
 @shot(35,39.52,s=5,off=4,ev=3.6,**IN)
@@ -210,8 +216,8 @@ def suck(S):
 @shot(37,41.34,s=5,off=0,ev=2.9,**IN)
 def pane(S):
     import world
-    O=S.room(cloth=True);S.swing(.3,7.);p=S.stander('tom',O+np.array([.42,4.15,-.02]),8,lambda t:{'Head':(0,-6,0),'L UpperArm':(10,-60*smooth((t-.15)/.3),-20),'L Forearm':(30,-60*smooth((t-.15)/.3),-40),'Spine1':(0,-10*smooth((t-.2)/.3),0)})
-    S.key(S.pane,lambda t:(O+np.array([0,5.62-.03*abs(sin(t*28)),1.45]),(.035*sin(t*31),0,.03*sin(t*26))));S.loose(80,(-1.5,8,.6),(5,20,4),(-6,-20,0));S.cam=lambda t:shake((O+np.array([-.35,2.55+.2*t,1.45]),7,4,2,25),t,36.,.9,2.)
+    O=S.room(cloth=True);S.swing(.3,7.);p=S.stander('tom',O+np.array([.22,4.35,-.02]),4,lambda t:{'Head':(0,-6,0),'L UpperArm':(10,-60*smooth((t-.15)/.3),-20),'L Forearm':(30,-60*smooth((t-.15)/.3),-40),'Spine1':(0,-10*smooth((t-.2)/.3),0)})
+    S.key(S.pane,lambda t:(O+np.array([0,5.62-.03*abs(sin(t*28)),1.45]),(.035*sin(t*31),0,.03*sin(t*26))));S.loose(80,(-1.5,8,.6),(5,20,4),(-6,-20,0));S.cam=lambda t:shake((O+np.array([-.35,2.35+.2*t,1.45]),7,4,2,22),t,36.,.9,2.)
 @shot(38,41.98,s=5,off=8,ev=2.9,**IN,shutter=.24)
 def burst(S):
     O=S.room(broken=True,curtain='blow');S.swing(.7,9.);S.flicker([(0,46),(.1,60),(.13,0)]);S.shards(900,O[0],O[1]+5.6,O[2]+1.45,1.9,1.4,(0,-10.5,.8),t0=-.02,front=.05,spread=.33,size=(.02,.20));S.loose(150,(.6,7.8,.9),(2.9,13,2.7),(0,-13,.4),big=.6,t0=.02)
@@ -220,9 +226,9 @@ def burst(S):
 def outside(S):
     y=S.y;S.road([(-8,18,18),(4,16,8)]);w=S.house(7,-6.2,16.5,38);S.clear(-6.2,16.5,0,('Grass',),(6,6));w.dyn((-13,-13,5),.5,(1.6,3.4),9.,.6);w.release(lambda c:np.where((c[:,2]>3.4)&(c[:,1]<y+16.5),.02+np.abs(c[:,0]+4)*.05,9.),.10);w.tr[w.tr>2]=1e9
     S.loose(320,(-8,8,.3),(12,34,8),(-19,-10,1));S.cam=lambda t:shake(((1.8-.5*t,y+3.5,1.2),-26,13,4,25),t,38.,1.6,1.9)
-@shot(40,44.24,s=5,off=2,ev=3.0,**IN)
+@shot(40,44.24,s=5,off=2,ev=5.4,**IN)
 def dragged(S):
-    O=S.room(broken=True,curtain='blow',lamp=True);S.swing(.8,9.5);S.flicker([(0,30),(.1,0),(.16,40),(.24,0)]);S.loose(420,(-.6,3.,.7),(4.2,8.5,3.1),(1.,11,1.6),k=(2,6),big=.35,t0=-.3,seed=12)
+    O=S.room(broken=True,curtain='blow',lamp=True);S.swing(.8,9.5);S.flicker([(0,30),(.1,3),(.16,40),(.24,6),(.5,30),(.56,5)]);S.loose(420,(-.6,3.,.7),(4.2,8.5,3.1),(1.,11,1.6),k=(2,6),big=.35,t0=-.3,seed=12)
     def ps(t): return {'L UpperArm':(150,0,-20),'R UpperArm':(-150,0,20),'L Forearm':(10,0,0),'R Forearm':(-10,0,0),'L Thigh':(6,14+10*sin(t*19),0),'R Thigh':(-6,10-12*sin(t*17),0),'L Calf':(0,18+14*sin(t*21),0),'R Calf':(0,22-12*sin(t*23),0),'Head':(0,-30,6*sin(t*9)),'Neck':(0,-22,0)}
     p=S.stander('eva',(0,0,0),0,ps);p.face(1.);p.arm.location=(0,0,0);from people import basis
     for i in S.fr(): t=i/30;p.place(O+np.array([.35+.06*sin(t*13),2.55+.5*t+.9*max(0,t-.45)**2*4,1.0+.09*sin(t*15)+.4*max(0,t-.4)]),basis(184,84,8*sin(t*8)),S.F(i))
@@ -233,8 +239,8 @@ def whatsinit(S):
 # ------------------------------------------------------------------------------------------------ 6  DEBRIS
 @shot(42,46.10,s=5,off=4,ev=2.8,mist=.35,rain=.6,shutter=.2)
 def glass(S):
-    y=S.y;S.road();S.shards(1300,.5,y+13,1.8,9.,5.5,(-2,-24,.5),t0=-.3,spread=.12,size=(.03,.34),k=(10,14));S.cam=lambda t:shake(((.5,y+2,1.3),0,7,0,27),t,41.,1.3,2.)
-@shot(43,46.78,s=4,off=8,ev=3.3,mist=0,rain=.4,shutter=.22)
+    y=S.y;S.road();S.shards(1500,.5,y+20,2.0,10.,6.5,(-1.5,-26,.3),t0=-.25,spread=.14,size=(.05,.42),k=(10,14));S.light('AREA',(2.5,y+3,4),60,(.8,.92,1.),2.,(math.radians(-25),math.radians(30),0));S.cam=lambda t:shake(((.5,y+2,1.3),0,7,0,27),t,41.,1.3,2.)
+@shot(43,46.78,s=4,off=8,ev=2.0,mist=0,rain=.4,shutter=.22)
 def nails(S):
     import wreck,world
     from world import mat,flat
@@ -244,7 +250,7 @@ def nails(S):
     for i in range(46):
         x,z=r.uniform(-.25,.95),r.uniform(.85,1.85);t0=r.uniform(-.25,.62);tl=r.normal(0,.16,2);o=S.lathe('nail',[(0,0),(.010,0),(.010,.004),(.0035,.006),(.0035,.095),(0,.115)],m,12,rot=(0,0,0));d=np.array([tl[0],1,tl[1]]);L=(x,y+2.185-.06*r.uniform(.5,1),z)
         S.key(o,lambda t,L=L,d=d,t0=t0,tl=tl:(np.array(L)-d*26*max(0,t0-t),(-math.pi/2+tl[1]+.05*sin(t*90)*math.exp(-max(0,t-t0)*14)*(t>t0),0,-tl[0])))
-    S.light('AREA',(-.9,y+1.2,2.1),16,(.8,.92,1.),.5,(math.radians(52),0,math.radians(-40)));S.cam=lambda t:shake(((-.42+.1*t,y+1.45,1.16),27,8,-4,38),t,42.,1.0,2.6)
+    S.light('AREA',(-.9,y+1.2,2.1),6,(.8,.92,1.),.5,(math.radians(52),0,math.radians(-40)));S.cam=lambda t:shake(((-.42+.1*t,y+1.45,1.16),27,8,-4,38),t,42.,1.0,2.6)
 @shot(44,47.52,s=4,off=2,ev=2.8,mist=.4,rain=.9,shutter=.26)
 def steel(S):
     import world
@@ -270,28 +276,30 @@ def plank(S):
     y=S.y;S.road();v=30.;g=wreck.Wreck(12);g.box((0,0,0),(.10,2.5,.045),wreck.RW);g.finish('Plank',S.X);g.nodust=True
     from mathutils import Euler
     L=g.local.copy()
-    def pose(t): R=np.array(Euler((.03*sin(t*31),t*4.4,.05*sin(t*23))).to_matrix());return np.einsum('ij,nkj->nki',R,L)+np.array([.7+.03*sin(t*17),y+4+v*t,1.75+.04*sin(t*21)])
+    def pose(t): R=np.array(Euler((.10+.05*sin(t*17),t*3.6,.75+.9*t)).to_matrix());return np.einsum('ij,nkj->nki',R,L)+np.array([.25+.04*sin(t*17),y+5.0-.9*t+v*t,1.95+.05*sin(t*21)])
     def up(t): me=g.ob.data;me.vertices.foreach_set('co',pose(t).astype('f').ravel());me.attributes['velocity'].data.foreach_set('vector',((pose(t+.004)-pose(t-.004))/.008).astype('f').ravel());me.update();g.ob.update_tag()
     S.up.append(up);S.loose(260,(-6,10,.3),(8,60,6),(-3,12,1));S.cam=lambda t:shake(((.18+.12*t,y+2.15+v*t,1.98-.1*t),11,-1.5+3*t,-7+5*t,23),t,46.,1.2,2.4)
 @shot(48,52.40,s=4,off=4,ev=3.5,**IN,shutter=.24)
 def through(S):
     import wreck
-    O=S.room(window=False,cloth=False);S.swing(.3,7.);S.flicker([(0,46),(.42,46),(.45,8),(.5,52),(.7,20),(.75,46)]);w=S.W[0];t0=.42;C=O+np.array([.15,5.6,1.55]);r_=np.hypot(w.c[:,0]-C[0],w.c[:,2]-C[2]);hit=(np.abs(w.c[:,1]-C[1])<.35)&(r_<.50);keep=w.c.copy()
+    O=S.room(window=False,cloth=False,skin='sf');S.swing(.3,7.);S.flicker([(0,46),(.42,46),(.45,8),(.5,52),(.7,20),(.75,46)]);w=S.W[0];t0=.42;C=O+np.array([.15,5.6,1.55]);r_=np.hypot(w.c[:,0]-C[0],w.c[:,2]-C[2]);hit=(np.abs(w.c[:,1]-C[1])<.35)&(r_<.50);keep=w.c.copy()
     # break the wall locally into splinters
     g=wreck.Wreck(9);r=g.r
     for i in range(520): a=r.uniform(0,6.28);q=.30*r.rand()**.6;g.box((C[0]+q*cos(a)*1.3,C[1]-.12,C[2]+q*sin(a)),(r.uniform(.02,.30),r.uniform(.006,.03),r.uniform(.01,.05)),r.choice([wreck.PL,wreck.RW,wreck.RW]),wreck.rotm(np.array([[0,1.,0]]),np.array([r.uniform(0,3)]))[0])
-    g.finish('Splinter',S.X);g.dyn((0,-9,.6),.45,(1.5,4.),15.,1.);g.release(lambda c:t0+0*c[:,0],.02);g.floor=O[2]+.02;g.puff=.5;S.W.append(g);w.dyn((0,-5,.5),.3,(2,4),6.,1.);w.tr[:]=1e9;w.tr[hit]=t0
+    g.finish('Splinter',S.X);g.dyn((0,-9,.6),.45,(1.5,4.),15.,1.);g.release(lambda c:t0+0*c[:,0],.02);g.floor=O[2]+.02;g.nodust=True;S.W.append(g);w.nodust=True;w.dyn((0,-5,.5),.3,(2,4),6.,1.);w.tr[:]=1e9;w.tr[hit]=t0
     S.up.append(lambda t:setattr(g.ob,'hide_render',t<t0-.02))
     p=wreck.Wreck(13);p.box((0,0,0),(.12,2.9,.05),wreck.RW);p.finish('Plank',S.X);p.nodust=True;L=p.local.copy()
     def pos(t): u=t-t0;d=26*u if u<0 else 1.75*(1-math.exp(-u*30));return np.array([C[0],C[1]+1.45-d+.0,C[2]+.05*math.exp(-max(u,0)*9)*sin(u*80)*(u>0)])
     def up(t): V=L+pos(t);p.ob.data.vertices.foreach_set('co',V.astype('f').ravel());p.ob.data.attributes['velocity'].data.foreach_set('vector',np.repeat(((pos(t+.004)-pos(t-.004))/.008)[None],8,0).astype('f').ravel());p.ob.data.update();p.ob.update_tag()
-    S.up.append(up);q=S.stander('mia',O+np.array([-.95,3.3,-.02]),150,lambda t:wob({**CROUCH,**(SHIELD if t>.1 else {}),'Head':(0,-10+30*smooth((t-t0)/.08),0)},t,4.),dz=-.50);q.face(1.)
+    for nm,ob,V in S.skins:
+        if nm=='SkinF':S.up.append(lambda t,ob=ob:setattr(ob,'hide_render',t>=t0))
+    S.up.append(up);q=S.stander('mia',O+np.array([-.50,3.45,-.02]),150,lambda t:wob({**CROUCH,**(SHIELD if t>.1 else {}),'Head':(0,-10+30*smooth((t-t0)/.08),0)},t,4.),dz=-.50);q.face(1.)
     S.cam=lambda t:shake((O+np.array([.95,1.35,1.12]),-13,3,-3,22),t,47.,.8+3.*math.exp(-abs(t-t0-.05)*8)*(t>t0),2.4)
-@shot(49,53.76,s=4,off=0,ev=3.6,**IN)
+@shot(49,53.76,s=4,off=0,ev=2.45,**IN)
 def lookup(S):
     O=S.room();S.swing(.4,8.);p=S.stander('leo',O+np.array([.1,3.1,-.02]),180,lambda t:{'Head':(0,14-44*smooth(t/.35),0),'Neck':(0,8-26*smooth(t/.35),0),'Spine1':(0,-8*smooth(t/.4),0),'L UpperArm':(-8,-24,0),'R UpperArm':(8,-24,0)});p.face(.7)
     L=S.light('AREA',O+np.array([.1,2.5,2.6]),0,(.75,.88,.95),1.6)
-    for a,b in((.0,0),(.35,0),(.45,130),(.6,60),(.85,170)):L.data.energy=b;L.data.keyframe_insert('energy',frame=S.F(a*30))
+    for a,b in((.0,0),(.35,0),(.45,45),(.6,20),(.85,60)):L.data.energy=b;L.data.keyframe_insert('energy',frame=S.F(a*30))
     S.loose(160,(.6,3.4,3.),(2.9,6.8,3.25),(0,0,-3),k=(2,4),t0=.2,big=.08,mats=[3]);S.cam=lambda t:shake((O+np.array([.42,1.75,1.25]),-13,16+3*t,3,28),t,48.,1.2,2.)
 @shot(50,54.62,s=5,off=2,ev=3.7,mist=0,rain=.5,fx='attic')
 def rooflift(S):
@@ -309,7 +317,7 @@ def roofgone(S):
 EY=dict(mist=0,rain=0,calm=True)
 def motes(S,n,lo,hi,seed=3,big=.02,v=(0,0,-.05)):
     w=S.loose(n,lo,hi,(v[0]*10,v[1]*10,v[2]*10),k=(.05,.1),spin=1.5,t0=-2.,big=big,seed=seed,spread=.3);w.floor=-9;return w
-@shot(52,56.35,s=1,off=0,ev=1.75,**EY)
+@shot(52,56.35,s=1,off=0,ev=2.5,**EY)
 def nothing(S):
     y=S.y;S.eye(75.);r=np.random.RandomState(3);import wreck
     g=wreck.Wreck(21);r=g.r;wreck.wall(g,(-3.2,3.6,0),(1,0,0),6.4,lambda x:1.2+1.3*abs(sin(x*2.1+1))*(.5+.5*sin(x*5)),[(2.2,3.4,.7,2.)],base=0.);wreck.wall(g,(-3.2,3.6,0),(0,-1,0),4.,lambda x:1.8-.35*x+.3*sin(x*7),[],base=0.,wid=2);g.B=[b for b in g.B if b[3]!=wreck.PN]
@@ -317,34 +325,34 @@ def nothing(S):
     for i in range(170):a=r.uniform(-7,7);b=r.uniform(-3,9);g.box((a,b,.05+r.uniform(0,.12)),(r.uniform(.3,2.2),r.uniform(.06,.2),r.uniform(.01,.04)),r.choice([0,1,1,2,3]),wreck.rotm(r.randn(1,3)*np.array([[.12,.12,1]]),np.array([r.uniform(0,6)]))[0])
     g.finish('Ruin',S.X,(0,y,.08));S.W.append(g);S.stander('mia',(.25,y+1.5,.07),200,lambda t:{'Head':(0,10-26*smooth((t-.2)/.9),0),'Neck':(0,-8*smooth((t-.2)/.9),0),'L UpperArm':(-24,-4,0)})
     motes(S,900,(-5,-5,.2),(5,6,4.5),big=.022);S.cam=lambda t:((-.9+.25*t,y-3.7+.35*t,1.15),10-2*t,9,0,22)
-@shot(53,57.62,s=1,off=0,ev=2.0,**EY)
+@shot(53,57.62,s=1,off=0,ev=2.9,**EY)
 def limp(S):
     import world
     from world import mat,pbr
     y=S.y;S.eye(75.);cm=mat('Curtain2',lambda q:(lambda c:q.n('ShaderNodeMixShader',{0:.45,1:pbr(q,c,.85),2:q.n('ShaderNodeBsdfTranslucent',{0:c}).outputs[0]}).outputs[0])((.46,.42,.35,1)))
-    def f(u,v,t): a=math.exp(-t*3.6)*cos(t*6.);k=v**1.5;return np.stack([-.6+1.15*u+.0*v,y+2.2+.05*np.sin(u*30)*(1-.25*v)+a*k*1.15+.05*a*np.sin(u*9+t*8),2.25-1.75*v+abs(a)*k*.55],-1)
+    def f(u,v,t): a=math.exp(-t*3.6)*cos(t*6.);k=v**1.5;return np.stack([-.62+.62*u*(1-.10*v)+.03*np.sin(v*7+u*3),y+2.2+.05*np.sin(u*30)*(1-.25*v)+a*k*1.15+.05*a*np.sin(u*9+t*8),2.25-(1.55+.10*np.sin(u*23)+.07*np.sin(u*61))*v+abs(a)*k*.55],-1)
     S.cloth('Curtain2',cm,70,50,f);S.tube('rod',[(-.9,y+2.2,2.27),(.8,y+2.2,2.27)],.015,mat('Rod2',world.flat((.10,.07,.03),.35,Metallic=.8)));S.house(6,-9,34,30).nodust=True;w=S.W[-1];w.tr[w.c[:,2]>3.6+.8*np.sin(w.c[:,0]*2)]=-30.
-    motes(S,500,(-1.6,.4,.4),(1.6,3.6,3.),big=.012);S.cam=lambda t:((.15+.1*t,y-.35+.12*t,1.35),-4,6,0,30)
-@shot(54,58.52,s=1,off=0,ev=2.5,**EY)
+    S.light('AREA',(1.2,y+.2,3.),30,(.80,.9,1.),1.4,(math.radians(40),0,math.radians(30)));S.stander('mia',(.95,y+5.6,0),178,lambda t:{'Head':(0,-16,8),'L UpperArm':(-20,-6,0)});motes(S,500,(-1.6,.4,.4),(1.6,3.6,3.),big=.012);S.cam=lambda t:((.15+.1*t,y-.35+.12*t,1.35),-4,6,0,30)
+@shot(54,58.52,s=1,off=0,ev=2.7,**EY)
 def nosound(S):
     y=S.y;S.eye(75.);p=S.stander('mia',(0,y+2.,0),183,lambda t:{'Head':(0,-4-14*smooth((t-.25)/.6),5-5*t),'Neck':(0,-6*smooth((t-.2)/.7),0)});p.face(.3);motes(S,420,(-.7,.7,1.),(.7,2.6,2.2),big=.006)
     S.light('AREA',(-.9,y+.6,2.7),12,(.78,.9,1.),1.,(math.radians(38),0,math.radians(-34)));S.cam=lambda t:((.12,y+.98+.07*t,1.56),-6,4,0,42)
-@shot(55,59.50,s=1,off=0,ev=1.9,**EY)
+@shot(55,59.50,s=1,off=0,ev=2.3,**EY)
 def fromabove(S):
-    y=S.y;S.eye(62.,spin=.30);w=S.loose(900,(-42,-42,.02),(42,42,.12),(0,0,0),k=(.05,.1),t0=1e9,big=1.7,seed=9);w.nodust=True;S.orbit(420,62.,2,60,w=1.1,big=1.5);S.stander('mia',(0,y,0),40,lambda t:{'Head':(0,-34,0),'Neck':(0,-26,0),'L UpperArm':(10,0,0),'R UpperArm':(-10,0,0)})
-    S.cam=lambda t:((6-2*t,y-9+3*t,34+9*t),-20-14*t,-76,10+14*t,24)
-@shot(56,60.60,s=1,off=0,ev=1.45,**EY)
+    y=S.y;S.eye(62.,spin=.30);w=S.loose(900,(-42,-42,.02),(42,42,.12),(0,0,0),k=(.05,.1),t0=1e9,big=1.7,seed=9);w.nodust=True;S.orbit(170,40.,1,7,w=.42,big=1.3);S.light('AREA',(6,y+8,46),26000,(.82,.92,1.),14.,(math.radians(-10),math.radians(8),0));S.stander('mia',(0,y,0),40,lambda t:{'Head':(0,-34,0),'Neck':(0,-26,0),'L UpperArm':(10,0,0),'R UpperArm':(-10,0,0)})
+    S.cam=lambda t:((2.2-1.*t,y-4.3+1.2*t,7.5+7*t),-20-14*t,-62-3*t,10+14*t,27)
+@shot(56,60.60,s=1,off=0,ev=1.65,**EY)
 def upthetunnel(S):
     y=S.y;S.eye(62.,spin=.30);S.orbit(520,62.,8,320,w=1.1,big=2.2);p=S.stander('mia',(1.1,y+1.5,0),205,lambda t:{'Head':(0,-36,0),'Neck':(0,-28,0),'Spine1':(0,-10,0),'L UpperArm':(8,8,0),'R UpperArm':(-8,8,0)});S.flash([(0,0),(.7,0),(.73,1.),(.79,.15),(.84,.8),(1.0,0)],.62);S.cam=lambda t:((.0,y-.35,.35),18-22*t,64+13*smooth(t/1.2),8*t,15.5)
-@shot(57,62.00,s=1,off=0,ev=1.8,**EY)
+@shot(57,62.00,s=1,off=0,ev=2.4,**EY)
 def wallslide(S):
     y=S.y;S.eye(46.,spin=.42);S.orbit(620,46.,.5,60,w=1.5,big=1.3);S.stander('mia',(2.2,y+9.,0),15,lambda t:{'Head':(0,-22,12*t),'Neck':(0,-16,0),'L UpperArm':(14,8,0),'R UpperArm':(-6,8,0)});motes(S,500,(-5,2,.2),(6,14,6),big=.03);S.cam=lambda t:shake(((.2+.5*t,y-1.,.55),6,20+6*t,2,17),t,51.,.3)
-@shot(58,63.36,s=1,off=0,ev=1.5,**EY)
+@shot(58,63.36,s=1,off=0,ev=1.8,**EY)
 def rising(S):
     y=S.y;S.eye(62.,spin=.34);S.orbit(900,62.,40,560,w=1.0,big=3.4,rs=(.55,.95));S.flyer('tom',lambda t:(9-7*t,y+20-9*t,150+26*t),3.,.8,1.,(1.2,.9,.5));S.cam=lambda t:((-10+6*t,y-12,128+42*t),24-16*t,34+8*t,-12+16*t,20)
-@shot(59,64.36,s=1,off=0,ev=1.6,**EY)
+@shot(59,64.36,s=1,off=0,ev=2.1,**EY)
 def lightning(S):
-    y=S.y;S.eye(62.,spin=.30,bright=.55);S.orbit(300,62.,8,260,w=1.1,big=2.);S.flash([(0,1.),(.05,.1),(.10,.9),(.22,.05),(.36,0),(.40,1.),(.46,.2),(.52,.7),(.75,0)],.22);S.stander('mia',(.9,y+5.,0),10,lambda t:{'Head':(0,-30,0),'Neck':(0,-22,0),'L UpperArm':(24,-30,0),'L Forearm':(50,-50,-20)});S.cam=lambda t:shake(((.1,y-.5,.6),4,38,-6,16),t,53.,.9,1.6)
+    y=S.y;S.eye(62.,spin=.30,bright=.55);S.orbit(300,62.,8,260,w=1.1,big=2.);S.flash([(0,1.),(.05,.25),(.10,.9),(.22,.35),(.36,.15),(.40,1.),(.46,.2),(.52,.7),(.75,0)],.22);S.stander('mia',(.9,y+5.,0),10,lambda t:{'Head':(0,-30,0),'Neck':(0,-22,0),'L UpperArm':(24,-30,0),'L Forearm':(50,-50,-20)});S.cam=lambda t:shake(((.1,y-.5,.6),4,38,-6,16),t,53.,.9,1.6)
 @shot(60,65.08,s=1,off=0,ev=3.0,mist=0,rain=.1,calm=True,fx='1928')
 def farm28(S):
     y=S.y;S.road([(-24,30,0,('Trees','Grass'),(16,40))]);S.wheat(-15,-6,n=11000);S.house(5,-22,46,28);S.tornado((-95,y+620,0),1.05,1,10);cloudlid(S,z=740,cy=620,cx=-95,spin=1.2,dark=.8);S.cam=lambda t:shake(((-15,y+.4*t,1.35),-7,9,0,26),t,54.,.5,1.2)
@@ -361,7 +369,7 @@ def tunnel28(S):
 def lived(S):
     y=S.y;S.road([(-12,18,14)]);p=S.stander('farmer',(-12.3,y+4.2,0),180,lambda t:{'Head':(0,4-6*t,10-14*smooth(t/.9)),'Neck':(0,2,0)});S.light('AREA',(-13.3,y+2.6,2.5),17,(1,1,1),1.,(math.radians(55),0,math.radians(-34)));S.cam=lambda t:shake(((-12.22,y+3.12+.07*t,1.62),-4,1.5,0,38),t,57.,.5,1.2)
 # ------------------------------------------------------------------------------------------------ 8  HALFWAY
-@shot(64,69.10,s=1,off=0,ev=1.8,**EY)
+@shot(64,69.10,s=1,off=0,ev=2.5,**EY)
 def halfway(S):
     y=S.y;S.eye(50.,spin=.45,bright=.8);S.orbit(700,50.,.5,70,w=1.6,big=1.5);S.stander('mia',(.3,y+4.4,0),180,lambda t:{'Neck':(0,0,24*smooth(t/.7)),'Head':(0,-4,40*smooth(t/.7)),'Spine1':(0,0,16*smooth(t/.7)),'L UpperArm':(-6,-16,0),'R UpperArm':(8,-10,0)}).face(.5);S.cam=lambda t:shake(((.65-.2*t,y+1.7,1.35),-4,9,0,22),t,61.,.5,1.4)
 @shot(65,70.24,s=5,off=0,ev=2.9,mist=.3,rain=.4)
