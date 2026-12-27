@@ -388,7 +388,7 @@ def notalone(S):
     y=S.y;S.city(rows=7,width=24);cloudlid(S,z=680,cy=620,spin=1.6,dark=1.0);S.tornado((-8,y+600,0),.34,0,16,haze=.04,tint=(.36,.38,.40));S.cars([(3.4,y+16,.75,(0,0,.15)),(-4.2,y+24,.75,(0,0,3.3)),(5.4,y+33,.75,(0,0,-.5)),(-2.2,y+41,.75,(0,0,1.2))]);crowd(S,7,(-1.6,1.4,-.2,2.6),8.2,1.5);S.loose(260,(-9,12,3),(12,70,28),(-9,-6,1));S.cam=lambda t:shake(((.3,y+1.2-2.2*t,1.05),0,11,2,21),t,65.,1.7,2.1)
 @shot(69,75.06,s=4,off=6,ev=2.8,mist=.25,rain=.8,calm=True)
 def two(S):
-    y=S.y;S.city(rows=7,seed=5,width=36);cloudlid(S,z=690,cy=620,cx=0,spin=1.6,dark=1.0);S.tornado((-40,y+560,0),.23,0,30,haze=.03,tint=(.36,.38,.40));S.tornado((44,y+600,0),.25,1,20,haze=.05,flip=True,tint=(.36,.38,.40));S.loose(200,(-14,20,4),(16,80,34),(-12,-5,2));S.cam=lambda t:shake(((0,y+4,2.0),0,13,-3,26),t,66.,1.2,2.)
+    y=S.y;S.city(rows=7,seed=5,width=36);cloudlid(S,z=690,cy=620,cx=0,spin=1.6,dark=1.0);A=S.tornado((-40,y+470,0),.26,0,30,haze=.03,tint=(.40,.42,.44));B=S.tornado((52,y+640,0),.26,1,20,haze=.06,flip=True,tint=(.40,.42,.44));A.scale.x*=.42;B.scale.x*=.46;S.loose(200,(-14,20,4),(16,80,34),(-12,-5,2));S.cam=lambda t:shake(((0,y+4,2.0),0,13,-3,26),t,66.,1.2,2.)
 @shot(70,75.80,s=4,off=10,ev=2.7,mist=.2,rain=.8,calm=True)
 def three(S):
     y=S.y;S.city(rows=12,seed=8,layers=5,y0=40);S.haze(1700);cloudlid(S,z=760,cy=900,spin=1.6,dark=.7)
