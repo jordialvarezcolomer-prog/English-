@@ -334,10 +334,11 @@ def limp(S):
 def nosound(S):
     y=S.y;S.eye(75.);p=S.stander('mia',(0,y+2.,0),183,lambda t:{'Head':(0,-4-14*smooth((t-.25)/.6),5-5*t),'Neck':(0,-6*smooth((t-.2)/.7),0)});p.face(.3);motes(S,420,(-.7,.7,1.),(.7,2.6,2.2),big=.006)
     S.light('AREA',(-.9,y+.6,2.7),12,(.78,.9,1.),1.,(math.radians(38),0,math.radians(-34)));S.cam=lambda t:((.12,y+.98+.07*t,1.56),-6,4,0,42)
-@shot(55,59.50,s=1,off=0,ev=2.3,**EY)
-def fromabove(S):
-    y=S.y;S.eye(62.,spin=.30);w=S.loose(900,(-42,-42,.02),(42,42,.12),(0,0,0),k=(.05,.1),t0=1e9,big=1.7,seed=9);w.nodust=True;S.orbit(170,40.,1,7,w=.42,big=1.3);S.light('AREA',(6,y+8,46),26000,(.82,.92,1.),14.,(math.radians(-10),math.radians(8),0));S.stander('mia',(0,y,0),40,lambda t:{'Head':(0,-34,0),'Neck':(0,-26,0),'L UpperArm':(10,0,0),'R UpperArm':(-10,0,0)})
-    S.cam=lambda t:((2.2-1.*t,y-4.3+1.2*t,7.5+7*t),-20-14*t,-62-3*t,10+14*t,27)
+@shot(55,59.50,s=1,off=0,ev=2.5,**EY)
+def lookup(S):
+    # low, right behind the shoulder: the head goes back and the camera climbs the wall of wind with it
+    y=S.y;S.eye(50.,spin=.40);S.orbit(520,50.,1,90,w=1.3,big=1.5);S.stander('mia',(.42,y+1.75,0),12,lambda t:{'Head':(0,-8-30*smooth(t/.8),8),'Neck':(0,-4-22*smooth(t/.8),0),'Spine1':(0,-10*smooth(t/.8),0),'L UpperArm':(10,4,0),'R UpperArm':(-10,4,0)})
+    S.light('AREA',(-1.4,y+3.4,3.4),60,(.80,.92,1.),1.2,(math.radians(-48),0,math.radians(-30)));motes(S,420,(-1.6,.6,.6),(1.8,4.,3.2),big=.010);S.cam=lambda t:shake(((-.12-.08*t,y+.35+.12*t,1.02),2,14+26*smooth(t/1.05),4-8*t,17),t,52.,.4)
 @shot(56,60.60,s=1,off=0,ev=1.65,**EY)
 def upthetunnel(S):
     y=S.y;S.eye(62.,spin=.30);S.orbit(520,62.,8,320,w=1.1,big=2.2);p=S.stander('mia',(1.1,y+1.5,0),205,lambda t:{'Head':(0,-36,0),'Neck':(0,-28,0),'Spine1':(0,-10,0),'L UpperArm':(8,8,0),'R UpperArm':(-8,8,0)});S.flash([(0,0),(.7,0),(.73,1.),(.79,.15),(.84,.8),(1.0,0)],.62);S.cam=lambda t:((.0,y-.35,.35),18-22*t,64+13*smooth(t/1.2),8*t,15.5)
