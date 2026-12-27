@@ -77,9 +77,11 @@ for k,g_ in((69,.8),(70,1.),(71,1.3)): hit(s(k),g_)
 put(S['power'],s(72),1.4,1.1,src=max(H['power']-.1,0));put(S['window'],s(73),1.,1.15,src=H['window']-.05);put(S['roof'],s(73)+.1,1.,.8,src=H['roof']-.1);hit(s(73),1.);hit(s(75),1.5);put(S['thunder'],s(75),2.3,.6,src=H['thunder']-.03)
 # --- voice, ducking, limiter; approved hook in front
 v=load('narration')[:N];v=np.pad(v,((0,N-len(v)),(0,0)));v=norm(sosfilt(butter(2,75,'high',fs=SR,output='sos'),v,axis=0),-17)
-vv=uniform_filter1d(maximum_filter1d(np.abs(v).max(1),int(.12*SR)),int(.10*SR));duck=1-.50*np.clip(vv/.16,0,1)
+vv=uniform_filter1d(maximum_filter1d(np.abs(v).max(1),int(.12*SR)),int(.10*SR));duck=1-.60*np.clip(vv/.16,0,1)
 def lim(x): p=maximum_filter1d(np.abs(x).max(1),601);g=np.minimum(1,.84/np.maximum(p,1e-6));return x*uniform_filter1d(g,301)[:,None]
-M=lim(v*1.05+A*duck[:,None]*.62);W=lim(A);h=int(HK*SR);x=np.clip((T-HK+.02)/.02,0,1)[:,None]
+def forward(x,gain=1.05*10**(7/20),thr=.52):   # narrator louder, peaks held 2:1 so the limiter does not pump the storm
+    x=x*gain;p=uniform_filter1d(maximum_filter1d(np.abs(x).max(1),961),481);return x*np.minimum(1,np.sqrt(thr/np.maximum(p,1e-6)))[:,None]
+M=lim(forward(v)+A*duck[:,None]*.62);W=lim(A);h=int(HK*SR);x=np.clip((T-HK+.02)/.02,0,1)[:,None]
 for y,n in((M,'hook_mix'),(W,'hook_ambience')): q=wavfile.read(f'cache/{n}.wav')[1][:h]/32767.;q=np.pad(q,((0,N-len(q)),(0,0)));y[:]=q*(1-x)+y*x
 for n,y in(('mix',M),('ambience',W)): wavfile.write(f'cache/{n}.wav',SR,(np.clip(y,-1,1)*32767).astype('i2'))
 rms=lambda x:20*math.log10(np.sqrt((x**2).mean())+1e-9);am=A*duck[:,None]*.62

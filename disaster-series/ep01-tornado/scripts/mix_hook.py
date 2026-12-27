@@ -23,8 +23,10 @@ for c,g in((0,.8),(2.40,1.),(3.55,.7),(4.27,.7),(5.13,.7),(5.90,1.2)): u=T-c;sub
 A+=(sub*.20)[:,None]
 A*=env((0,1),(7.38,1),(7.42,.0),(9.6,0))      # hard cut to silence
 A+=put(field,7.42,int(2*SR),2.18,fi=.12,fo=.02)
-vv=uniform_filter1d(maximum_filter1d(np.abs(v).max(1),int(.12*SR)),int(.10*SR));duck=1-.50*np.clip(vv/.16,0,1)
+vv=uniform_filter1d(maximum_filter1d(np.abs(v).max(1),int(.12*SR)),int(.10*SR));duck=1-.60*np.clip(vv/.16,0,1)
 def lim(x): p=maximum_filter1d(np.abs(x).max(1),601);g=np.minimum(1,.84/np.maximum(p,1e-6));return x*uniform_filter1d(g,301)[:,None]
-M=lim(v*1.05+A*duck[:,None]*.62)
+def forward(x,gain=1.05*10**(7/20),thr=.52):   # narrator louder, peaks held 2:1 so the limiter does not pump the storm
+    x=x*gain;p=uniform_filter1d(maximum_filter1d(np.abs(x).max(1),961),481);return x*np.minimum(1,np.sqrt(thr/np.maximum(p,1e-6)))[:,None]
+M=lim(forward(v)+A*duck[:,None]*.62)
 for n,x in(('hook_mix',M),('hook_ambience',lim(A))): wavfile.write(f'cache/{n}.wav',SR,(np.clip(x,-1,1)*32767).astype('i2'))
 rms=lambda x:20*math.log10(np.sqrt((x**2).mean())+1e-9);print('voice %.1f  ambience under voice %.1f  silence part %.1f  peak %.2f'%(rms(v[:int(7.3*SR)]),rms((A*duck[:,None]*.62)[:int(7.3*SR)]),rms(A[int(7.6*SR):]),np.abs(M).max()))
