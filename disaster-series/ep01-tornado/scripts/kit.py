@@ -24,6 +24,14 @@ def motion_():
     import motion;return motion
 def people_():
     import people;return people
+def soft_plate(sc):
+    """where the lens sees past the side of the storm plate, let the plate go on (mirrored) and melt into the painted sky instead of ending in a line"""
+    nt=sc.world.node_tree;tx=nt.nodes['PlateTex'];tx.extension='MIRROR';u=tx.inputs[0].links[0].from_node.inputs[0].links[0].from_socket;n=0
+    for l in list(u.links):
+        m=l.to_node
+        if m.type=='MAP_RANGE':
+            lo=m.inputs[1].default_value<.5;m.interpolation_type='SMOOTHSTEP';m.inputs[1].default_value=-.42 if lo else 1.42;m.inputs[2].default_value=0. if lo else 1.;n+=1
+    assert n==2,n
 class Stage:
     def __init__(S,d,pct,spp):
         import render_scene as RS
@@ -32,7 +40,7 @@ class Stage:
         C.samples=spp;C.use_adaptive_sampling=False;C.use_denoising=True;C.denoiser='OPENIMAGEDENOISE';C.denoising_input_passes='RGB_ALBEDO_NORMAL';C.denoising_prefilter='FAST'
         C.max_bounces=5;C.diffuse_bounces=2;C.glossy_bounces=3;C.transmission_bounces=4;C.transparent_max_bounces=10;C.caustics_reflective=False;C.caustics_refractive=False;C.sample_clamp_indirect=2
         r=sc.render;r.resolution_x=1080;r.resolution_y=1920;r.resolution_percentage=pct;r.image_settings.file_format='OPEN_EXR';r.image_settings.color_depth='16';r.use_persistent_data=True;r.use_motion_blur=True;r.motion_blur_shutter=d['shutter'];sc.view_settings.view_transform='Raw'
-        S.vv=RS.storm_world(sc);sc.world.cycles.sampling_method='MANUAL';sc.world.cycles.sample_map_resolution=256;S.X=S.coll('Extra');S.road_=False;S.cam=None;S.plate=not d['calm'];S.exit=[];S.late=[];S.hairwind=(-.75,-.55,.12);S.PC=bpy.data.collections.new('People');S.wind=.95 if d['rain']>.55 else .45 if d['rain']>.2 else .12
+        S.vv=RS.storm_world(sc);soft_plate(sc);sc.world.cycles.sampling_method='MANUAL';sc.world.cycles.sample_map_resolution=256;S.X=S.coll('Extra');S.road_=False;S.cam=None;S.plate=not d['calm'];S.exit=[];S.late=[];S.hairwind=(-.75,-.55,.12);S.PC=bpy.data.collections.new('People');S.wind=.95 if d['rain']>.55 else .45 if d['rain']>.2 else .12
     def coll(S,n):
         c=bpy.data.collections.new(n);S.sc.collection.children.link(c);return c
     def fr(S): return range(-1,S.n+2)
@@ -79,7 +87,7 @@ class Stage:
         import world
         from world import NT
         d=f'{EP}/cache/sprites/{k}';num=len([f for f in os.listdir(d) if f.endswith('.exr')]);m=bpy.data.materials.new('Tw');m.use_nodes=True;t=m.node_tree;t.nodes.clear();q=NT(t)
-        uv=q.n('ShaderNodeUVMap').outputs[0];tx=q.n('ShaderNodeTexImage',{0:uv},interpolation='Cubic',extension='CLIP');sp=q.n('ShaderNodeSeparateXYZ',{0:uv});tf=q.n('ShaderNodeMapRange',{0:q.m('ADD',sp.outputs[1],q.m('MULTIPLY',q.m('ABSOLUTE',q.m('SUBTRACT',sp.outputs[0],.5)),.16)),1:.80,2:.985,3:1.,4:0.},interpolation_type='SMOOTHSTEP').outputs[0];tf=q.m('MULTIPLY',tf,q.n('ShaderNodeMapRange',{0:q.m('ABSOLUTE',q.m('SUBTRACT',sp.outputs[0],.5)),1:.33,2:.495,3:1.,4:0.},interpolation_type='SMOOTHSTEP').outputs[0]);a=q.m('MULTIPLY',tx.outputs[1],tf);txc=q.n('ShaderNodeVectorMath',{0:tx.outputs[0],'Scale':tf},operation='SCALE').outputs[0];c=q.n('ShaderNodeVectorMath',{0:txc,1:tuple(gain*x for x in tint)},operation='MULTIPLY').outputs[0];V=None
+        uv=q.n('ShaderNodeUVMap').outputs[0];tx=q.n('ShaderNodeTexImage',{0:uv},interpolation='Cubic',extension='CLIP');sp=q.n('ShaderNodeSeparateXYZ',{0:uv});tf=q.n('ShaderNodeMapRange',{0:q.m('ADD',sp.outputs[1],q.m('MULTIPLY',q.m('ABSOLUTE',q.m('SUBTRACT',sp.outputs[0],.5)),.16)),1:.80,2:.985,3:1.,4:0.},interpolation_type='SMOOTHSTEP').outputs[0];tf=q.m('MULTIPLY',tf,q.n('ShaderNodeMapRange',{0:q.m('ABSOLUTE',q.m('SUBTRACT',sp.outputs[0],.5)),1:q.n('ShaderNodeMapRange',{0:sp.outputs[1],1:.15,2:.5,3:.16,4:.34}).outputs[0],2:.485,3:1.,4:0.},interpolation_type='SMOOTHSTEP').outputs[0]);a=q.m('MULTIPLY',tx.outputs[1],tf);txc=q.n('ShaderNodeVectorMath',{0:tx.outputs[0],'Scale':tf},operation='SCALE').outputs[0];c=q.n('ShaderNodeVectorMath',{0:txc,1:tuple(gain*x for x in tint)},operation='MULTIPLY').outputs[0];V=None
         if grow:
             V=q.n('ShaderNodeValue');P=q.n('ShaderNodeTexCoord').outputs['UV'];nz=q.noise(q.n('ShaderNodeMapping',{0:P,3:(14.,5.,1.)}).outputs[0],2.,4,.6);h=q.m('SUBTRACT',sp.outputs[1],q.m('SUBTRACT',1.,V.outputs[0]));h=q.m('ADD',h,q.m('MULTIPLY',q.m('SUBTRACT',nz,.5),.10))
             wd=q.m('MULTIPLY',q.m('ABSOLUTE',q.m('SUBTRACT',sp.outputs[0],q.m('ADD',.52,q.m('MULTIPLY',q.m('SINE',q.m('MULTIPLY',sp.outputs[1],7.)),.012)))),1.);tip=q.m('MULTIPLY',q.m('MAXIMUM',h,0.),q.m('ADD',.30,q.m('MULTIPLY',h,1.9)))

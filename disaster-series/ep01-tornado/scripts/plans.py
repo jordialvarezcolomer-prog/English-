@@ -80,7 +80,7 @@ def clockwall(S,T,rate,shk,stop=False):
     S.light('AREA',O+np.array([-1.2,3.9,2.4]),9,(1,.80,.56),.7,(math.radians(62),0,math.radians(-34)));S.cam=lambda t:shake((X+np.array([.10-.05*t,-1.02+.22*t,-.10]),-4,6,2.,40),t,3.,.35 if stop else 1.2,2.)
 @shot(17,18.44,s=4,off=4,ev=2.8,mist=.4,rain=.7)
 def behindyou(S):
-    y=S.y;S.road()
+    y=S.y;S.road();S.key_light(-.9,1.8,4.,80,3.)
     p=S.stander('tom',(.75,y+5.0,.03),180,lambda t:{'Spine1':(0,0,-22*smooth((t-.15)/.45)),'Neck':(0,0,-30*smooth((t-.1)/.4)),'Head':(0,-8*smooth(t/.4),-34*smooth((t-.1)/.4)),'L UpperArm':(-10,-10,0),'R UpperArm':(24,16,0)});p.face(.5)
     S.cam=lambda t:shake(((.35,y+2.6-.25*t,1.42),4,8.5,-2,25),t,9.,1.1,1.6)
 # ------------------------------------------------------------------------------------------------ 3  TOUCHDOWN
