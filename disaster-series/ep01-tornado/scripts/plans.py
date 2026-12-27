@@ -3,7 +3,7 @@ import math,numpy as np
 from kit import shot,look,hh,shake,smooth,_n
 sin,cos=math.sin,math.cos
 def turn(who_yaw,to,t,a,b): return who_yaw+(to-who_yaw)*float(smooth((t-a)/(b-a)))
-CROUCH={'Spine':(0,24,0),'Spine1':(0,20,0),'Neck':(0,22,0),'Head':(0,18,0),'L Thigh':(8,-112,6),'R Thigh':(-8,-104,-6),'L Calf':(0,128,0),'R Calf':(0,124,0),'L UpperArm':(-6,-105,-22),'R UpperArm':(6,-105,22),'L Forearm':(0,-118,-30),'R Forearm':(0,-118,30)}
+CROUCH={'Spine':(0,8,0),'Spine1':(0,8,0),'Neck':(0,8,0),'Head':(0,4,0)}
 EARS={'L UpperArm':(28,-34,-34),'R UpperArm':(-28,-34,34),'L Forearm':(146,-8,-10),'R Forearm':(-146,-8,10),'Spine1':(0,10,0),'Neck':(0,10,0),'Head':(0,4,0)}
 SHIELD={'L UpperArm':(8,-92,-20),'R UpperArm':(-2,-70,18),'L Forearm':(20,-62,-50),'R Forearm':(0,-70,40),'Spine':(0,10,8),'Neck':(0,12,10)}
 def wob(P,t,s,a=3.):
@@ -58,8 +58,8 @@ def siren(S):
     S.key(e,lambda t:((X+.05,Y,9.9),(0,0,-.95+1.5*t)));S.cam=lambda t:shake(((-7.9-.4*t,y+8.2+.3*t,2.3),-17,54+3*t,-9+4*t,50),t,6.,.5)
 @shot(15,16.14,s=2,off=4,ev=3.0,mist=.25,rain=.2,calm=False)
 def street_run(S):
-    y=S.y;S.road()
-    for i,(w,x,d,ph) in enumerate((('ann',-.9,9.6,.1),('dan',.6,11.2,.5),('eva',2.0,8.8,.8))): S.runner(w,lambda t,x=x,d=d:(x+.2*t,y+d-6.0*t,.03),phase=ph,speed=1.15)
+    y=S.y;S.road();S.key_light(.5,1.,4.5,320)
+    for w,x,d,ph,st,sp,tr in(('ann',-.9,9.4,.1,'back',5.7,None),('dan',.6,11.0,.55,'plain',6.2,.62),('eva',2.0,8.8,.8,'flail',5.3,None),('tom',-2.3,14.5,.3,'cover',5.8,None)): S.runner(w,lambda t,x=x,d=d,sp=sp:(x+.2*t+.07*sin(t*4+d),y+d-sp*t,.03),phase=ph,style=st,trip=tr,scream=.75)
     S.cam=lambda t:shake(((.4,y+3.2-1.2*t,.75),4,6.5,2,23),t,8.,1.6,2.)
 @shot(16,17.30,s=4,off=2,ev=2.4,mist=0,rain=0,shutter=.3)
 def clock(S): clockwall(S,16*3600+48*60+30,28,(0,3.4))
@@ -143,8 +143,8 @@ def aerial(S):
     S.loose(420,(-60,60,6),(60,210,60),(-26,-14,2),big=2.2,seed=9);S.cam=lambda t:shake(((-7+4*t,y+2+13*t,17.5-2.2*t),-7+3*t,2.5-3*t,-6+7*t,22),t,17.,.8,1.4)
 @shot(25,28.64,s=5,off=2,ev=3.1,mist=.18,rain=.9)
 def coming(S):
-    y=S.y;S.road()
-    for w,x,d,ph in(('mia',-.7,9.2,0.),('tom',1.0,10.6,.45),('eva',2.4,12.4,.7)):S.runner(w,lambda t,x=x,d=d:(x,y+d-6.2*t,.03),phase=ph,speed=1.2,scream=1.)
+    y=S.y;S.road();S.key_light(.5,.5,4.5,270)
+    for w,x,d,ph,st,sp,tr in(('mia',-.7,9.0,0.,'back',5.9,None),('tom',1.0,10.4,.45,'flail',6.3,.42),('eva',2.4,12.0,.7,'cover',5.6,None),('dan',-2.2,13.6,.2,'plain',6.4,None),('ann',.2,15.5,.6,'flail',5.8,None)):S.runner(w,lambda t,x=x,d=d,sp=sp:(x+.08*sin(t*4+d),y+d-sp*t,.03),phase=ph,style=st,trip=tr,scream=1.)
     S.loose(200,(-9,8,.4),(12,40,8),(-10,-20,1));S.cam=lambda t:shake(((.6,y+2.4-2.4*t,1.0),1,10,3,24),t,18.,2.,2.2)
 @shot(26,29.56,s=5,off=6,ev=3.1,mist=.3,rain=.9)
 def foryou(S):
@@ -153,11 +153,11 @@ def foryou(S):
 # ------------------------------------------------------------------------------------------------ 4  THE CAR
 @shot(27,30.33,s=4,off=0,ev=2.8,mist=.4,rain=.9)
 def tocar(S):
-    y=S.y;S.road();S.car(lambda t:((2.0,y+13.5,.75),(.0,.0,.12)));S.runner('dan',lambda t:(.55+.18*t,y+4.4+6.4*t,.03),phase=.2,speed=1.2)
+    y=S.y;S.road();S.key_light(-1.,1.,4.5,220);S.car(lambda t:((2.0,y+13.5,.75),(.0,.0,.12)));S.runner('dan',lambda t:(.55+.18*t,y+4.4+6.4*t,.03),phase=.2,style='back',wind=.8)
     S.cam=lambda t:shake(((.95,y+1.2+5.6*t,1.42),2,6,0,24),t,21.,2.0,2.4)
 @shot(28,31.52,s=5,off=4,ev=2.9,mist=.35,rain=.9)
 def door(S):
-    y=S.y;S.road();S.car(lambda t:((1.9,y+8.4,.75+.05*max(0,sin(t*23))),(.012*sin(t*19),.03*sin(t*21),.10)))
+    y=S.y;S.road();S.key_light(-2.,4.,4.,160,3.);S.car(lambda t:((1.9,y+8.4,.75+.05*max(0,sin(t*23))),(.012*sin(t*19),.03*sin(t*21),.10)))
     p=S.stander('dan',(.38,y+8.1,.03),88,lambda t:{'Spine':(0,16,0),'R UpperArm':(14,-62+6*sin(t*17),0),'L UpperArm':(-14,-58+6*sin(t*17+1),0),'R Forearm':(0,-14,0),'L Forearm':(0,-14,0),'Neck':(0,0,40*smooth((t-.35)/.3)),'Head':(0,-14*smooth((t-.35)/.3),44*smooth((t-.35)/.3)),'L Thigh':(0,-26,0),'L Calf':(0,30,0),'R Thigh':(0,18,0)},dz=-.06);p.face(.9)
     S.loose(160,(-8,6,.3),(12,34,7),(-20,-9,1));S.cam=lambda t:shake(((-.75+.3*t,y+4.5,1.15),15,6,4,24),t,22.,1.6,2.)
 @shot(29,32.60,s=4,off=6,ev=3.0,mist=.45,rain=.9)
@@ -180,15 +180,15 @@ IN=dict(mist=0,rain=0)
 @shot(32,36.50,s=4,off=0,ev=3.6,**IN)
 def hide(S):
     O=S.room();S.swing(.12,4.);S.flicker([(0,46),(.4,46),(.44,10),(.5,50),(.8,44),(.84,6),(.95,48)])
-    S.runner('mia',lambda t:O+np.array([1.1-1.1*t,1.5+1.9*t,0.]),phase=.1,speed=.95);S.runner('leo',lambda t:O+np.array([1.75-1.0*t,.75+1.6*t,0.]),phase=.5,speed=.95)
+    S.runner('mia',lambda t:O+np.array([1.1-1.1*t,1.5+1.9*t,0.]),phase=.1,style='back',lean=9,wind=.25);S.runner('leo',lambda t:O+np.array([1.75-1.0*t,.75+1.6*t,0.]),phase=.5,style='flail',lean=9,wind=.25)
     S.cam=lambda t:shake((O+np.array([-1.55+.15*t,.45+.15*t,1.35]),25-6*t,1,-2,18),t,31.,1.5,1.9)
 @shot(33,37.80,s=4,off=4,ev=3.8,**IN)
 def ears(S):
-    O=S.room();S.swing(.2,5.);p=S.stander('mia',O+np.array([-.35,3.3,-.02]),182,lambda t:wob({**CROUCH,**EARS,'Neck':(0,-6,0),'Head':(0,2-10*smooth(t/.6),8*sin(t*5))},t,3.,2.5),dz=-.50);p.face(.8)
+    O=S.room();S.swing(.2,5.);p=S.stander('mia',O+np.array([-.35,3.3,-.02]),182,lambda t:wob({**CROUCH,**EARS,'Neck':(0,-6,0),'Head':(0,2-10*smooth(t/.6),8*sin(t*5))},t,3.,2.5),clip='f_crouch_idle');p.face(.8)
     S.flicker([(0,46),(.3,46),(.33,12),(.4,50)]);S.cam=lambda t:shake((O+np.array([-.05,2.05+.18*t,1.12]),-13,-3,3,32),t,32.,1.2,2.)
 @shot(34,38.90,s=4,off=8,ev=3.6,**IN)
 def lamp(S):
-    O=S.room();S.swing(.55,8.5,.5);S.flicker([(0,46),(.12,46),(.15,4),(.2,60),(.33,58),(.36,0),(.42,50),(.5,8),(.56,52)]);S.stander('leo',O+np.array([.75,4.35,-.02]),205,lambda t:wob({**CROUCH,**SHIELD},t,5.),dz=-.50)
+    O=S.room();S.swing(.55,8.5,.5);S.flicker([(0,46),(.12,46),(.15,4),(.2,60),(.33,58),(.36,0),(.42,50),(.5,8),(.56,52)]);S.stander('leo',O+np.array([.75,4.35,-.02]),205,lambda t:wob({**CROUCH,**SHIELD},t,5.),clip='m_crouch_idle',scream=.6)
     S.cam=lambda t:shake((O+np.array([.55,1.05,.95]),-8,24,-7+10*t,22),t,33.,1.3,1.8)
 def breathe(S,A,f=9.):
     w=S.W[0];c0=w.c.copy();p0=w.p.copy();O=S.O
@@ -205,7 +205,7 @@ def breathe(S,A,f=9.):
 @shot(35,39.52,s=5,off=4,ev=3.6,**IN)
 def walls(S):
     O=S.room(window=False,cloth=False);breathe(S,.26);S.swing(.3,7.);S.flicker([(0,46),(.3,46),(.34,14),(.42,50),(.7,10),(.76,46)]);r=np.random.RandomState(2)
-    w=S.loose(130,(-1.0,2.2,3.1),(4.4,7.4,3.25),(0,-.6,-3),k=(2,4),t0=.15,big=.10,mats=[3]);S.stander('eva',O+np.array([1.1,2.9,-.02]),315,lambda t:{'Spine1':(0,-10,0),'L UpperArm':(20,-70,0),'R UpperArm':(-8,-60,0),'L Forearm':(0,-30,0),'R Forearm':(0,-30,0),'Head':(0,-6,0)})
+    w=S.loose(130,(-1.0,2.2,3.1),(4.4,7.4,3.25),(0,-.6,-3),k=(2,4),t0=.15,big=.10,mats=[3]);S.stander('eva',O+np.array([1.1,2.9,-.02]),315,lambda t:{'Spine1':(0,-8,0),'L UpperArm':(-22,-46+10*sin(t*4),-6),'R UpperArm':(22,-38+8*sin(t*5),6),'L Forearm':(0,-52,0),'R Forearm':(0,-58,0),'Head':(0,-10,18*sin(t*3)),'Neck':(0,-4,8*sin(t*3))})
     S.cam=lambda t:shake((O+np.array([1.75,.5+.2*t,1.25]),-31+4*t,1,3,20),t,34.,1.1,1.7)
 @shot(36,40.50,s=5,off=6,ev=3.0,**IN)
 def suck(S):
@@ -217,7 +217,7 @@ def pane(S):
     S.key(S.pane,lambda t:(O+np.array([0,5.62-.03*abs(sin(t*28)),1.45]),(.035*sin(t*31),0,.03*sin(t*26))));S.loose(80,(-1.5,8,.6),(5,20,4),(-6,-20,0));S.cam=lambda t:shake((O+np.array([-.35,2.35+.2*t,1.45]),7,4,2,22),t,36.,.9,2.)
 @shot(38,41.98,s=5,off=8,ev=2.9,**IN,shutter=.24)
 def burst(S):
-    O=S.room(broken=True,curtain='blow');S.swing(.7,9.);S.flicker([(0,46),(.1,60),(.13,0)]);S.shards(900,O[0],O[1]+5.6,O[2]+1.45,1.9,1.4,(0,-10.5,.8),t0=-.02,front=.05,spread=.33,size=(.02,.20));S.loose(150,(.6,7.8,.9),(2.9,13,2.7),(0,-13,.4),big=.6,t0=.02)
+    S.wind=.95;S.hairwind=(0,-1.,.1);O=S.room(broken=True,curtain='blow');S.swing(.7,9.);S.flicker([(0,46),(.1,60),(.13,0)]);S.shards(900,O[0],O[1]+5.6,O[2]+1.45,1.9,1.4,(0,-10.5,.8),t0=-.02,front=.05,spread=.33,size=(.02,.20));S.loose(150,(.6,7.8,.9),(2.9,13,2.7),(0,-13,.4),big=.6,t0=.02)
     S.flyer('tom',lambda t:O+np.array([.55+.35*t,4.3-3.0*t,1.15+.5*t-.7*t*t]),9.,.8,1.2,(-1.9,.5,.4),R0=__import__('people').basis(4),scream=1.);S.cam=lambda t:shake((O+np.array([-.45,1.0-.1*t,1.05]),7,6,-5,21),t,37.,1.8,2.2)
 @shot(39,43.04,s=4,off=6,ev=2.9,mist=.3,rain=.8)
 def outside(S):
@@ -226,9 +226,8 @@ def outside(S):
 @shot(40,44.24,s=5,off=2,ev=5.4,**IN)
 def dragged(S):
     O=S.room(broken=True,curtain='blow',lamp=True);S.swing(.8,9.5);S.flicker([(0,30),(.1,3),(.16,40),(.24,6),(.5,30),(.56,5)]);S.loose(420,(-.6,3.,.7),(4.2,8.5,3.1),(1.,11,1.6),k=(2,6),big=.35,t0=-.3,seed=12)
-    def ps(t): return {'L UpperArm':(150,0,-20),'R UpperArm':(-150,0,20),'L Forearm':(10,0,0),'R Forearm':(-10,0,0),'L Thigh':(6,14+10*sin(t*19),0),'R Thigh':(-6,10-12*sin(t*17),0),'L Calf':(0,18+14*sin(t*21),0),'R Calf':(0,22-12*sin(t*23),0),'Head':(0,-30,6*sin(t*9)),'Neck':(0,-22,0)}
-    p=S.stander('eva',(0,0,0),0,ps);p.face(1.);p.arm.location=(0,0,0);from people import basis
-    for i in S.fr(): t=i/30;p.place(O+np.array([.35+.06*sin(t*13),2.55+.5*t+.9*max(0,t-.45)**2*4,1.0+.09*sin(t*15)+.4*max(0,t-.4)]),basis(184,84,8*sin(t*8)),S.F(i))
+    S.wind=.95;S.hairwind=(.15,1.,.25);from people import basis
+    S.flyer('eva',lambda t:O+np.array([.35+.06*sin(t*13),2.55+.5*t+.9*max(0,t-.45)**2*4,1.0+.09*sin(t*15)+.4*max(0,t-.4)]),4.,.9,spin=(.12,-.10,.10),R0=basis(184,84),scream=1.,reach=.9)
     S.cam=lambda t:shake((O+np.array([-.35,.55+.1*t,.85]),14,4,6,21),t,39.,1.8,2.)
 @shot(41,45.24,s=5,off=10,ev=2.8,mist=.4,rain=.9)
 def whatsinit(S):
@@ -251,10 +250,10 @@ def nails(S):
 @shot(44,47.52,s=4,off=2,ev=2.8,mist=.4,rain=.9,shutter=.26)
 def steel(S):
     import world
-    y=S.y;S.road()
+    y=S.y;S.road();S.key_light(-1.5,2.,4.,200)
     for i,(x,yy,z,t0,w) in enumerate(((.4,2.6,1.55,.30,1.),(1.4,5.5,2.3,.55,-1.),(-1.,9,3.1,.72,1.),(0,14,1.4,.42,1.),(2,20,4.5,.6,-1.))):
         o=world.obj('Sheet',world.crumpled_sheet(i+3,1.05,2.4),S.X);S.key(o,lambda t,x=x,yy=yy,z=z,t0=t0,w=w,i=i:((x-19*(t-t0),y+yy-7*(t-t0),z+.6*sin(t*5+i)),(5.5*t+i,2.6*t*w,3.4*t+i*2)))
-    S.runner('leo',lambda t:(-1.2-.4*t,y+7.5+3.5*t,.03),yaw=-10,phase=.3,speed=.9,lean=24);S.loose(220,(-8,6,.3),(14,30,7),(-21,-8,1));S.cam=lambda t:shake(((-.1,y+.6,1.25),0,8,-3,24),t,43.,1.8,2.2)
+    S.runner('leo',lambda t:(-1.2-.4*t,y+7.2+2.9*t,.03),yaw=-10,phase=.3,lean=15,clip='m_run_injured',style='cover');S.loose(220,(-8,6,.3),(14,30,7),(-21,-8,1));S.cam=lambda t:shake(((-.1,y+.6,1.25),0,8,-3,24),t,43.,1.8,2.2)
 @shot(45,48.54,s=5,off=2,ev=2.8,mist=.4,rain=.9)
 def tree(S):
     import world,bpy
@@ -282,15 +281,15 @@ def through(S):
     O=S.room(window=False,cloth=False,skin='sf');S.swing(.3,7.);S.flicker([(0,46),(.42,46),(.45,8),(.5,52),(.7,20),(.75,46)]);w=S.W[0];t0=.42;C=O+np.array([.15,5.6,1.55]);r_=np.hypot(w.c[:,0]-C[0],w.c[:,2]-C[2]);hit=(np.abs(w.c[:,1]-C[1])<.35)&(r_<.50);keep=w.c.copy()
     # break the wall locally into splinters
     g=wreck.Wreck(9);r=g.r
-    for i in range(520): a=r.uniform(0,6.28);q=.30*r.rand()**.6;g.box((C[0]+q*cos(a)*1.3,C[1]-.12,C[2]+q*sin(a)),(r.uniform(.02,.30),r.uniform(.006,.03),r.uniform(.01,.05)),r.choice([wreck.PL,wreck.RW,wreck.RW]),wreck.rotm(np.array([[0,1.,0]]),np.array([r.uniform(0,3)]))[0])
-    g.finish('Splinter',S.X);g.dyn((0,-9,.6),.45,(1.5,4.),15.,1.);g.release(lambda c:t0+0*c[:,0],.02);g.floor=O[2]+.02;g.nodust=True;S.W.append(g);w.nodust=True;w.dyn((0,-5,.5),.3,(2,4),6.,1.);w.tr[:]=1e9;w.tr[hit]=t0
+    for i in range(800): a=r.uniform(0,6.28);q=.42*r.rand()**.6;g.box((C[0]+q*cos(a)*1.3,C[1]-.12,C[2]+q*sin(a)),(r.uniform(.01,.05)*r.uniform(.5,6),r.uniform(.004,.02),r.uniform(.006,.035)),r.choice([wreck.PL,wreck.RW,wreck.RW]),wreck.rotm(np.array([[0,1.,0]]),np.array([r.uniform(0,3)]))[0])
+    g.finish('Splinter',S.X);g.dyn((0,-10,1.2),1.05,(1.2,5.),18.,1.);g.release(lambda c:t0+0*c[:,0],.02);g.floor=O[2]+.02;g.nodust=True;S.W.append(g);w.nodust=True;w.dyn((0,-5,.5),.3,(2,4),6.,1.);w.tr[:]=1e9;w.tr[hit]=t0
     S.up.append(lambda t:setattr(g.ob,'hide_render',t<t0-.02))
     p=wreck.Wreck(13);p.box((0,0,0),(.12,2.9,.05),wreck.RW);p.finish('Plank',S.X);p.nodust=True;L=p.local.copy()
     def pos(t): u=t-t0;d=26*u if u<0 else 1.75*(1-math.exp(-u*30));return np.array([C[0],C[1]+1.45-d+.0,C[2]+.05*math.exp(-max(u,0)*9)*sin(u*80)*(u>0)])
     def up(t): V=L+pos(t);p.ob.data.vertices.foreach_set('co',V.astype('f').ravel());p.ob.data.attributes['velocity'].data.foreach_set('vector',np.repeat(((pos(t+.004)-pos(t-.004))/.008)[None],8,0).astype('f').ravel());p.ob.data.update();p.ob.update_tag()
     for nm,ob,V in S.skins:
         if nm=='SkinF':S.up.append(lambda t,ob=ob:setattr(ob,'hide_render',t>=t0))
-    S.up.append(up);q=S.stander('mia',O+np.array([-.50,3.45,-.02]),150,lambda t:wob({**CROUCH,**(SHIELD if t>.1 else {}),'Head':(0,-10+30*smooth((t-t0)/.08),0)},t,4.),dz=-.50);q.face(1.)
+    S.up.append(up);q=S.stander('mia',O+np.array([-.50,3.45,-.02]),150,lambda t:wob({**CROUCH,**(SHIELD if t>.1 else {}),'Head':(0,-10+30*smooth((t-t0)/.08),0)},t,4.),clip='f_crouch_idle');q.face(1.)
     S.cam=lambda t:shake((O+np.array([.95,1.35,1.12]),-13,3,-3,22),t,47.,.8+3.*math.exp(-abs(t-t0-.05)*8)*(t>t0),2.4)
 @shot(49,53.76,s=4,off=0,ev=2.45,**IN)
 def lookup(S):
@@ -306,17 +305,16 @@ def rooflift(S):
 @shot(51,55.48,s=5,off=6,ev=2.8,mist=.35,rain=.9)
 def roofgone(S):
     y=S.y;S.road([(-7,18,20),(5,16,9)]);w=S.house(14,-6.0,16,22);S.clear(-6,16,0,('Grass',),(6,6));w.dyn((-5,-5,16),.22,(1.5,2.3),3.4,.16);w.release(lambda c:np.where(c[:,2]>5.95,.05+np.clip(c[:,0]+11,0,10)*.018,9.),.03);w.tr[w.tr>2]=1e9;import people
-    p=S.person('mia');p.arm.location=(0,0,0)     # holding on to the porch post, blown flat
-    for i in S.fr():
-        t=i/30;p.pose({'L UpperArm':(148,0,-30),'R UpperArm':(-148,0,30),'L Forearm':(8,-30,0),'R Forearm':(-8,-30,0),'L Thigh':(8,10+12*sin(t*20),0),'R Thigh':(-8,8-12*sin(t*18),0),'L Calf':(0,20+12*sin(t*22),0),'R Calf':(0,16-10*sin(t*25),0),'Head':(0,-24,0),'Neck':(0,-16,0)},S.F(i));p.place((-2.55+.05*sin(t*19),y+8.75,1.85+.10*sin(t*16)),people.basis(-78,82,0),S.F(i))
-    p.face(1.);S.loose(260,(-8,6,.3),(12,30,8),(18,-6,1));S.cam=lambda t:shake(((-1.2,y+3.4,1.1),-14,14+3*t,4,21),t,50.,1.6,2.)
+    R0=people.basis(-78,82);up=R0[:,2];hp=np.array([-2.55,y+8.75,1.85])     # both hands on the porch post, blown flat like a flag
+    S.wind=1.;S.hairwind=tuple(-up*1.1);S.flyer('mia',lambda t:hp+np.array([.05*sin(t*19),.03*sin(t*23),.10*sin(t*16)+.04*sin(t*27)]),6.,1.3,spin=(0,.10,0),R0=R0,scream=1.,reach=1.,hold={'LW':lambda t:hp+up*1.06+np.array([0,.03,.09]),'RW':lambda t:hp+up*1.06+np.array([0,-.03,-.10])})
+    S.loose(260,(-8,6,.3),(12,30,8),(18,-6,1));S.cam=lambda t:shake(((-1.2,y+3.4,1.1),-14,14+3*t,4,21),t,50.,1.6,2.)
 # ------------------------------------------------------------------------------------------------ 7  THE EYE
 EY=dict(mist=0,rain=0,calm=True)
 def motes(S,n,lo,hi,seed=3,big=.02,v=(0,0,-.05)):
     w=S.loose(n,lo,hi,(v[0]*10,v[1]*10,v[2]*10),k=(.05,.1),spin=1.5,t0=-2.,big=big,seed=seed,spread=.3);w.floor=-9;return w
 @shot(52,56.35,s=1,off=0,ev=2.5,**EY)
 def nothing(S):
-    y=S.y;S.eye(75.);r=np.random.RandomState(3);import wreck
+    y=S.y;S.key_light(-1.2,-1.5,4.,70,2.5);S.eye(75.);r=np.random.RandomState(3);import wreck
     g=wreck.Wreck(21);r=g.r;wreck.wall(g,(-3.2,3.6,0),(1,0,0),6.4,lambda x:1.2+1.3*abs(sin(x*2.1+1))*(.5+.5*sin(x*5)),[(2.2,3.4,.7,2.)],base=0.);wreck.wall(g,(-3.2,3.6,0),(0,-1,0),4.,lambda x:1.8-.35*x+.3*sin(x*7),[],base=0.,wid=2);g.B=[b for b in g.B if b[3]!=wreck.PN]
     for i in range(24):g.box((-3.2+(i+.5)*.267,1.4,-.02),(.262,4.6,.03),wreck.RW)
     for i in range(170):a=r.uniform(-7,7);b=r.uniform(-3,9);g.box((a,b,.05+r.uniform(0,.12)),(r.uniform(.3,2.2),r.uniform(.06,.2),r.uniform(.01,.04)),r.choice([0,1,1,2,3]),wreck.rotm(r.randn(1,3)*np.array([[.12,.12,1]]),np.array([r.uniform(0,6)]))[0])
@@ -372,20 +370,20 @@ def halfway(S):
     y=S.y;S.eye(50.,spin=.45,bright=.8);S.orbit(700,50.,.5,70,w=1.6,big=1.5);S.stander('mia',(.3,y+4.4,0),180,lambda t:{'Neck':(0,0,24*smooth(t/.7)),'Head':(0,-4,40*smooth(t/.7)),'Spine1':(0,0,16*smooth(t/.7)),'L UpperArm':(-6,-16,0),'R UpperArm':(8,-10,0)}).face(.5);S.cam=lambda t:shake(((.65-.2*t,y+1.7,1.35),-4,9,0,22),t,61.,.5,1.4)
 @shot(65,70.24,s=5,off=0,ev=2.9,mist=.3,rain=.4)
 def otherwall(S):
-    y=S.y;S.road();S.stander('mia',(.2,y+6.2,.03),0,lambda t:{'L UpperArm':(6-2*t,6,0),'R UpperArm':(-6,6,0),'Head':(0,-16,0),'Neck':(0,-8,0)});S.loose(420,(-30,60,1),(30,120,40),(8,-26,3),big=2.4);S.cam=lambda t:shake(((.8,y+3.1-.2*t,.95),-3,13+2*t,0,22+5*t),t,62.,.6+.9*t,1.8)
+    y=S.y;S.road();S.key_light(-1.5,2.,4.,130);S.stander('mia',(.2,y+6.2,.03),0,lambda t:{'L UpperArm':(6-2*t,6,0),'R UpperArm':(-6,6,0),'Head':(0,-16,0),'Neck':(0,-8,0)});S.loose(420,(-30,60,1),(30,120,40),(8,-26,3),big=2.4);S.cam=lambda t:shake(((.8,y+3.1-.2*t,.95),-3,13+2*t,0,22+5*t),t,62.,.6+.9*t,1.8)
 @shot(66,71.32,s=5,off=4,ev=2.6,mist=.6,rain=1.)
 def lifted(S):
-    y=S.y;S.road();S.flyer('mia',lambda t:(.3+.35*sin(t*2.),y+4.9-1.2*t-1.4*t*t*.6,.98+.5*t+1.5*t*t),6.,.95,1.5,(-.7,-1.5,.6),R0=__import__('people').basis(178));S.loose(1300,(-10,4,.2),(12,46,14),(-5,-24,4),big=1.1);S.cam=lambda t:shake(((.3,y+1.3,.95),0,8+15*smooth(t/1.2),5*sin(t*2.6),22),t,63.,1.6+1.6*t,2.2)
+    y=S.y;S.road();S.key_light(-.5,.2,3.5,190,3.);S.flyer('mia',lambda t:(.3+.35*sin(t*2.),y+4.9-1.2*t-1.4*t*t*.6,.98+.5*t+1.5*t*t),6.,.95,1.5,(-.7,-1.5,.6),R0=__import__('people').basis(178));S.loose(1300,(-10,4,.2),(12,46,14),(-5,-24,4),big=1.1);S.cam=lambda t:shake(((.3,y+1.3,.95),0,8+15*smooth(t/1.2),5*sin(t*2.6),22),t,63.,1.6+1.6*t,2.2)
 @shot(67,72.70,s=3,off=0,ev=3.0,mist=0,rain=.3,calm=True)
 def skyline(S):
     y=S.y;S.city(rows=16,layers=8,width=16.,tall=1.15,y0=520);S.haze(2600);cloudlid(S,z=800,cy=1900,cx=-120,spin=1.4,dark=.85);S.tornado((-120,y+1900,-5),1.12,2,6,haze=.18);S.cam=lambda t:shake(((60-16*t,y-60,72),-7,7,0,30),t,64.,.35)
 def crowd(S,n,x0,y0,dy,seed=1,v=6.):
     r=np.random.RandomState(seed);W=['tom','ann','dan','mia','leo','eva','old','ann']
     for i in range(n):
-        x,d=x0[i%len(x0)]+r.uniform(-.4,.4),y0+dy*i;S.runner(W[(i+seed)%8],lambda t,x=x,d=d,k=r.uniform(.92,1.08):(x,S.y+d-v*k*t,.03),phase=r.rand(),speed=1.15,scream=.9)
+        x,d=x0[i%len(x0)]+r.uniform(-.4,.4),y0+dy*i;S.runner(W[(i+seed)%8],lambda t,x=x,d=d,k=r.uniform(.92,1.08):(x,S.y+d-v*k*t,.03),phase=r.rand(),style=('back','flail','plain','cover')[(i*3+seed)%4],trip=.55 if i==2 else None,scream=.9)
 @shot(68,73.86,s=4,off=0,ev=2.8,mist=.25,rain=.8,calm=True)
 def notalone(S):
-    y=S.y;S.city(rows=7,width=24);cloudlid(S,z=680,cy=620,spin=1.6,dark=1.0);S.tornado((-8,y+600,0),.34,0,16,haze=.04,tint=(.36,.38,.40));S.cars([(3.4,y+16,.75,(0,0,.15)),(-4.2,y+24,.75,(0,0,3.3)),(5.4,y+33,.75,(0,0,-.5)),(-2.2,y+41,.75,(0,0,1.2))]);crowd(S,7,(-1.6,1.4,-.2,2.6),8.2,1.5);S.loose(260,(-9,12,3),(12,70,28),(-9,-6,1));S.cam=lambda t:shake(((.3,y+1.2-2.2*t,1.05),0,11,2,21),t,65.,1.7,2.1)
+    y=S.y;S.city(rows=7,width=24);cloudlid(S,z=680,cy=620,spin=1.6,dark=1.0);S.tornado((-8,y+600,0),.34,0,16,haze=.04,tint=(.36,.38,.40));S.cars([(3.4,y+16,.75,(0,0,.15)),(-4.2,y+24,.75,(0,0,3.3)),(5.4,y+33,.75,(0,0,-.5)),(-2.2,y+41,.75,(0,0,1.2))]);S.key_light(.4,.2,5.,420);crowd(S,7,(-1.6,1.4,-.2,2.6),8.2,1.5);S.loose(260,(-9,12,3),(12,70,28),(-9,-6,1));S.cam=lambda t:shake(((.3,y+1.2-2.2*t,1.05),0,11,2,21),t,65.,1.7,2.1)
 @shot(69,75.06,s=4,off=6,ev=2.8,mist=.25,rain=.8,calm=True)
 def two(S):
     y=S.y;S.city(rows=7,seed=5,width=36);cloudlid(S,z=690,cy=620,cx=0,spin=1.6,dark=1.0);A=S.tornado((-40,y+470,0),.26,0,30,haze=.03,tint=(.40,.42,.44));B=S.tornado((52,y+640,0),.26,1,20,haze=.06,flip=True,tint=(.40,.42,.44));A.scale.x*=.42;B.scale.x*=.46;S.loose(200,(-14,20,4),(16,80,34),(-12,-5,2));S.cam=lambda t:shake(((0,y+4,2.0),0,13,-3,26),t,66.,1.2,2.)
@@ -425,7 +423,7 @@ def merge(S):
         o=S.tornado((x,y+620+abs(x)*.4,0),s_*.82,k,i,haze=.05,flip=f,tint=(.36,.38,.40))
         S.up.append(lambda t,o=o,x=x,x1=x1:setattr(o.location,'x',x+(x1-x)*float(smooth(t/1.3))))
     S.stander('mia',(.2,y+7.5,.03),0,lambda t:{'Head':(0,-14,0),'Neck':(0,-8,0),'L UpperArm':(2,6,0),'R UpperArm':(-2,6,0)});S.loose(500,(-14,14,1),(16,80,36),(-7,-10,5),big=1.3);S.cam=lambda t:shake(((.75,y+3.6-1.2*t,.7),-2,14,0,19),t,71.,.9+.7*t,1.8)
-@shot(76,82.44,s=5,off=0,ev=2.9,mist=.5,rain=1.)
+@shot(76,82.44,s=5,off=0,ev=3.0,mist=.22,rain=.9)
 def watching(S):
-    y=S.y;S.road();p=S.stander('mia',(.35,y+3.3,.03),180,lambda t:{'Head':(0,-4,0),'Neck':(0,0,0),'L UpperArm':(-8,-8,0)});p.face(.2)
+    y=S.y;S.road();p=S.stander('mia',(.35,y+3.3,.03),180,lambda t:{'Head':(0,-9,0),'Neck':(0,-3,0)},clip='f_idle_breathe_02');p.face(.22,gaze=(0,-3))
     S.light('AREA',(1.6,y+1.5,2.4),13,(.75,.88,.95),1.,(math.radians(58),0,math.radians(38)));S.loose(900,(-10,8,.3),(12,60,14),(-3,-23,2),big=1.1);S.cam=lambda t:shake(((.33,y+1.55+.55*t,1.55),1,5,0,28),t,72.,1.+1.8*t,2.)

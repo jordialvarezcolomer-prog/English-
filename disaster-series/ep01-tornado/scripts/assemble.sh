@@ -5,7 +5,7 @@ $P - $a $b $5 <<'E2' | ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s 1080x192
 import sys,cv2;sys.path.insert(0,'scripts');import subs
 a,b=int(sys.argv[1]),int(sys.argv[2]);ns=len(sys.argv)>3
 for f in range(a,b+1):
-    i=cv2.imread(f'renders/final/{f:04d}.png');assert i is not None and i.shape==(1920,1080,3),f
+    i=cv2.imread(f'renders/final2/{f:04d}.png');assert i is not None and i.shape==(1920,1080,3),f
     sys.stdout.buffer.write((i if ns else subs.draw(i,f)).tobytes())
 E2
 ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets,duration -of csv=p=0 "$o"; ls -la "$o"

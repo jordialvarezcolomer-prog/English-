@@ -20,6 +20,10 @@ def mat_of(c):
     p,a,e,r,f=c;R=shots.rot(-a,e,r);M=np.eye(3);M[:,0]=R[:,0];M[:,1]=R[:,2];M[:,2]=-R[:,1];return M,np.array(p,float),f
 def shake(c,t,s,a=1.,f=1.3):
     p,az,el,ro,fo=c;return (np.array(p,float)+a*.02*np.array([_n(t*f,s),_n(t*f,s+1),_n(t*f,s+2)]),az+a*_n(t*f,s+3),el+a*_n(t*f,s+4),ro+a*1.2*_n(t*f*.8,s+5),fo)
+def motion_():
+    import motion;return motion
+def people_():
+    import people;return people
 class Stage:
     def __init__(S,d,pct,spp):
         import render_scene as RS
@@ -28,7 +32,7 @@ class Stage:
         C.samples=spp;C.use_adaptive_sampling=False;C.use_denoising=True;C.denoiser='OPENIMAGEDENOISE';C.denoising_input_passes='RGB_ALBEDO_NORMAL';C.denoising_prefilter='FAST'
         C.max_bounces=5;C.diffuse_bounces=2;C.glossy_bounces=3;C.transmission_bounces=4;C.transparent_max_bounces=10;C.caustics_reflective=False;C.caustics_refractive=False;C.sample_clamp_indirect=2
         r=sc.render;r.resolution_x=1080;r.resolution_y=1920;r.resolution_percentage=pct;r.image_settings.file_format='OPEN_EXR';r.image_settings.color_depth='16';r.use_persistent_data=True;r.use_motion_blur=True;r.motion_blur_shutter=d['shutter'];sc.view_settings.view_transform='Raw'
-        S.vv=RS.storm_world(sc);sc.world.cycles.sampling_method='MANUAL';sc.world.cycles.sample_map_resolution=256;S.X=S.coll('Extra');S.road_=False;S.cam=None;S.plate=not d['calm'];S.exit=[]
+        S.vv=RS.storm_world(sc);sc.world.cycles.sampling_method='MANUAL';sc.world.cycles.sample_map_resolution=256;S.X=S.coll('Extra');S.road_=False;S.cam=None;S.plate=not d['calm'];S.exit=[];S.late=[];S.hairwind=(-.75,-.55,.12);S.PC=bpy.data.collections.new('People');S.wind=.95 if d['rain']>.55 else .45 if d['rain']>.2 else .12
     def coll(S,n):
         c=bpy.data.collections.new(n);S.sc.collection.children.link(c);return c
     def fr(S): return range(-1,S.n+2)
@@ -75,7 +79,7 @@ class Stage:
         import world
         from world import NT
         d=f'{EP}/cache/sprites/{k}';num=len([f for f in os.listdir(d) if f.endswith('.exr')]);m=bpy.data.materials.new('Tw');m.use_nodes=True;t=m.node_tree;t.nodes.clear();q=NT(t)
-        uv=q.n('ShaderNodeUVMap').outputs[0];tx=q.n('ShaderNodeTexImage',{0:uv},interpolation='Cubic',extension='CLIP');a=tx.outputs[1];sp=q.n('ShaderNodeSeparateXYZ',{0:uv});c=q.n('ShaderNodeVectorMath',{0:tx.outputs[0],1:tuple(gain*x for x in tint)},operation='MULTIPLY').outputs[0];V=None
+        uv=q.n('ShaderNodeUVMap').outputs[0];tx=q.n('ShaderNodeTexImage',{0:uv},interpolation='Cubic',extension='CLIP');sp=q.n('ShaderNodeSeparateXYZ',{0:uv});tf=q.n('ShaderNodeMapRange',{0:q.m('ADD',sp.outputs[1],q.m('MULTIPLY',q.m('ABSOLUTE',q.m('SUBTRACT',sp.outputs[0],.5)),.16)),1:.80,2:.985,3:1.,4:0.},interpolation_type='SMOOTHSTEP').outputs[0];a=q.m('MULTIPLY',tx.outputs[1],tf);txc=q.n('ShaderNodeVectorMath',{0:tx.outputs[0],'Scale':tf},operation='SCALE').outputs[0];c=q.n('ShaderNodeVectorMath',{0:txc,1:tuple(gain*x for x in tint)},operation='MULTIPLY').outputs[0];V=None
         if grow:
             V=q.n('ShaderNodeValue');P=q.n('ShaderNodeTexCoord').outputs['UV'];nz=q.noise(q.n('ShaderNodeMapping',{0:P,3:(14.,5.,1.)}).outputs[0],2.,4,.6);h=q.m('SUBTRACT',sp.outputs[1],q.m('SUBTRACT',1.,V.outputs[0]));h=q.m('ADD',h,q.m('MULTIPLY',q.m('SUBTRACT',nz,.5),.10))
             wd=q.m('MULTIPLY',q.m('ABSOLUTE',q.m('SUBTRACT',sp.outputs[0],q.m('ADD',.52,q.m('MULTIPLY',q.m('SINE',q.m('MULTIPLY',sp.outputs[1],7.)),.012)))),1.);tip=q.m('MULTIPLY',q.m('MAXIMUM',h,0.),q.m('ADD',.30,q.m('MULTIPLY',h,1.9)))
@@ -93,35 +97,33 @@ class Stage:
     # ---------------------------------------------------------------- people
     def person(S,who,**k):
         import people
-        return people.Person(who,S.X,**k)
+        p=people.Person(who,S.X,**k);[S.PC.objects.link(o) for o in p.me];return p
     def key(S,o,fn,rot=True):
         for i in S.fr():
             v=fn(i/30);o.location=v[0];o.keyframe_insert('location',frame=S.F(i))
             if rot:o.rotation_euler=v[1];o.keyframe_insert('rotation_euler',frame=S.F(i))
-    def flyer(S,who,path,seed=1.,amp=1.,rate=1.,spin=(1.2,.8,.5),R0=None,scream=1.,h=1.):
+    def ts(S): return [i/30 for i in S.fr()],[S.F(i) for i in S.fr()]
+    def live(S,p,k,seed):
+        """face, hair and cloth of a person; the look can still be changed by p.face(k) before rendering"""
+        p.want=(k,(0,0));S.late.append(lambda:(motion_().face(p,*S.ts(),p.want[0],seed,p.want[1]),people_().dress(S,p,seed)))
+    def flyer(S,who,path,seed=1.,amp=1.,rate=1.,spin=(1.2,.8,.5),R0=None,scream=1.,h=1.,hold=None,reach=0.):
         """a person carried by the wind along path(t)"""
-        import people
+        import people,motion
         from mathutils import Euler
-        p=S.person(who,h=h);R0=people.basis(0) if R0 is None else R0
-        p.arm.location=(0,0,0)      # tumble about the hips
-        for i in S.fr():
-            t=i/30;p.pose(people.fly_pose(t,seed,amp,rate),S.F(i));p.place(path(t),np.array(Euler([a*t+.25*_n(t*.8,seed+60+j) for j,a in enumerate(spin)]).to_matrix())@R0,S.F(i))
-        p.face(scream);return p
-    def runner(S,who,path,yaw=None,phase=0.,speed=1.,lean=6,clip=None,scream=.6):
-        import people
-        p=S.person(who);c=clip or ('f_run_fast_01' if who in('ann','eva','mia') else 'm_run_fast_01');p.act(c,S.F(-1),S.F(S.n+1),speed,phase)
-        for i in S.fr():
-            t=i/30;a=np.array(path(t));b=np.array(path(t+.05));yw=math.degrees(math.atan2(b[0]-a[0],b[1]-a[1])) if yaw is None else yaw;p.place(a,people.basis(yw,lean),S.F(i))
-        p.face(scream);return p
-    def stander(S,who,pos,yaw,fn=None,dz=0.,lean=0.,h=1.,grey=False):
-        """fn(t)->pose dict, laid over a relaxed stance"""
-        import people
-        p=S.person(who,h=h,grey=grey);p.arm.location.z+=dz
-        for i in S.fr():
-            t=i/30;Q=dict(people.STAND)
-            if fn:Q.update(fn(t))
-            p.pose(Q,S.F(i))
-        p.place(pos,people.basis(yaw,lean));return p
+        p=S.person(who,h=h);R0=people.basis(0) if R0 is None else R0;p.arm.location=(0,0,0)
+        rot=lambda t:np.array(Euler([a*t+.30*_n(t*.8,seed+60+j) for j,a in enumerate(spin)]).to_matrix())@R0
+        motion.fly(p,*S.ts(),path,rot,seed,amp,hold=hold,reach=reach);S.live(p,scream,seed);return p
+    def runner(S,who,path,yaw=None,phase=0.,speed=1.,lean=5,clip=None,scream=.6,style=None,trip=None,wind=None):
+        import motion
+        p=S.person(who);seed=11.3+phase*31+sum(map(ord,who))%17;fem=who in('ann','eva','mia');r=np.random.RandomState(int(seed*13))
+        c=clip or ('f_run_fast_01' if fem else ('m_run_fast_01','m_run_fast_02')[r.randint(2)]);st=style or ('flail','back','plain','cover')[r.randint(4)]
+        motion.run(p,*S.ts(),path,c,seed,st,lean,S.wind if wind is None else wind,phase,yaw,trip);S.live(p,scream,seed);return p
+    def stander(S,who,pos,yaw,fn=None,dz=0.,lean=0.,h=1.,grey=False,clip=None,wind=None,scream=0.,rate=1.):
+        """fn(t)->gesture laid over a real, breathing, shifting stance"""
+        import people,motion
+        p=S.person(who,h=h,grey=grey);p.arm0.z+=dz;seed=3.7+sum(map(ord,who))%23+S.d['id']*1.3;w=S.wind if wind is None else wind;c=clip or (('f' if who in('ann','eva','mia') else 'm')+('_idle_nervous_03' if w>.4 else '_idle_breathe_02'));T,F=S.ts();motion.stand(p,T,F,fn,c,seed,w,rate)
+        for t,f in zip(T,F): p.place(pos,people.basis(yaw+w*2*_n(t*.7,seed+30),lean+w*(1.6*_n(t*.9,seed+31)-1.),w*1.6*_n(t*.8,seed+32)),f)
+        S.live(p,scream,seed);return p
     # ---------------------------------------------------------------- props
     def car(S,path):
         import carmodel
@@ -153,6 +155,10 @@ class Stage:
         o=bpy.data.objects.new('L',l);S.X.objects.link(o);o.location=loc
         if rot:o.rotation_euler=rot
         return o
+    def key_light(S,x,yy,z=5.,e=260,size=5.,tilt=50,yaw=0):
+        """broad soft sky light so faces read against the storm"""
+        a=[S.light('AREA',(x,S.y+yy,z),q,(.78,.90,.97),size,(math.radians(tilt),0,math.radians(yaw))) for q in(e*.30,e*.60)]
+        a[1].light_linking.receiver_collection=S.PC;return a
     def box(S,name,dim,loc,m,rot=(0,0,0),parent=None,bev=0.):
         import world
         x,y,z=[q/2 for q in dim];V=[(a,b,c) for a in(-x,x) for b in(-y,y) for c in(-z,z)];F=[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)];o=world.obj(name,world.new_mesh(name,V,F,mats=[m],smooth=False),S.X,loc,rot)
@@ -317,6 +323,7 @@ def render_shot(k,frames,pct,spp,out):
     """frames: indices inside the shot"""
     import world,render_scene as RS,time
     d=SH[k];S=Stage(d,pct,spp);d['fn'](S);sc=S.sc;t0=time.time()
+    for fn in S.late: fn()
     from mathutils import Matrix
     cd=bpy.data.cameras.new('cam');cd.clip_end=30000;cd.clip_start=.03;cd.sensor_fit='VERTICAL';cd.sensor_height=36;cd.sensor_width=20.25;co=bpy.data.objects.new('ShotCamera',cd);sc.collection.objects.link(co);sc.camera=co;co.rotation_mode='QUATERNION';pq=None
     for i in S.fr():
