@@ -8,6 +8,8 @@ setup)
  [ -x $TD/.venv/bin/python ] || uv venv -q --python 3.13 $TD/.venv
  uv pip install -q -p $TD/.venv/bin/python -r $TD/requirements.txt pillow
  mkdir -p cache/people $TD/cache/plates renders; cp worker/list.txt cache/; cp worker/people/*.npz cache/people/; cp -n worker/plates/*.exr $TD/cache/plates/
+ # the few tornado sprites some shots need; the clip length comes from the number of files, so the others are empty stand-ins
+ for c in worker/sprites/*/count; do [ -f $c ] || continue; d=cache/${c#worker/}; d=${d%/count}; mkdir -p $d; for i in $(seq -f %03g 0 $(($(cat $c)-1))); do [ -s $d/$i.exr ] || : > $d/$i.exr; done; cp ${c%/count}/*.exr $d/; done
  if [ ! -d $ROCKETBOX ]; then R=${ROCKETBOX%/Assets/Avatars}; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/microsoft/microsoft-rocketbox $R
   git -C $R sparse-checkout set $(for a in Adults/{Female_Adult_01,Female_Adult_05,Female_Adult_08,Male_Adult_01,Male_Adult_04,Male_Adult_08} Professions/{Gardener,Wood}_Male_01; do echo Assets/Avatars/$a; done); fi
  echo SETUP OK;;
