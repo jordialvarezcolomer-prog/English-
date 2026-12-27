@@ -400,7 +400,7 @@ def four(S):
 @shot(72,77.86,s=4,off=0,ev=2.9,mist=0,rain=.6,calm=True)
 def blackout(S):
     y=S.y;S.city(rows=20,layers=8,seed=14,y0=80,tall=1.1);S.haze(2600);cloudlid(S,z=760,cy=1500,spin=1.6,dark=.6)
-    for x,d,k,i,s_,f in((-330,1300,1,12,.95,False),(40,1500,2,30,1.05,True),(400,1250,0,10,.9,False)):S.tornado((x,y+d,-5),s_,k,i,haze=.2,flip=f)
+    for x,d,k,i,s_,f in((-330,1300,1,12,.95,False),(40,1500,2,30,1.05,True),(400,1250,0,10,.9,False)):S.tornado((x,y+d,-5),s_,k,i,haze=.10,flip=f,tint=(.50,.53,.56))
     n=S.tower.node_tree.nodes['Power'];S.up.append(lambda t:setattr(n.outputs[0],'default_value',S.y+1250-1500*float(np.clip((t-.15)/.95,0,1))));r=np.random.RandomState(5)
     for i in range(16):
         d=1150-70*i;L=S.light('POINT',(r.uniform(-150,150),y+d,30),0,(.45,.85,1.),6.);t0=.12+.055*i
@@ -420,8 +420,8 @@ def clock2(S): clockwall(S,16*3600+58*60+30,0,(2.6,0),stop=True)
 def merge(S):
     y=S.y;S.city(rows=6,seed=21,width=44);cloudlid(S,z=700,cy=600,spin=1.9,dark=.6)
     for x,x1,k,i,s_,f in((-125,-34,0,3,.40,False),(-45,-12,2,22,.46,False),(40,12,1,36,.42,True),(120,38,0,28,.38,True)):
-        o=S.tornado((x,y+620+abs(x)*.4,0),s_*.82,k,i,haze=.05,flip=f,tint=(.36,.38,.40))
-        S.up.append(lambda t,o=o,x=x,x1=x1:setattr(o.location,'x',x+(x1-x)*float(smooth(t/1.3))))
+        o=S.tornado((x,y+620+abs(x)*.4,0),s_*.82,k,i,haze=.05,flip=f,tint=(.36,.38,.40));o.scale.x*=.42
+        S.up.append(lambda t,o=o,x=x,x1=x1:setattr(o.location,'x',x+(x1-x)*float(smooth(t/1.3))));w0=o.scale.x;S.up.append(lambda t,o=o,w0=w0:setattr(o.scale,'x',w0*(1+1.0*float(smooth((t-.5)/.8)))))
     S.stander('mia',(.2,y+7.5,.03),0,lambda t:{'Head':(0,-14,0),'Neck':(0,-8,0),'L UpperArm':(2,6,0),'R UpperArm':(-2,6,0)});S.loose(500,(-14,14,1),(16,80,36),(-7,-10,5),big=1.3);S.cam=lambda t:shake(((.75,y+3.6-1.2*t,.7),-2,14,0,19),t,71.,.9+.7*t,1.8)
 @shot(76,82.44,s=5,off=0,ev=3.0,mist=.22,rain=.9)
 def watching(S):
