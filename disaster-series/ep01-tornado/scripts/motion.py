@@ -129,7 +129,8 @@ def fly(p,ts,F,path,rot,seed,amp=1.,hold=None,reach=0.):
                     d=P[b]-A;P[b]=A+d*l1/np.linalg.norm(d);d=P[w]-P[b];L=np.linalg.norm(d)
                     if hold and w in hold: P[b]=P[w]-d*l2/L
                     else: P[w]=P[b]+d*l2/L
-                    if leg:                                            # knees only fold backwards
+                    if leg:                                            # hips open only so far, the legs stay together-ish; knees only fold backwards
+                        q=R.T@(P[b]-A)/l1;o_=q[1]*sd;q[1]=sd*min(max(o_,-.12),.40);q[2]=min(q[2],.10);q[0]=min(max(q[0],-.50),.96);q/=np.linalg.norm(q);nb=A+R@q*l1;P[w]=P[w]+(nb-P[b]);P[b]=nb
                         u=(P[b]-A)/l1;fw=R[:,0]-u*(R[:,0]@u);nf=np.linalg.norm(fw)
                         if nf>.2:
                             fw/=nf;e=(P[w]-P[b])@fw
