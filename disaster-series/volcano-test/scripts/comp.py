@@ -49,14 +49,24 @@ def frame(k,i,sc=1.,src=None):
     src=src or f'{R0}/renders/g{k}';C,Z=exr(f'{src}/{i:04d}.exr');q=np.load(f'{src}/{i:04d}.npz');O=q['O'];cams=[(q['M'][j],q['p'][j]+O,float(q['f'][j])) for j in range(4)];M,p,f=cams[1]
     h=C.shape[0];H=int(h*sc);W=int(C.shape[1]*sc)
     C=np.maximum(cv2.resize(C,(W,H),interpolation=cv2.INTER_AREA) if H!=h else C,0)
-    Z=cv2.resize(Z,(W,H),interpolation=cv2.INTER_NEAREST);d,l=rays(M,f,W,H);sky=Z>9e4;D=np.where(sky,1e9,Z*l).astype(np.float32);return shots_v.SHOT[k](sys.modules[__name__],i,dict(C=C,D=D,sky=sky,cams=cams,d=d,W=W,H=H,O=O,sc=sc))
+    Z=cv2.resize(Z,(W,H),interpolation=cv2.INTER_NEAREST);d,l=rays(M,f,W,H);sky=Z>9e4;D=np.where(sky,1e9,Z*l).astype(np.float32);return shots_v.SHOT[k](sys.modules[__name__],i,dict(C=C,C0=C,D=D,sky=sky,cams=cams,d=d,W=W,H=H,O=O,sc=sc))
+def guided(I,p,r,eps=4e-4):
+    b=lambda q:cv2.blur(q,(2*r+1,2*r+1));mI=b(I);mp=b(p);v=b(I*I)-mI*mI+eps
+    if p.ndim==2:c=(b(I*p)-mI*mp)/v;return b(c)*I+b(mp-c*mI)
+    return np.stack([guided(I,p[...,j],r,eps) for j in range(p.shape[2])],-1)
+def matte(x,o):
+    """one depth per pixel gives blocky leaves and wires: around depth edges let the anti-aliased picture itself decide how much ash shows"""
+    if 'G' not in x:
+        k=np.ones((3,3));D=np.minimum(x['D'],3e4);e=(cv2.dilate(D,k)/np.maximum(cv2.erode(D,k),.1)>1.25).astype(np.float32);x['E']=np.clip(cv2.GaussianBlur(cv2.dilate(e,k),(0,0),1.),0,1)[...,None];C=x['C0'];x['G']=np.clip(C@np.array([.2,.5,.3],np.float32),0,1.2)**.5
+    q=np.clip(guided(x['G'],o[...,:4].astype(np.float32),max(int(x['H']/280),2)),0,None);q[...,3]=np.minimum(q[...,3],1);r=o.copy();r[...,:4]=o[...,:4]*(1-x['E'])+q*x['E'];return r
 def over(x,V,sig,shade=.8,hz=60000.,ns=4,**kw):
     """shadow the ground, then lay the ash over it"""
     C,D,W,H=x['C'],x['D'],x['W'],x['H'];M,p,f=x['cams'][1];s=4;P=p+x['d'][::s,::s]*np.minimum(D[::s,::s],2e5)[...,None]
-    if shade: T=V.shadow(P,sig*.5);T=np.where(x['sky'][::s,::s],1,T).astype(np.float32);T=cv2.resize(cv2.GaussianBlur(T,(0,0),1.5),(W,H))[...,None];T=np.where(x['sky'][...,None],1,T);C=C*(T+(1-T)*(1-shade)*np.array([.88,1.,1.22],np.float32))
-    Dm=cv2.dilate(D,np.ones((3,3)));o=np.mean([V.render(*x['cams'][j],W,H,Dm,sig,seed=j*7+x.get('seed',0),**kw) for j in range(ns)],0);a=o[...,3:4];d=o[...,4:5]/1.;fz=np.exp(-d/hz);r=o[...,:3]*fz+HAZE*a*(1-fz);x['C']=(C*(1-a)+r).astype(np.float32);x['A']=1-(1-x.get('A',0))*(1-a[...,0]);x['VD']=np.where(a[...,0]>.4,np.minimum(D,d[...,0]),D);return x
+    if shade: T=V.shadow(P,sig*.5);T=np.where(x['sky'][::s,::s],1,T).astype(np.float32);T=cv2.resize(cv2.GaussianBlur(T,(0,0),1.5),(W,H))[...,None];T=np.where(x['sky'][...,None],1,T);u=T+(1-T)*(1-shade)*np.array([.95,1.,1.10],np.float32);C=C*u;x['sh']=x.get('sh',1)*u
+    Dm=cv2.dilate(D,np.ones((3,3)));o=np.mean([V.render(*x['cams'][j],W,H,Dm,sig,seed=j*7+x.get('seed',0),**kw) for j in range(ns)],0);o=matte(x,o);a=o[...,3:4];d=o[...,4:5]/1.;fz=np.exp(-d/hz);r=o[...,:3]*fz+HAZE*a*(1-fz);x['C']=(C*(1-a)+r).astype(np.float32);x['A']=1-(1-x.get('A',0))*(1-a[...,0]);x['VD']=np.where(a[...,0]>.4,np.minimum(D,d[...,0]),D);return x
 def air(x,L,base=0.):
-    f=np.exp(-np.maximum(np.minimum(x['D'],1.5e5)-base,0)/L)[...,None];x['C']=np.where(x['sky'][...,None],x['C'],x['C']*f+HAZE*(1-f)).astype(np.float32);return x
+    D=np.minimum(x['D'],1.5e5) if L>30000 else cv2.medianBlur(np.where((x['D']>9000)&~x['sky'],2500,np.minimum(x['D'],7500)).astype(np.float32),5)   # road shots: distant plains seen through gaps in the grass must not sparkle
+    f=np.exp(-np.maximum(D-base,0)/L)[...,None];x['C']=np.where(x['sky'][...,None],x['C'],x['C']*f+HAZE*(1-f)).astype(np.float32);return x
 if __name__=='__main__':
     k=int(sys.argv[1]);src=os.environ.get('SRC');sc=float(sys.argv[3]) if len(sys.argv)>3 else 1.;out=os.environ.get('OUT',f'{R0}/renders/c{k}');os.makedirs(out,exist_ok=True)
     fr=sorted(int(f[:4]) for f in os.listdir(src or f'{R0}/renders/g{k}') if f.endswith('.exr') and 'tmp' not in f) if sys.argv[2]=='all' else [int(a) for a in sys.argv[2].split(',')]

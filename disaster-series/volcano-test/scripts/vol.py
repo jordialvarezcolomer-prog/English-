@@ -41,7 +41,7 @@ def path(d,P,l,st,n):
         o[i]=s
     return o
 @J
-def march(D,T,L,A,B,N,R,M,p,f,W,H,dep,h,sig,sun,sky,gnd,l,alb,det,glow,seed,g1,scr,fq):
+def march(D,T,L,A,B,N,R,M,p,f,W,H,dep,h,sig,sun,sky,gnd,l,alb,det,glow,seed,g1,scr,fq,lo):
     """D density, T heat, L sun path, A occlusion, B occupied blocks, N tiling noise; R,p: world->cells. Returns premultiplied rgb, alpha, distance"""
     o=np.zeros((H,W,5),np.float32);X,Y,Z=D.shape;px=36./H/f;nn=N.shape[0]
     for y in nb.prange(H):
@@ -66,8 +66,8 @@ def march(D,T,L,A,B,N,R,M,p,f,W,H,dep,h,sig,sun,sky,gnd,l,alb,det,glow,seed,g1,s
                         q=fq;w=1.;no=0.
                         for o_ in range(4):
                             a0=(i+scr[0])*q+o_*17.3;a1=(j+scr[1])*q+o_*5.1;a2=(k+scr[2])*q+o_*9.7;mm=nn-1;no+=w*tri(N,a0-mm*np.floor(a0/mm),a1-mm*np.floor(a1/mm),a2-mm*np.floor(a2/mm));q*=2.05;w*=.60
-                        e=min(max((d-.20)/.24,0.),1.);d=d+det*(no-.25)*e*e*(3-2*e)*(1-d)*1.5;cav=min(max(.62+.62*no,.22),1.25)
-                    d=min(max((d-.30)/.22,0.),1.);d=d*d*(3-2*d)
+                        e=min(max((d-lo+.10)/.24,0.),1.);d=d+det*(no-.25)*e*e*(3-2*e)*(1-d)*1.5;cav=min(max(.62+.62*no,.22),1.25)
+                    d=min(max((d-lo)/(.52-lo),0.),1.);d=d*d*(3-2*d)
                 if d>.004:
                     st=.65*h;a=1-np.exp(-d*sig*st);s=tri(L,i*.5-.25,j*.5-.25,k*.5-.25);occ=tri(A,i*.5-.25,j*.5-.25,k*.5-.25);e=0.;w=1.;ex=sig*h*2.;ge=g1
                     for _ in range(4):
@@ -95,7 +95,7 @@ class Vol:
     def cells(s,P): return (P-s.pos)@s.R.T/s.h+s.c0
     def shadow(s,P,sig):
         sh=P.shape[:-1];return np.exp(-path(s.d2,(s.cells(P.reshape(-1,3))*.5).astype(np.float32),s.ls,2.,90)*2*s.h*sig).reshape(sh)
-    def render(s,M,p,f,W,H,dep,sig,sun=(3.2,2.85,2.35),sky=(.55,.72,1.),gnd=(.25,.22,.18),alb=(.62,.57,.52),det=.35,glow=0.,seed=0,g=.35,scroll=(0,0,0),fq=.9):
-        a=lambda q:tuple(float(e) for e in q);return march(s.D,s.T,s.L,s.A,s.B,tile(),s.R,np.asarray(M,float),s.cells(np.asarray(p,float)),float(f),W,H,dep.astype(np.float32),float(s.h),float(sig),a(sun),a(sky),a(gnd),a(s.l),a(alb),float(det),float(glow),seed,float(g),a(scroll),float(fq))
+    def render(s,M,p,f,W,H,dep,sig,sun=(3.2,2.85,2.35),sky=(.55,.72,1.),gnd=(.25,.22,.18),alb=(.62,.57,.52),det=.35,glow=0.,seed=0,g=.35,scroll=(0,0,0),fq=.9,lo=.30):
+        a=lambda q:tuple(float(e) for e in q);return march(s.D,s.T,s.L,s.A,s.B,tile(),s.R,np.asarray(M,float),s.cells(np.asarray(p,float)),float(f),W,H,dep.astype(np.float32),float(s.h),float(sig),a(sun),a(sky),a(gnd),a(s.l),a(alb),float(det),float(glow),seed,float(g),a(scroll),float(fq),float(lo))
 def cam(p,q,f,roll=0.):
     p=np.array(p,float);z=p-np.array(q,float);z/=np.linalg.norm(z);r=np.cross((0,0,1.),z);r/=np.linalg.norm(r);u=np.cross(z,r);c,s=np.cos(roll),np.sin(roll);return np.stack([r*c+u*s,u*c-r*s,z],1),p,f
