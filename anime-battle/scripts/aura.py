@@ -26,7 +26,7 @@ def storm(exr,seed=3,scale=.5,ground=True):
     for i in range(16):
         a=r.uniform(0,2*np.pi);R=np.array([.22*w,.24*h]);p=np.array([cx,cy])+R*[np.cos(a),np.sin(a)]*r.uniform(.6,1.);e=p+np.array([np.cos(a)*.24*w,np.sin(a)*.10*h-.07*h])*r.uniform(.5,1.2);draw(back,bolt(r,p,e,.2),8*s)
     if ground:
-        gz=h*.79;g=np.clip((yy-gz)/(h-gz),0,1)[...,None];rock=np.floor((noise(h,w,r,7)*.8+.2*noise(h,w,r,30,2))*5)/5;gm=(yy>gz+(noise(h,w,r,5)[int(gz)][None]-.5)*.05*h)[...,None];bg=np.where(gm,np.array([.030,.045,.060])*(.5+1.9*rock[...,None])*(1.4-g),bg)
+        gz=h*.80;g=np.clip((yy-gz)/(h-gz),0,1)[...,None];rock=np.floor((noise(h,w,r,7)*.8+.2*noise(h,w,r,30,2))*5)/5;gm=(yy>gz+(noise(h,w,r,5)[int(gz)][None]-.5)*.05*h)[...,None];bg=np.where(gm,np.array([.030,.045,.060])*(.5+1.9*rock[...,None])*(1.4-g),bg)
         sh=np.exp(-((xx-cx-.03*w)/(.33*w))**2-((yy-bot+.012*h)/(.022*h))**2)[...,None];bg=np.where(gm,bg*(1-.75*sh),bg)
     bg=bg+glow(back,s,(.02,.62,.62))*.9
     B8=ink.compose(D,(0,0,0),1.)[...,::-1].astype(np.float32)/255;fg=np.where(B8<=.04045,B8/12.92,((B8+.055)/1.055)**2.4);ink_a=np.clip(cv2.GaussianBlur(cv2.dilate((A>.5).astype(np.float32),np.ones((max(1,int(5*s)),)*2)),(0,0),.8),0,1)[...,None]
