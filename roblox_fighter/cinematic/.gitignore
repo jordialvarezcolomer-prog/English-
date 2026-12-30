@@ -1,0 +1,6 @@
+out*/
+test/
+bench*/
+__pycache__/
+*.blend1
+trailer_scene.blend

@@ -9,11 +9,11 @@ from mathutils import Vector, Matrix, Euler, Quaternion
 HERE = os.path.dirname(os.path.abspath(__file__)); GOLD = os.path.join(HERE, 'gold'); OUT = os.path.join(GOLD, 'moves'); os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, HERE)
 from studio import setup_studio, aim
-bpy.ops.wm.open_mainfile(filepath=os.path.join(GOLD, 'fighter_gold.blend'))
+bpy.ops.wm.open_mainfile(filepath=os.environ.get('RIG') or os.path.join(GOLD, 'fighter_gold.blend'))
 scene = bpy.context.scene; coll = bpy.data.collections['Fighter']; rig = bpy.data.objects['FighterRig']; FPS = 24; scene.render.fps = FPS
 rig.animation_data_clear()
 for a in list(bpy.data.actions): bpy.data.actions.remove(a)
-parts = [o for o in coll.objects if o.type == 'MESH' and o.parent == rig]
+parts = [o for o in coll.all_objects if o.type == 'MESH' and o.parent == rig]
 BONES = {b.name: (b.head_local.copy(), b.tail_local.copy(), b.parent.name if b.parent else None, b.matrix_local.copy()) for b in rig.data.bones}
 ORDER = []
 while len(ORDER) < len(BONES):
