@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'pink.blend'))
 scene = bpy.context.scene; rig = bpy.data.objects['FighterRig']; FPS = 24; scene.render.fps = FPS
 coll = bpy.data.collections['Fighter']; parts = [o for o in coll.all_objects if o.type == 'MESH']
-FACE_PROPS = ('yell', 'closed', 'anger', 'lids', 'look_x', 'look_z')
+FACE_PROPS = ('yell', 'rage', 'closed', 'anger', 'lids', 'look_x', 'look_z')
 SKIP = ('Eye.', 'Lid.', 'Brow.', 'IK_', 'Pole_')
 BONES = {b.name: (b.head_local.copy(), b.tail_local.copy(), b.parent.name if b.parent else None, b.matrix_local.copy()) for b in rig.data.bones}
 ORDER = []
@@ -50,7 +50,7 @@ def solve(P, override=None):
         if rel is None:
             base, _, side = n.partition('.'); sg = 1 if side == 'L' else -1
             c = P.get(f'fist{side}', .8) if side else 0
-            if base.startswith(FINGERS): rel = (0, sg * (62 if base.endswith('1') else 80) * c, 0)
+            if base.startswith(FINGERS): rel = (0, sg * {'1': 55, '2': 72, '3': 50}[base[-1]] * c, 0)
             elif base.startswith('Thumb'): rel = (0, sg * 26 * c, 0)
             else: rel = (0, 0, 0)
         rel = rel if isinstance(rel, Quaternion) else Q(rel)
@@ -58,7 +58,7 @@ def solve(P, override=None):
     if 'turn' in P: A = {n: Q((0, 0, P['turn'])) @ q for n, q in A.items()}
     for s, sg in (('L', 1), ('R', -1)):
         f = P.get('flat', 1.0)
-        if f > 0: A[f'Foot.{s}'] = A[f'Foot.{s}'].slerp(Q((0, 0, P.get('turn', 0) + sg * 10)), f)
+        if f > 0: A[f'Foot.{s}'] = A[f'Foot.{s}'].slerp(Q((0, 0, P.get('turn', 0) + sg * 10)), min(1.0, f))
     if override: A.update(override)
     S = {n: bone_scale(n, P) for n in ORDER}
     H = {}
@@ -137,7 +137,7 @@ class Chain:
             out[n] = rd.rotation_difference(sim) @ base
         return out
 def chains():
-    return [Chain([f'Crest{i}' for i in range(1, 7)], 'Head', 420.0, 7.0, 4.0), Chain(['Sash1', 'Sash2'], 'Hips', 160.0, 6.0, 9.0)]
+    return [Chain([f'Crest{i}' for i in range(1, sum(n.startswith('Crest') for n in BONES) + 1)], 'Head', 420.0, 7.0, 4.0), Chain(['Sash1', 'Sash2'], 'Hips', 160.0, 6.0, 9.0)]
 class Sim:
     """call with the pose function and a time; advances the springs from the last time (restarts when time jumps)"""
     def __init__(s, fn): s.fn, s.c, s.t = fn, chains(), None
@@ -165,19 +165,25 @@ def pose(*ds, **kw):
 def legs(tl=(-22, -20, 8), sl=(36, 10, 0), tr=(-14, 20, -8), sr=(30, -10, 0)): return {'Thigh.L': tl, 'Shin.L': sl, 'Thigh.R': tr, 'Shin.R': sr}
 def armL(u, f=(0, 0, 0), h=(0, 0, 0)): return {'UpperArm.L': u, 'LowerArm.L': f, 'Hand.L': h}
 def armR(u, f=(0, 0, 0), h=(0, 0, 0)): return {'UpperArm.R': u, 'LowerArm.R': f, 'Hand.R': h}
-FACE = dict(yell=0.0, closed=0.0, anger=.5, lids=.15, look_x=0.0, look_z=0.0)
+FACE = dict(yell=0.0, rage=0.0, closed=0.0, anger=.5, lids=.15, look_x=0.0, look_z=0.0)
 BASE = dict(flat=1.0, fistL=.85, fistR=.85)
 G = pose(BASE, FACE, legs(), armL((-22, -30, 0), (-100, 8, 0)), armR((-8, 30, 0), (-92, -8, 0)), Torso=(8, 0, -8), Chest=(3, 0, -5), Head=(-4, 0, 13))
 STAND = pose(BASE, FACE, legs((-2, -8, 4), (4, 0, 0), (-2, 8, -4), (4, 0, 0)), armL((-4, -20, 0), (-24, 0, 0)), armR((-4, 20, 0), (-24, 0, 0)), Torso=(0, 0, 0), Chest=(0, 0, 0), Head=(0, 0, 0))
 KEYS_1 = ('g', 'squash', 'stretchL', 'stretchR', 'fist_bigL', 'fist_bigR', 'growL', 'growR', 'flat')
 
+def blend(qa, qb, u):
+    if 0 <= u <= 1: return qa.slerp(qb, u)
+    d = qb @ qa.inverted()
+    if d.w < 0: d.negate()
+    axis, ang = d.to_axis_angle()
+    return Quaternion(axis, ang * max(-.3, min(1.3, u))) @ qa
 def mix(a, b, u):
     out = {}
     for k in set(a) | set(b):
         va, vb = a.get(k), b.get(k)
         if k in BONES:
             qa = va if isinstance(va, Quaternion) else Q(va or (0, 0, 0)); qb = vb if isinstance(vb, Quaternion) else Q(vb or (0, 0, 0))
-            out[k] = qa.slerp(qb, max(-.3, min(1.3, u)))           # slight over/under-shoot is allowed
+            out[k] = blend(qa, qb, u)                                # slight over/under-shoot is allowed
         elif isinstance(va, str) or isinstance(vb, str): out[k] = va if u < .5 else vb
         else:
             d = 1.0 if k in KEYS_1 else 0.0; va = d if va is None else va; vb = d if vb is None else vb; out[k] = va + (vb - va) * u
@@ -217,7 +223,7 @@ def smirk(t):
     return breathe(P, t)
 def glare(t):
     a = pose(G, Head=(26, 0, 13), lids=.75, anger=1.0, closed=1.0, look_x=-.8)
-    return breathe(keys((0, G), (.45, a), (.9, pose(a, look_x=-.8)), (1.05, pose(a, look_x=0.0, look_z=.6), 'snap'), (1.7, pose(a, look_x=0.0, look_z=.6, Head=(30, 0, 8))), (2.0, pose(G, Head=(8, 0, 6), closed=0.0, anger=1.0, lids=.1), 'snap'), (2.4, G))(t), t, .6)
+    return breathe(keys((0, G), (.45, a), (.9, pose(a, look_x=-.8)), (1.05, pose(a, look_x=0.0, look_z=.6), 'snap'), (1.7, pose(a, look_x=0.0, look_z=.6, Head=(30, 0, 8), closed=0.0, rage=1.0)), (2.0, pose(G, Head=(8, 0, 6), closed=0.0, anger=1.0, lids=.1), 'snap'), (2.4, G))(t), t, .6)
 
 CROUCH = pose(G, legs((-72, -16, 0), (108, 6, 0), (-60, 16, 0), (100, -6, 0)), armL((40, -28, 0), (-60, 0, 0)), armR((48, 28, 0), (-60, 0, 0)), Torso=(30, 0, 0), Chest=(10, 0, 0), Head=(-28, 0, 0), squash=.86)
 LUNGE = pose(G, legs((-60, -6, 0), (30, 0, 0), (48, 6, 0), (42, 0, 0)), armL((55, -20, 0), (-20, 0, 0)), armR((62, 20, 0), (-20, 0, 0)), Torso=(46, 0, 0), Chest=(8, 0, 0), Head=(-42, 0, 0), squash=1.12, flat=0.0, anger=1.0)
@@ -236,15 +242,15 @@ def strike(windup, hit, t_wind=.30, t_hit=.42, hold=.30, rec=.45, over=None):
     over = over or hit
     return keys((0, G), (t_wind, windup), (t_hit, hit, 'snap'), (t_hit + .08, over, 'snap'), (t_hit + hold, hit), (t_hit + hold + rec, G, 'back'))
 PW = pose(G, legs((-18, -22, 0), (34, 10, 0), (-26, 20, 0), (48, -8, 0)), armR((38, 34, 0), (-112, 0, 0)), armL((-72, -20, 0), (-60, 0, 0)), Torso=(2, 0, -34), Chest=(0, 0, -14), Head=(0, 0, 44), squash=.94, anger=1.0, closed=1.0)
-PH = pose(G, legs((-52, -14, 0), (52, 6, 0), (28, 16, 0), (20, -6, 0)), armR((-94, 4, -8), (-3, 0, 0)), armL((34, -36, 0), (-118, 0, 0)), Torso=(16, 0, 34), Chest=(6, 0, 18), Head=(-12, 0, -46), y=-.5, yell=1.0, anger=1.0, fistR=1.0, hit='R', flat=.6)
+PH = pose(G, legs((-52, -14, 0), (52, 6, 0), (28, 16, 0), (20, -6, 0)), armR((-94, 4, -8), (-3, 0, 0)), armL((34, -36, 0), (-118, 0, 0)), Torso=(16, 0, 34), Chest=(6, 0, 18), Head=(-12, 0, -46), y=-.5, rage=1.0, anger=1.0, fistR=1.0, hit='R', flat=.6)
 punch = strike(PW, pose(PH, stretchR=1.25), over=pose(PH, stretchR=1.38, y=-.6))
 HW_ = pose(G, legs((-20, -24, 0), (40, 10, 0), (-20, 24, 0), (40, -10, 0)), armL((14, -78, 0), (-96, 0, 0)), armR((-40, 26, 0), (-108, 0, 0)), Torso=(10, 0, 34), Chest=(4, 0, 16), Head=(0, 0, -44), squash=.92, anger=1.0)
-HH = pose(G, legs((-30, -18, 0), (34, 8, 0), (-34, 30, 0), (56, -12, 0)), armL((-96, -30, -46), (-72, 0, -30)), armR((20, 36, 0), (-110, 0, 0)), Torso=(4, -10, -44), Chest=(0, -6, -22), Head=(0, 6, 56), y=-.35, yell=1.0, hit='L', flat=.6, fistL=1.0)
+HH = pose(G, legs((-30, -18, 0), (34, 8, 0), (-34, 30, 0), (56, -12, 0)), armL((-96, -52, -36), (-60, 0, -26)), armR((20, 36, 0), (-110, 0, 0)), Torso=(4, -10, -44), Chest=(0, -6, -22), Head=(0, 6, 56), y=-.35, rage=1.0, hit='L', flat=.6, fistL=1.0)
 hook = strike(HW_, HH, .34, .47, .30, .5, over=pose(HH, Torso=(4, -14, -56), Chest=(0, -8, -28), Head=(0, 8, 68)))
 
 def spin_kick(t):
     chamber = pose(G, legs((-8, -10, 0), (16, 0, 0), (-92, 18, 0), (116, 0, 0)), armL((-50, -42, 0), (-72, 0, 0)), armR((-20, 48, 0), (-70, 0, 0)), Torso=(2, 0, -20), Head=(0, 0, 16), flat=.7, anger=1.0)
-    ext = pose(chamber, legs((-4, -10, 0), (8, 0, 0), (-12, 100, 0), (6, 0, 0)), Torso=(0, -30, 0), Head=(0, 22, 0), armL((-20, -88, 0), (-24, 0, 0)), armR((30, 40, 0), (-30, 0, 0)), yell=1.0, hit='footR', flat=.6)
+    ext = pose(chamber, legs((-4, -10, 0), (8, 0, 0), (-12, 100, 0), (6, 0, 0)), armL((-20, -88, 0), (-24, 0, 0)), armR((30, 40, 0), (-30, 0, 0)), Torso=(0, -30, 0), Head=(0, 22, 0), yell=1.0, hit='footR', flat=.6)
     P = keys((0, G), (.30, pose(CROUCH, Torso=(18, 0, 26))), (.52, chamber), (.68, ext, 'snap'), (1.08, ext), (1.26, chamber), (1.6, G, 'back'))(t)
     u = clamp((t - .45) / .75)
     P['turn'] = -360 * EASE['s'](u); P['air'] = .42 * S(PI * clamp((t - .45) / .8)); P['spin'] = 1.0 if .55 < t < 1.1 else 0.0
@@ -277,7 +283,7 @@ def block(t):
     if .42 < t < .56 or .9 < t < 1.04: P['hit'] = 'guard'
     return P
 def dodge(t):
-    lean = pose(G, legs((-20, -46, 0), (30, 8, 0), (-44, 8, 0), (80, -6, 0)), Torso=(4, 34, -10), Chest=(0, 14, 0), Head=(0, -36, 12), armL((-10, -70, 0), (-60, 0, 0)), armR((-40, 20, 0), (-100, 0, 0)), x=.8, squash=.92, closed=1.0, look_x=-1.0)
+    lean = pose(G, legs((-20, -46, 0), (30, 8, 0), (-44, 8, 0), (80, -6, 0)), armL((-10, -70, 0), (-60, 0, 0)), armR((-40, 20, 0), (-100, 0, 0)), Torso=(4, 34, -10), Chest=(0, 14, 0), Head=(0, -36, 12), x=.8, squash=.92, closed=1.0, look_x=-1.0)
     other = pose(mirror(lean), x=-.6, closed=0.0)
     return keys((0, G), (.16, pose(G, Torso=(8, -10, -8))), (.30, lean, 'snap'), (.70, pose(lean, x=.9)), (.86, pose(CROUCH, x=.2)), (1.02, other, 'snap'), (1.45, other), (2.0, G, 'back'))(t)
 def teleport(t):
