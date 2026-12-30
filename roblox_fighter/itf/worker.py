@@ -8,6 +8,8 @@ OF = int(argv[argv.index('--of') + 1]) if '--of' in argv else 12
 MINUTES = float(argv[argv.index('--minutes') + 1]) if '--minutes' in argv else 105
 SEG = os.path.join(HERE, 'segments'); WORK = os.path.join(HERE, f'out_w{K:02d}'); os.makedirs(SEG, exist_ok=True); os.makedirs(WORK, exist_ok=True)
 chunks = list(range((N + CHUNK - 1) // CHUNK)); per = (len(chunks) + OF - 1) // OF; mine = chunks[K * per:(K + 1) * per]
+RUNNING = 8                                       # only 8 sessions could start: they also share the other workers' chunks
+if K < RUNNING: mine += [c for c in chunks[RUNNING * per:] if c % RUNNING == K]
 
 def git(*a, check=True): return subprocess.run(['git', '-C', ROOT, *a], check=check, capture_output=True, text=True)
 def sync():
