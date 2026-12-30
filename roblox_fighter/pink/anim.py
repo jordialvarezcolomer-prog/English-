@@ -6,9 +6,16 @@ import bpy, math, os, sys
 import numpy as np
 from mathutils import Vector, Matrix, Euler, Quaternion
 HERE = os.path.dirname(os.path.abspath(__file__))
-bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'pink.blend'))
-scene = bpy.context.scene; rig = bpy.data.objects['FighterRig']; FPS = 24; scene.render.fps = FPS
-coll = bpy.data.collections['Fighter']; parts = [o for o in coll.all_objects if o.type == 'MESH']
+if os.environ.get('PINK_APPEND'):                 # bring the brawler into a scene that is already open
+    scene = bpy.context.scene
+    with bpy.data.libraries.load(os.path.join(HERE, 'pink.blend')) as (src, dst): dst.collections = ['Fighter']
+    coll = dst.collections[0]; scene.collection.children.link(coll)
+    rig = next(o for o in coll.all_objects if o.type == 'ARMATURE')
+else:
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'pink.blend'))
+    scene = bpy.context.scene; rig = bpy.data.objects['FighterRig']; coll = bpy.data.collections['Fighter']
+FPS = 24; scene.render.fps = FPS
+parts = [o for o in coll.all_objects if o.type == 'MESH']
 FACE_PROPS = ('yell', 'rage', 'closed', 'anger', 'lids', 'look_x', 'look_z')
 SKIP = ('Eye.', 'Lid.', 'Brow.', 'IK_', 'Pole_')
 BONES = {b.name: (b.head_local.copy(), b.tail_local.copy(), b.parent.name if b.parent else None, b.matrix_local.copy()) for b in rig.data.bones}
@@ -56,9 +63,11 @@ def solve(P, override=None):
         rel = rel if isinstance(rel, Quaternion) else Q(rel)
         A[n] = (A[p] if p else Quaternion()) @ rel
     if 'turn' in P: A = {n: Q((0, 0, P['turn'])) @ q for n, q in A.items()}
+    world = Q((0, 0, P.get('_yaw', 0.0)))                       # place and heading on a stage
+    if '_yaw' in P: A = {n: world @ q for n, q in A.items()}
     for s, sg in (('L', 1), ('R', -1)):
         f = P.get('flat', 1.0)
-        if f > 0: A[f'Foot.{s}'] = A[f'Foot.{s}'].slerp(Q((0, 0, P.get('turn', 0) + sg * 10)), min(1.0, f))
+        if f > 0: A[f'Foot.{s}'] = A[f'Foot.{s}'].slerp(Q((0, 0, P.get('turn', 0) + P.get('_yaw', 0) + sg * 10)), min(1.0, f))
     if override: A.update(override)
     S = {n: bone_scale(n, P) for n in ORDER}
     H = {}
@@ -78,9 +87,10 @@ def solve(P, override=None):
         return m
     free = P.get('free', 0.0)
     dz = P.get('air', 0.0) - (0 if free >= 1 else low() * (1 - free))
-    off = Vector((P.get('x', 0), P.get('y', 0), dz))
+    off = world @ Vector((P.get('x', 0), P.get('y', 0), dz))
     for n in ORDER:
         if n != 'Root': H[n] += off
+        if '_pos' in P: H[n] += P['_pos']
     return A, H, S
 
 def matrices(A, H, S):

@@ -323,7 +323,7 @@ class FX:
             ang = rnd.uniform(0, 2 * PI); rr = rnd.uniform(.5, 1.9) * wide; sp = rnd.uniform(.5, 1.5); ph = (t * sp + rnd.random()) % 1
             p = Vector((c.x + C(ang) * rr * (1 - .3 * ph), c.y + S(ang) * rr * .8, base + ph * 4.2))
             sz = rnd.uniform(.018, .05) * (1 - ph)
-            s.mote.get(p, (sz, sz, sz * rnd.uniform(1, 4)), color=mul(GOLD_HI, 5), alpha=1 - ph)
+            s.mote.get(p, (sz, sz, sz * rnd.uniform(1, 4)), color=mul(GOLD_HI if color == GOLD else color, 5), alpha=1 - ph)
         s.light((c.x, c.y - 1.0, c.z + .2), color, 90 * amt * flick, .8); s.light((c.x, c.y + 1.3, base + .5), color, 240 * amt * flick, 1.0)
 
     def motes(s, center, t, n, radius, color=GOLD_HI, rise=.5):
