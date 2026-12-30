@@ -37,6 +37,19 @@ if rig.animation_data:
         if d.data_path.startswith('pose.bones["Brow') or d.data_path.startswith('pose.bones["Eye'): rig.animation_data.drivers.remove(d)
 
 W, H = map(int, args.res.split('x'))
+VERTICAL = H > W
+# 9:16 framing per shot: (sensor height in mm = how far out, how much to re-centre on the subject, subject)
+VFRAME = {'02': (36, 1.0, 'head'), '05': (38, 1.0, 'chest'), '06': (36, .9, 'chest'), '07': (40, .9, 'chest'),
+          '08': (42, .7, 'chest'), '09': (44, 1.0, 'chest'), '11': (38, 1.0, 'chest'), '15': (44, .9, 'chest'),
+          '15b': (58, 1.0, 'mid'), '16': (40, 1.0, 'chest'), '17': (40, .9, 'chest'), '17b': (52, .55, 'chest')}
+vkey = ['']
+def frame_vertical(st, c):
+    h, k, who = VFRAME.get(vkey[0], (40, .8, 'chest'))
+    cam.sensor_fit = 'VERTICAL'; cam.sensor_height = h; cam.shift_x = 0
+    bpy.context.view_layer.update()
+    p = c.head if who == 'head' else c.chest if who == 'chest' else (Vector(st.cam_tgt) + c.chest) / 2 if who == 'mid' else Vector(st.cam_tgt)
+    v = world_to_camera_view(scene, camo, Vector(p))
+    cam.shift_x = (v.x - .5) * W / H * k if v.z > 0 else 0
 r = scene.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = W, H; r.resolution_percentage = 100; r.fps = FPS
 cy = scene.cycles; cy.device = 'CPU'; cy.samples = args.samples; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .04; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'
 cy.max_bounces = 4; cy.diffuse_bounces = 2; cy.glossy_bounces = 2; cy.transmission_bounces = 2; cy.transparent_max_bounces = 24; cy.sample_clamp_indirect = 6.0; cy.blur_glossy = 1.0; cy.use_light_tree = True
@@ -89,6 +102,7 @@ def apply_state(shot_fn, t, frame, visible_update):
         for path in ('location', 'rotation_quaternion', 'scale'): pb.keyframe_insert(path, frame=frame)
     loc, q = cam_matrix(st, t); camo.rotation_mode = 'QUATERNION'; camo.location = loc; camo.rotation_quaternion = q; cam.lens = st.lens
     camo.keyframe_insert('location', frame=frame); camo.keyframe_insert('rotation_quaternion', frame=frame); cam.keyframe_insert('lens', frame=frame)
+    if VERTICAL: frame_vertical(st, c); cam.keyframe_insert('shift_x', frame=frame)
     arena.update(st)
     for o, _, _ in arena.tiles: pass
     fx.begin()
@@ -116,6 +130,7 @@ def screen_radius(p, radius):
 
 def render_frame(sname, fn, dur, i, path):
     t = i / FPS; frame = i + 10
+    vkey[0] = sname[:2] + ('b' if (sname[:2] == '15' and i >= 60) or (sname[:2] == '17' and i >= 68) else '')
     rig.animation_data_clear(); cam.animation_data_clear(); camo.animation_data_clear()
     for o in list(scene.collection.all_objects):
         if o != rig and o != camo and o.type != 'MESH' and o.type != 'LIGHT': continue
