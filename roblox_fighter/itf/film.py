@@ -44,7 +44,7 @@ def _octa(b):
     import bmesh
     bmesh.ops.create_icosphere(b, subdivisions=1, radius=1)
     for v in b.verts: v.co.z *= 1.6
-crystal = AR.obj('Crystal', AR.bm_mesh('CrystalMesh', _octa, crm), AR.coll('CHARACTERS_EXTRA'), scale=(.12, .09, .12))
+crystal = AR.obj('Crystal', AR.bm_mesh('CrystalMesh', _octa, crm), AR.coll('CHARACTERS_EXTRA'), scale=(.085, .065, .085))
 
 # ---- memories: a warm little room of their own, far above the battlefield
 MEM = V((0, 0, 400)); mc = AR.coll('MEMORIES')
@@ -567,7 +567,7 @@ class PC:
     @property
     def head(c): return c.H['Head'] + c.A['Head'] @ V((0, 0, .45))
     @property
-    def crystal(c): return c.H['Head'] + c.A['Head'] @ V((0, -.43, .72))
+    def crystal(c): return c.H['Head'] + c.A['Head'] @ V((0, -.40, .86))
     @property
     def fwd(c): return c.A['Hips'] @ V((0, -1, 0))
 
