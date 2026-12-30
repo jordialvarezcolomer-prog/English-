@@ -1,0 +1,4 @@
+*.blend1
+gold/moves/_frames/
+gold/moves/preview.png
+__pycache__/
