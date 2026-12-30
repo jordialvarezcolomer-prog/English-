@@ -80,6 +80,7 @@ def figure_into(g, mats, at, h):
     root, arm, parts = AR.figure(mc, f'fig_{g}', mats, (0, 0, 0), h); root.parent = memo[g][0]; root.location = at; memo[g] += [root] + parts; return arm
 group('girl'); girl_arm = figure_into('girl', (skin, dress, white, hairm), (0, 0, -1.0), 1.35)
 for sx in (-1, 1): part('girl', AR.cube(f'bunch{sx}', hairm, .1), (sx * .40, .03, -1.0 + 1.35 * 1.28), (.2, .2, .34))
+for sx in (-1, 1): part('girl', AR.cube(f'smile{sx}', dark, .0), (sx * .09, -.29, -1.0 + 1.35 * 1.13), (.05, .02, .045))
 group('friend'); friend_arm = figure_into('friend', (skin, blue, dark, hairm), (0, 0, -1.3), 1.55)
 group('note')
 for dx in (-.55, .55):
@@ -217,9 +218,9 @@ def E_beams(meet, grow=None, width=1.0):
         a0 = c.g.hands + c.g.fwd * .2; b0 = c.p.hands + c.p.fwd * .2; m = .5 + .5 * meet(c.u); mp = a0.lerp(b0, m)
         g = grow(c.u) if grow else 1.0
         for start, col, hi, off in ((a0, GOLD, GOLD_HI, 0), (b0, PINK, PINK_HI, 5)):
-            d = mp - start; fx.beam(start, d, d.length * g, .30 * width, c.t + off, col, hi, 1.0)
+            d = mp - start; fx.beam(start, d, d.length * g, .22 * width, c.t + off, col, hi, 1.0)
         if g > .97:
-            fx.orb(mp, .62 * width + .08 * S(c.t * 31), c.t * 1.3, PURPLE, WHITE, .9, 7)
+            fx.orb(mp, .40 * width + .05 * S(c.t * 31), c.t * 1.3, PURPLE, WHITE, .6, 7)
             for i in range(6): fx.lightning(mp, mp + V((C(i * 1.3 + c.t * 7) * 2.6, S(i + c.t * 5), S(i * 1.3 + c.t * 7) * 2.6)), i + int(c.t * 24), .35, .03, PURPLE if i % 2 else GOLD_HI, 8, 7)
             fx.shockwave((mp.x, mp.y, .1), (c.t * 1.7) % .9 / 1.3, 4.5, PINK_HI, 1.2, alpha=.5)
             fx.levitate((mp.x, mp.y, 0), c.t, .7, 1.2)
@@ -253,7 +254,7 @@ shot(1.62, 'beams collide', cam((0, 0, 1.8), [7.6, 6.6], 38, 3, 40, -5),
      gch(const(M.FIRE), H(-2.3), YG), pch(const(K.THRUST), H(2.3), YP), [E_beams(lambda u: .25 - u)], shake=.12, flash=.6, split=1.0, exposure=.9)
 shot(2.04, 'the hand disappears', cam(lambda u: V((-.55, -.5, 1.85)), [2.5, 1.9], [52, 40], 8, 62),
      gch(const(M.pose(M.STAND, M.armR((-88, -6, 0), (-30, 0, 0)), M.armL((6, -20, 0), (-20, 0, 0)), Head=(22, 0, -20))), H(-.9), 40), None,
-     [E_cubes(hand('g', 'R'), GOLD_HI, .02, n=44, spread=1.1, up=1.0, size=.07, life=.8)], fstop=2.0, dark=.55,
+     [E_cubes(hand('g', 'R'), GOLD_HI, .02, n=44, spread=1.1, up=1.0, size=.07, life=.8)], fstop=2.0, dark=.55, look=('g', 'R', .25),
      dissolve=lambda c: ('gold', c.g.hand('R'), lin((0, .1), (.65, .62))(c.u)), hush=1)
 
 # ---------------- 2.72 - 8.64 "And if the golden warrior loses, the whole world disappears with him."
@@ -303,7 +304,7 @@ shot(21.65, 'exchange air', cam([(0, 0, 3.6), (0, 0, 4.4)], 5.6, [18, 44], -10, 
 shot(22.45, 'eight billion', cam(lambda u: world.town + V((.5, -3.0, 1.4)), [7.0, 12.5], [6, 18], [6, 16], 40), None, None, [], town=lambda u: .2, voidk=.15, dark=.15)
 shot(23.95, 'two fists', cam(lambda u: V((0, -.3, 1.65)), [2.9, 2.3], [6, -6], 3, 62),
      gch(lambda u: M.mix(M.pose(M.STAND, M.armL((-20, -14, 0), (-110, 0, 0)), M.armR((-20, 14, 0), (-110, 0, 0))), M.pose(M.STAND, M.armL((-88, -8, 0), (-6, 0, 0)), M.armR((-88, 8, 0), (-6, 0, 0)), Torso=(8, 0, 0)), clamp((u - .62) / .12)), H(0), 0), None,
-     [E_gather('g', lambda u: .25 * ramp(u, 0, .5), 1.0), E_impact(.74, lambda c: c.g.hands, GOLD_HI, 1.8)], shake_at=(.74, .16), flash_at=(.74, .4), fstop=2.2)
+     [E_gather('g', lambda u: .12 * ramp(u, 0, .5), 1.0), E_impact(.74, lambda c: c.g.hands + V((0, .3, -.4)), GOLD_HI, .7)], shake_at=(.74, .16), flash_at=(.74, .2), fstop=2.2, exposure=.75)
 
 # ---------------- 25.4 - 34.6 "There's just one problem. His enemy cannot be broken." / "Cut me, burn me..."
 shot(25.40, 'one problem', cam(lambda u: V((1.2, -.2, 2.6)), [3.2, 2.2], [-12, -22], [0, -6], 65),
@@ -378,7 +379,7 @@ shot(57.45, 'no one will know', cam([(-2.4, 0, .6), (-2.6, 0, .5)], [5.0, 3.8], 
 shot(58.90, 'alone in the void', cam(lambda u: V((-1.5, .3, .2)), [6.0, 11.0], [0, 18], [68, 74], 45), gch(const(M.LYING), H(-1.5), 15), None,
      [E_cubes((-1.5, 0, .4), GOLD_HI, 0, n=60, spread=2.4, up=3.0, size=.07, life=2.4)], dark=.95, voidk=.75, erase=.6, hush=1)
 shot(60.95, 'he is right', cam(lambda u: V((-1.5, -.1, 1.55)), [2.4, 2.0], [12, 4], 6, 72), gch(const(M.pose(M.SIT, Head=(36, 0, 0))), H(-1.5, 0, -1.2), 10), None,
-     [E_cubes(head('g'), GOLD_HI, 0, n=24, spread=.9, up=1.0, size=.04)], dark=.9, voidk=.7, erase=.55, fstop=1.6, eyes=.85)
+     [E_cubes(head('g'), GOLD_HI, 0, n=24, spread=.9, up=1.0, size=.04)], dark=.9, voidk=.7, erase=.55, fstop=1.6, eyes=.85, look=('g', 'head', -.05))
 shot(62.45, 'one more', cam((-1.2, 0, 1.3), 4.6, [-40, -30], 4, 50, 8), gch(lambda u: M.mix(M.SIT, M.pose(M.LYING, y=1.0), clamp((u - .2) / .15)), H(-1.5), YG),
      pch(lambda u: K.mix(K.PW, K.pose(K.HH, y=0.0), clamp((u - .1) / .1)), H(.3), YP), [E_impact(.22, chest('g'), PINK_HI, 1.8), E_cubes(chest('g'), GOLD_HI, .25, n=40, spread=2, up=1)], shake_at=(.22, .15), dark=.85, voidk=.6, erase=.5)
 shot(63.15, 'for who', cam([(-1.3, -.4, 1.6), (-1.3, -.4, 1.7)], [3.8, 2.6], [34, 14], [10, 4], 58),
@@ -388,7 +389,7 @@ shot(63.15, 'for who', cam([(-1.3, -.4, 1.6), (-1.3, -.4, 1.7)], [3.8, 2.6], [34
 
 # ---------------- 66 - 80 the last memory
 shot(66.00, 'then he hears it', cam(lambda u: V((-1.3, -.6, 1.95)), [1.7, 1.25], [4, -4], 2, 85),
-     gch(const(M.pose(M.SIT, Head=(20, 0, 0))), H(-1.3, 0, -1.2), 4), None, [], dark=.92, voidk=.6, erase=.5, fstop=1.4, eyes=lambda u: .9 - .8 * ramp(u, 1.0, 1.5), hush=1)
+     gch(const(M.pose(M.SIT, Head=(20, 0, 0))), H(-1.3, 0, -1.2), 4), None, [], dark=.92, voidk=.6, erase=.5, fstop=1.4, look=('g', 'head', 0.0), eyes=lambda u: .9 - .8 * ramp(u, 1.0, 1.5), hush=1)
 shot(68.00, 'a tiny light', cam([(-1.0, -1.0, 2.1), (-1.2, -.8, 2.0)], [4.4, 3.0], [-22, 6], 0, 60),
      gch(const(M.pose(M.SIT, Head=(-14, 0, 6))), H(-1.3, 0, -1.2), 10), None,
      [lambda c: (lambda p: [fx.orb(p, .09, c.t, GOLD, GOLD_HI, 1.1, 0), fx.trail([p + V((i * .18, i * .05, i * .1)) for i in range(7)], .09, GOLD, GOLD_HI, .8)])(V((1.6, -1.2, 3.6)).lerp(V((-1.0, -1.5, 2.2)), ramp(c.u, .1, 1.9)))], dark=.92, voidk=.6, erase=.5, fstop=2.0, hush=1)
@@ -399,7 +400,7 @@ shot(72.45, 'coming back?', cam(lambda u: MEM + V((0, -.1, .55)), [4.0, 2.7], [-
 shot(74.90, 'you are', cam(lambda u: MEM + V((0, -.2, .68)), [1.9, 1.55], [3, -3], 0, 85), None, None, [], memory='girl', fstop=1.6, hush=1)
 shot(76.50, 'I promised', cam(lambda u: V((-1.3, -.7, 1.75)), [1.9, 1.5], [-8, 4], -3, 80),
      gch(lambda u: M.mix(M.pose(M.SIT, Head=(30, 0, 0)), M.pose(M.SIT, M.armR((-60, 14, 0), (-112, 0, 0)), Head=(-6, 0, 0)), ramp(u, .1, .7)), H(-1.3, 0, -1.2), 0), None,
-     [E_cubes((-1.3, -.8, .6), GOLD_HI, 0, n=30, spread=1.6, up=2.4, size=.045)], dark=.85, voidk=.55, erase=.48, fstop=1.6, eyes=lambda u: .7 * (1 - ramp(u, .1, .35)), gold_k=lambda u: .2 * ramp(u, .8, 2.1))
+     [E_cubes((-1.3, -.8, .6), GOLD_HI, 0, n=30, spread=1.6, up=2.4, size=.045)], dark=.85, voidk=.55, erase=.48, fstop=1.6, eyes=lambda u: .7 * (1 - ramp(u, .1, .35)), look=('g', 'head', -.05), gold_k=lambda u: .2 * ramp(u, .8, 2.1))
 shot(78.62, 'I PROMISED', cam([(-1.0, 0, 1.6), (-1.0, 0, 2.2)], [3.0, 6.2], [8, -12], [-2, -8], 45, 6),
      gch(mv(lambda t: M.mix(M.CROUCH, M.ROAR, ramp(t, 0, .22))), H(-1.0), 0), None,
      [E_aura('g', lambda u: .5 + .9 * ramp(u, 0, .5), h=4.2, wide=1.4), E_ring(.05, (-1, 0, .1), GOLD_HI, 16, .75), E_ring(.4, (-1, 0, .1), GOLD_HI, 12, .8), E_cracks(lambda u: ramp(u, 0, .7), 1.3, (-1, 0, 0)), E_impact(.03, chest('g'), GOLD_HI, 2.6)],
@@ -439,43 +440,43 @@ shot(91.80, 'two lights', cam((0, 0, 2.4), [13.5, 12.0], [0, 8], [5, 2], 32),
      gch(const(M.CHG), H(-2.5), YG), pch(const(K.SIDE), H(2.5), YP), [E_gather('g', 1.0, 2.4), E_gather('p', 1.0, 2.4), E_aura('g', .9), E_aura('p', .9), E_cracks(1.0, 1.0)], shake=.05, split=1.0, erase=.3, gale=.6)
 shot(93.30, 'fire', cam((0, 0, 1.9), [7.0, 9.0], [34, 22], 3, 36, -6),
      gch(lambda u: M.mix(M.CHG, M.FIRE, clamp(u / .12)), H(-2.5), YG), pch(lambda u: K.mix(K.SIDE, K.THRUST, clamp(u / .12)), H(2.5), YP),
-     [E_beams(lambda u: 0.0, lambda u: ramp(u, .08, .45)), E_impact(.42, (0, 0, 1.6), WHITE, 3.0), E_ring(.45, (0, 0, .1), PINK_HI, 16, .8)], shake=.14, flash_at=(.42, .6), split=1.0, erase=.3, gale=.8, blast=lambda u: (0, 0, max(0, u - .4) * 16, 1.0), exposure=.88)
+     [E_beams(lambda u: 0.0, lambda u: ramp(u, .08, .45)), E_impact(.42, (0, 0, 1.6), WHITE, 3.0), E_ring(.45, (0, 0, .1), PINK_HI, 16, .8)], shake=.14, flash_at=(.42, .6), split=1.0, erase=.3, gale=.8, blast=lambda u: (0, 0, max(0, u - .4) * 16, 1.0), exposure=.72)
 shot(94.75, 'for everyone', cam(lambda u: V((-2.4, -.3, 2.25)), [2.6, 2.1], [52, 38], 2, 60, -7),
-     gch(const(M.pose(M.FIRE, mouth='yell')), H(-2.5), YG), pch(const(K.THRUST), H(2.5), YP), [E_beams(lambda u: -.15 * u)], shake=.1, split=1.0, erase=.3, gale=.8, fstop=2.4, exposure=.85, hair=1.5)
+     gch(const(M.pose(M.FIRE, mouth='yell')), H(-2.5), YG), pch(const(K.THRUST), H(2.5), YP), [E_beams(lambda u: -.15 * u)], shake=.1, split=1.0, erase=.3, gale=.8, fstop=2.4, exposure=.68, hair=1.2, look=('g', 'head', -.1))
 shot(96.05, 'struggle', cam((0, 0, 1.9), [8.0, 7.0], [-34, -16], [3, 9], 36, 6),
-     gch(const(M.FIRE), go((-2.5, 0, 0), (-2.9, 0, 0), 1.5), YG), pch(const(K.THRUST), H(2.5), YP), [E_beams(lambda u: -.15 - .3 * ramp(u, 0, 1.4))], shake=.11, split=1.0, erase=lambda u: .3 + .12 * ramp(u, 0, 1.5), voidk=lambda u: .2 * ramp(u, 0, 1.5), gale=1.0, exposure=.88,
+     gch(const(M.FIRE), go((-2.5, 0, 0), (-2.9, 0, 0), 1.5), YG), pch(const(K.THRUST), H(2.5), YP), [E_beams(lambda u: -.15 - .3 * ramp(u, 0, 1.4))], shake=.11, split=1.0, erase=lambda u: .3 + .12 * ramp(u, 0, 1.5), voidk=lambda u: .2 * ramp(u, 0, 1.5), gale=1.0, exposure=.72,
      crater=(0, 0, 3.4, .5, .0))
 shot(97.65, "can't remember", cam(lambda u: V((-2.9, -.3, 2.45)), [2.2, 1.8], [30, 20], 1, 75),
      gch(const(M.pose(M.FIRE, mouth='yell')), H(-2.9), 70), pch(const(K.THRUST), H(2.5), YP), [E_beams(lambda u: -.5 - .1 * u), E_cubes(head('g'), GOLD_HI, 0, n=54, spread=1.7, up=1.2, size=.075, life=1.0)],
-     shake=.09, split=1.0, voidk=.3, erase=.42, fstop=2.0, exposure=.82, dissolve=lambda c: ('gold', c.g.head + V((-.35, -.1, .2)), .28 + .28 * ramp(c.u, 0, 1.4)))
+     shake=.09, split=1.0, voidk=.3, erase=.42, fstop=2.0, exposure=.68, look=('g', 'head', -.05), dissolve=lambda c: ('gold', c.g.head + V((-.35, -.1, .2)), .28 + .28 * ramp(c.u, 0, 1.4)))
 shot(99.20, 'pushed back', cam((-1.0, 0, 1.6), [7.0, 6.4], [66, 50], 4, 40, -9),
-     gch(const(M.FIRE), go((-2.9, 0, 0), (-3.9, 0, 0), 1.1), YG), pch(const(K.THRUST), H(2.5), YP), [E_beams(lambda u: -.6 - .2 * ramp(u, 0, 1.1)), E_cubes(lambda c: c.g.foot('L'), GOLD_HI, 0, n=40, spread=1.5, up=1.0)], shake=.13, split=1.0, voidk=.35, erase=.45, gale=1.0, exposure=.86,
+     gch(const(M.FIRE), go((-2.9, 0, 0), (-3.9, 0, 0), 1.1), YG), pch(const(K.THRUST), H(2.5), YP), [E_beams(lambda u: -.6 - .2 * ramp(u, 0, 1.1)), E_cubes(lambda c: c.g.foot('L'), GOLD_HI, 0, n=40, spread=1.5, up=1.0)], shake=.13, split=1.0, voidk=.35, erase=.45, gale=1.0, exposure=.72,
      dissolve=lambda c: ('gold', c.g.foot('L'), .35 + .3 * ramp(c.u, 0, 1.1)))
 shot(100.30, 'impossible', cam(lambda u: V((2.4, -.3, 2.5)), [2.8, 2.2], [-46, -34], 0, 62, 8),
-     gch(const(M.FIRE), H(-3.9), YG), pch(const(K.pose(K.THRUST, Head=(-20, 0, 0), rage=0.0, yell=1.0, lids=0.0, anger=-.4)), H(2.5), YP), [E_beams(lambda u: -.75)], shake=.08, split=1.0, voidk=.35, erase=.45, fstop=2.4, exposure=.85)
+     gch(const(M.FIRE), H(-3.9), YG), pch(const(K.pose(K.THRUST, Head=(-20, 0, 0), rage=0.0, yell=1.0, lids=0.0, anger=-.4)), H(2.5), YP), [E_beams(lambda u: -.75)], shake=.08, split=1.0, voidk=.35, erase=.45, fstop=2.4, exposure=.72)
 shot(101.55, 'you do not know', cam((-.6, 0, 1.8), [8.4, 7.4], [-12, 30], 7, 36), gch(const(M.FIRE), H(-3.9), YG), pch(const(K.THRUST), H(2.5), YP),
-     [E_beams(lambda u: -.75 + .12 * ramp(u, .5, 1.6))], shake=.1, split=1.0, voidk=.35, erase=.45, gale=1.0, exposure=.86)
+     [E_beams(lambda u: -.75 + .12 * ramp(u, .5, 1.6))], shake=.1, split=1.0, voidk=.35, erase=.45, gale=1.0, exposure=.72)
 shot(103.20, 'I do not need to', cam(lambda u: V((-3.9, -.5, 2.3)), [2.2, 1.6], [46, 28], -2, 80),
      gch(const(M.pose(M.FIRE, Head=(8, 0, 0), mouth='')), H(-3.9), 62), None, [E_aura('g', lambda u: .2 + .9 * ramp(u, .5, 1.4), close=True), E_cubes((-3.4, -1.0, 1.4), GOLD_HI, 0, n=30, spread=1.6, up=1.6, size=.04)],
-     shake=.02, split=.4, voidk=.35, erase=.45, fstop=1.6, gold_k=lambda u: ramp(u, .6, 1.4), hush=1, hair=1.4)
+     shake=.02, split=.4, voidk=.35, erase=.45, fstop=1.6, gold_k=lambda u: ramp(u, .6, 1.4), hush=1, look=('g', 'head', -.05))
 
 # ---------------- 104.7 - 113.7 through the blast
 def through(u0, u1, a, b): return lambda u: V(a).lerp(V(b), clamp((u - u0) / (u1 - u0)))
 def E_part_beam(c):
     """the pink beam splitting around the fighter as he flies up it"""
     tip = c.g.hands + c.g.fwd * .25; src = V((2.2, 0, 2.1))
-    d = src - tip; fx.beam(src, -d, d.length, .34, c.t, PINK, PINK_HI, 1.0)
+    d = src - tip; fx.beam(src, -d, d.length, .19, c.t, PINK, PINK_HI, .8)
     for k, off in enumerate((V((0, -.9, .8)), V((0, .9, -.5)), V((0, .5, 1.2)), V((0, -.6, -.7)))):
         p = tip + V((-.7, 0, 0)) + off * .5; q = tip + V((-3.2, 0, 0)) + off * 2.0
         fx.segment(fx.tube_soft, tip, p, .22, mul(PINK, 2.5), .8); fx.segment(fx.tube_soft, p, q, .16, mul(PINK_HI, 2.0), .5); fx.lightning(p, q, k + int(c.t * 24), .25, .025, PINK_HI, 7, 6, False)
-    fx.orb(tip, .34, c.t, GOLD, WHITE, 1.1, 5)
+    fx.orb(tip, .2, c.t, GOLD, WHITE, .7, 5)
 SUPER = M.pose(M.HOVER, M.armR((-94, 0, 0), (-4, 0, 0)), M.armL((34, -30, 0), (-60, 0, 0)), M.legs((10, -8, 0), (30, 0, 0), (-6, 8, 0), (60, 0, 0)), Torso=(28, 0, 14), Head=(-30, 0, -10), air=0.0, mouth='yell')
 shot(104.70, 'straight through', cam(lambda u: V((-2.6 + u * 1.9, 0, 2.0)), [5.6, 4.6], [-22, -38], 2, 42, -8),
      gch(const(SUPER), through(0, 1.5, (-3.9, 0, .7), (-1.0, 0, .8)), YG), pch(const(K.THRUST), H(2.5), YP), [E_part_beam, E_trail('g', GOLD, GOLD_HI, .6, (1, 0, 0), 8, .6), E_wind('g', (30, 0, 0))],
-     shake=.12, gold_k=1.0, split=.8, voidk=.3, erase=.45, gale=.8, exposure=.85, hair=1.6)
+     shake=.12, gold_k=1.0, split=.8, voidk=.3, erase=.45, gale=.8, exposure=.72, hair=1.4)
 shot(106.20, 'closer', cam(lambda u: V((-.6 + u * 1.2, -.2, 2.3)), [3.4, 2.8], [52, 40], -3, 55, 9),
      gch(const(SUPER), through(0, 1.0, (-1.0, 0, .8), (.2, 0, .9)), YG), pch(const(K.pose(K.THRUST, rage=0.0, yell=1.0, anger=-.5)), H(2.5), YP), [E_part_beam, E_cubes(chest('g'), GOLD_HI, 0, n=40, spread=2.0, up=.4)],
-     shake=.12, gold_k=1.0, split=.7, voidk=.3, erase=.45, exposure=.82, hair=1.6)
+     shake=.12, gold_k=1.0, split=.7, voidk=.3, erase=.45, exposure=.72, hair=1.4)
 shot(107.20, 'the crystal', cam(lambda u: V((2.0, -.35, 2.95)), [2.5, 1.7], [-24, -10], 2, 75),
      gch(const(SUPER), through(0, 1.3, (.1, -.2, 1.05), (.92, -.3, 1.3)), 82), pch(const(K.pose(K.G, lids=0.0, yell=1.0, anger=-.6)), H(2.45), -55),
      [E_gather('g', lambda u: .15 * u, .8)], gold_k=1.0, split=.3, voidk=.3, erase=.45, fstop=1.8, hush=1, hair=1.6, slow=1)
@@ -500,7 +501,7 @@ shot(117.85, 'every name', cam(lambda u: world.town + V((.5, -4.4, .95)), [3.4, 
      fx_world=lambda c: cubes(world.town + V((.6, -4.4, 1.0)), max(0, .9 - c.u), (1.0, .9, .6), 50, 2.4, 1.8, .08, 53, life=1.0))
 shot(119.25, 'he saved them all', cam([(-.5, 0, 1.6), (-.5, 0, 2.4)], [4.6, 11.0], [-36, 16], [-2, 8], 40), gch(const(M.pose(M.STAND, Head=(-8, 0, 0))), H(-.5), 0), None,
      [E_cubes((-.5, -.3, 0), GOLD_HI, 0, n=18, spread=1.8, up=2.6, size=.03, life=3.0)], restore=1)
-shot(121.40, 'nobody knows', cam(lambda u: world.town + V((.4, -5.2, 1.1)), [4.8, 6.2], [152, 170], 4, 50), gch(const(M.STAND), H(-.5), 0), None, [], restore=1, fstop=2.4)
+shot(121.40, 'nobody knows', cam(lambda u: world.town + V((.4, -4.8, 1.1)), [4.8, 6.4], [24, 4], 4, 50), gch(const(M.STAND), H(-.5), 0), None, [], restore=1, fstop=2.4)
 LOOK = M.pose(M.STAND, M.armR((-70, 6, 0), (-60, 0, 0)), Head=(22, 0, -18))
 shot(123.45, 'who was I fighting', cam([(-.6, -.3, 2.2), (-.6, -.3, 2.35)], [3.8, 2.4], [22, 6], 0, 68),
      gch(lambda u: M.mix(LOOK, M.pose(M.STAND, Head=(-6, 0, 14)), ramp(u, 1.3, 2.2)), H(-.5), 6), None, [], restore=1, fstop=1.8, hush=1)
@@ -523,7 +524,7 @@ if args.list:
     print(len(SHOTS), 'shots'); sys.exit()
 
 # ================================================================ world state over the whole film
-ERASE = lin((0, 0.0), (8.6, 0.0), (11, .26), (19, .3), (34, .28), (47, .36), (54, .45), (80, .42), (95, .3), (113.7, .42))
+ERASE = lin((0, 0.0), (8.6, 0.0), (11, .22), (19, .25), (34, .24), (47, .3), (54, .4), (80, .36), (95, .26), (113.7, .36))
 VOID = lin((0, 0.0), (8.6, 0.0), (11, .12), (19, .2), (25, .12), (34, .12), (47, .2), (54, .5), (113.7, .2))
 DARK = lin((0, 0.0), (19, .05), (34, .1), (47, .35), (54, .65), (58, .8), (113.7, .2))
 TOWN = lin((0, 0.0), (14.3, .1), (19, .5), (47, .5), (54, .9), (113.7, .9))
@@ -620,6 +621,10 @@ def pose_at(si, u, frame, ov=None):
     cm = s['cam']
     if getattr(cm, 'factory', False): cm = s['cam'] = cm(s['t1'] - s['t0'])
     loc, tgt, lens, roll = cm(u)
+    if 'look' in s['kw']:                                  # keep a face (or hand) framed wherever the pose puts it
+        who, what, dz = s['kw']['look']; x = c.g if who == 'g' else c.p
+        point = x.head if what == 'head' else x.hand(what)
+        delta = point + V((0, 0, dz)) - tgt; tgt = tgt + delta; loc = loc + delta
     sh = s['kw'].get('shake', 0.0)
     if 'shake_at' in s['kw']:
         t0, a = s['kw']['shake_at']

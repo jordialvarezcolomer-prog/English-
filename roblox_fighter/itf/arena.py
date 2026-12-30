@@ -74,9 +74,9 @@ def erase_group(key, glow, cell, keep_center):
         diff = nt.math('MAXIMUM', diff, nt.math('SUBTRACT', ds, nt.math('MULTIPLY', nt.math('LESS_THAN', rad, .001), 1.0)))
     gone = nt.math('GREATER_THAN', diff, 0.0)
     active = nt.math('GREATER_THAN', nt.math('ADD', body, value(nt, key + '.r') if not world else 0.0), .001)
-    edge = nt.math('MULTIPLY', nt.math('MULTIPLY', nt.math('GREATER_THAN', diff, -.055 if world else -.09), nt.math('SUBTRACT', 1.0, gone)), active)
-    lit = nt.mixs(edge, gi.outputs[0], nt.emit((*glow, 1), 7.0))
-    tr = nt.n('ShaderNodeBsdfTransparent').outputs[0]
+    edge = nt.math('MULTIPLY', nt.math('MULTIPLY', nt.math('GREATER_THAN', diff, -.014 if world else -.06), nt.math('SUBTRACT', 1.0, gone)), active)
+    lit = nt.mixs(edge, gi.outputs[0], nt.emit((*glow, 1), 1.9 if world else 3.0))
+    tr = nt.emit((.0025, .0012, .008, 1), 1.0) if world or key == 'town' else nt.n('ShaderNodeBsdfTransparent').outputs[0]    # the void is black
     g.links.new(nt.mixs(gone, lit, tr), go.inputs[0])
     return g
 
@@ -251,7 +251,7 @@ class World:
         diff = nt.math('SUBTRACT', value(nt, 'void'), hn)
         gone = nt.math('MAXIMUM', nt.math('GREATER_THAN', diff, 0.0), nt.math('MULTIPLY', nt.math('LESS_THAN', z, -.01), nt.math('GREATER_THAN', value(nt, 'void'), .02)))
         edge = nt.math('MULTIPLY', nt.math('GREATER_THAN', diff, -.035), nt.math('GREATER_THAN', value(nt, 'void'), .02))
-        sky = nt.mixc(edge, sky, (2.2, .9, 4.5, 1)); sky = nt.mixc(gone, sky, (.0015, .001, .004, 1))
+        sky = nt.mixc(edge, sky, (.9, .35, 1.9, 1)); sky = nt.mixc(gone, sky, (.0015, .001, .004, 1))
         bg = nt.n('ShaderNodeBackground'); nt.set(bg.inputs['Color'], sky); nt.set(bg.inputs['Strength'], value(nt, 'skyk', 1.0))
         out = nt.n('ShaderNodeOutputWorld'); nt.t.links.new(bg.outputs[0], out.inputs['Surface'])
 
@@ -343,11 +343,12 @@ class World:
         def put_(x, y, sz, sink=.25):
             obj(f'Stone_{len(s.cr.objects)}', meshes[rnd.randrange(8)], s.cr, (x, y, ground_z(x, y) + sz * (.5 - sink)),
                 (sz * rnd.uniform(.8, 1.3), sz * rnd.uniform(.8, 1.2), sz * rnd.uniform(.7, 1.25)), (rnd.uniform(-.15, .15), rnd.uniform(-.15, .15), rnd.uniform(0, 6)))
-        for x, y, sz in ((-8.5, 6.5, 1.5), (-10, 7.4, .8), (9.5, 9, 1.9), (11.4, 8.0, .9), (-13, -3, 1.2), (12.5, -5, 1.4), (-4, 15, 2.6), (6, 21, 3.4), (-18, 12, 2.0), (19, 17, 2.8), (3, -15, 1.6), (-7, -12, 1.0)):
+        for x, y, sz in ((-8.5, 6.5, 1.5), (-10, 7.4, .8), (9.5, 9, 1.9), (11.4, 8.0, .9), (-13, -3, 1.2), (12.5, -5, 1.4), (-4, 15, 2.6), (6, 21, 3.4), (-31, 7, 2.0), (19, 17, 2.8), (3, -15, 1.6), (-7, -12, 1.0)):
             put_(x, y, sz)
         for k in range(240):
             a = rnd.uniform(0, 2 * PI); r = rnd.uniform(5.5, 70)
-            put_(C(a) * r, S(a) * r, rnd.uniform(.08, .5) if r < 16 else rnd.uniform(.2, 1.4))
+            sz = rnd.uniform(.08, .5) if r < 16 else rnd.uniform(.2, 1.4)
+            if math.hypot(C(a) * r + 17, S(a) * r - 16) > 11: put_(C(a) * r, S(a) * r, sz)
         for k in range(420):                                    # pebbles
             x, y = rnd.uniform(-14, 14), rnd.uniform(-14, 14)
             put_(x, y, rnd.uniform(.025, .075), .1)
@@ -361,11 +362,13 @@ class World:
         trunk = bm_mesh('TrunkMesh', cyl, trunkm)
         for k in range(46):
             a = rnd.uniform(0, 2 * PI); r = rnd.uniform(24, 85); x, y = C(a) * r, S(a) * r; h = rnd.uniform(2.0, 4.2); z = ground_z(x, y)
+            if math.hypot(x + 17, y - 16) < 12: continue
             obj(f'Trunk_{k}', trunk, s.cv, (x, y, z + h * .4), (h * .18, h * .18, h * .85))
             for j in range(5):
                 obj(f'Crown_{k}_{j}', blobs[rnd.randrange(4)], s.cv, (x + rnd.uniform(-.35, .35) * h, y + rnd.uniform(-.35, .35) * h, z + h * (.85 + rnd.uniform(0, .45))), (h * rnd.uniform(.28, .46),) * 3, (0, 0, rnd.uniform(0, 6)))
         for k in range(130):
             a = rnd.uniform(0, 2 * PI); r = rnd.uniform(8, 45); x, y = C(a) * r, S(a) * r; sz = rnd.uniform(.18, .55)
+            if math.hypot(x + 17, y - 16) < 11: continue
             obj(f'Bush_{k}', blobs[rnd.randrange(4)], s.cv, (x, y, ground_z(x, y) + sz * .4), (sz, sz, sz * .8), (0, 0, rnd.uniform(0, 6)))
 
     def village(s, rnd):
