@@ -19,7 +19,7 @@ def sync():
 def taken(c):
     """is this chunk already on the branch?"""
     git('fetch', 'origin', BRANCH)
-    return git('cat-file', '-e', f'FETCH_HEAD:roblox_fighter/itf/segments/c_{c:03d}.mp4', check=False).returncode == 0
+    return git('cat-file', '-e', f'FETCH_HEAD:roblox_fighter/itf2/segments/c_{c:03d}.mp4', check=False).returncode == 0
 def push(path, msg):
     git('add', path); git('commit', '-m', msg + '\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>', check=False)
     for attempt in range(8):
@@ -66,7 +66,7 @@ for c in queue():
     for i in frames:
         png = os.path.join(WORK, f'f_{i:04d}.png')
         if not os.path.exists(png):
-            exr = png[:-4] + '.exr'; t = time.time(); F.render_frame(i, exr, 1080, 1920); post.process((exr, png + '.tmp.png', i)); os.rename(png + '.tmp.png', png)
+            exr = png[:-4] + '.exr'; t = time.time(); F.render_frame(i, exr, 1080, 1920); post.process((exr, png + '.tmp.png', i)); F.overlay(png + '.tmp.png', exr[:-4] + '.json'); os.rename(png + '.tmp.png', png)
             os.remove(exr); os.remove(exr[:-4] + '.json'); print(f'FRAME {i} {time.time() - t:.0f}s', flush=True)
     seg = os.path.join(SEG, f'c_{c:03d}.mp4')
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-framerate', '24', '-start_number', str(first), '-i', os.path.join(WORK, 'f_%04d.png'), '-frames:v', str(len(frames)),

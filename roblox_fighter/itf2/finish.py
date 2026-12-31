@@ -33,6 +33,11 @@ for n in ast.parse(open(p('film.py')).read()).body:
 for n in ast.parse(open(p('film.py')).read()).body:
     if isinstance(n, ast.Expr) and isinstance(n.value, ast.Call) and getattr(n.value.func, 'id', '') == 'memory':
         shots.append(ast.Call(ast.Name('shot'), [n.value.args[0]], [ast.keyword('memory', ast.Constant(1))]))
+# the villain's combo bursts are made by beat(t0, name, cam, gp, pp, hits)
+for n in ast.parse(open(p('film.py')).read()).body:
+    if isinstance(n, ast.Expr) and isinstance(n.value, ast.Call) and getattr(n.value.func, 'id', '') == 'beat':
+        a = n.value.args; hits = [ast.Call(ast.Name('E_' + fx_), [ast.Constant(num(h))], []) for h in a[5].elts for fx_ in ('impact', 'memory')]
+        shots.append(ast.Call(ast.Name('shot'), [a[0], ast.List(hits)], []))
 shots.sort(key=lambda a: num(a.args[0]))
 starts = [num(a.args[0]) for a in shots] + [DUR]
 level = np.ones(len(bus), np.float32); wind = np.ones(len(bus), np.float32)
@@ -44,6 +49,7 @@ for k, call in enumerate(shots):
     for c in fx:
         name = c.func.id[2:]; at = t0 + num(c.args[0]) if c.args else t0
         if name == 'impact': add(at, hit(), .8); add(at - .09, whoosh(.14, 4000), .35)
+        elif name == 'memory': add(at + .04, chime(), .3); add(at + .5, erase(.6), .25)
         elif name == 'ring': add(at, boom(.8), .45)
         elif name == 'boom': add(at, boom(1.6), .9); add(at + .1, lowpass(noise(1.2), 900) * np.exp(-t_(1.2) * 3).astype(np.float32), .9)
         elif name == 'punches':

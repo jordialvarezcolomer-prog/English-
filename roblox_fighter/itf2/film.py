@@ -43,6 +43,9 @@ if grig.animation_data:
     for d in list(grig.animation_data.drivers):
         if d.data_path.startswith(('pose.bones["Brow', 'pose.bones["Eye')): grig.animation_data.drivers.remove(d)
 X.FOG = AR.HAZE; fx = X.FX(None)
+for pool, col in ((fx.debris, (.34, .13, .05)), (fx.dust, (.56, .36, .19))):      # sandstone rubble, never black blocks
+    mat = CH._mat('Sand_' + pool.name, col, .9, .06)
+    for me in pool.meshes: me.materials[0] = mat
 
 # the crystal that keeps the pink one alive
 crm = AR.surf('Crystal', AR.flat((.35, .02, .9), .2), rough=.08, key='pink', haze=False)
@@ -487,8 +490,8 @@ shot(126.30, 'careful', cam([(-.4, 0, 2.0), (-.45, -.2, 2.35)], [5.4, 3.4], [2, 
 shot(130.05, 'he is here', cam(lambda u: V((.0, -.6, 2.45)), [3.4, 2.8], [-6, -2], -2, 65),
      gch(const(M.pose(M.STAND, Head=(0, 0, 0))), H(-.5, 0, -1.0), 0), pch(lambda u: K.mix(K.G, K.PW, ramp(u, 0, .7)), H(.45, 0, .7), 0), [E_aura('p', .8, close=True)], restore=1, dark=.45, fstop=2.2, hush=1, flash_at=(0, .2))
 shot(130.90, 'BEHIND YOU', cam(lambda u: V((.0, -.8, 2.4)), [3.1, 2.0], [0, 6], -2, 60, lambda u: -10 * ramp(u, .5, .8)),
-     gch(lambda u: M.mix(M.pose(M.STAND, Head=(0, 0, 40)), M.pose(GHIT, free=1.0, air=0.0), clamp((u - .78) / .1)), H(-.5, 0, -1.0), lambda u: 120 * ramp(u, .1, .45)),
-     pch(lambda u: K.mix(K.PW, K.pose(K.PH, y=0.0, stretchR=1.9, fist_bigR=2.2), ramp(u, .4, .72)), go((.45, .7, 0), (.1, -.2, 0), .9), 0),
+     gch(lambda u: M.mix(M.pose(M.STAND, Head=(0, 0, 40)), M.pose(GHIT, free=1.0, air=0.0), clamp((u - .78) / .1)), H(-.85, 0, -1.0), lambda u: 120 * ramp(u, .1, .45)),
+     pch(lambda u: K.mix(K.PW, K.pose(K.PH, y=0.0, stretchR=1.9, fist_bigR=2.2), ramp(u, .4, .72)), go((1.05, .5, 0), (.55, -.6, 0), .9), 0),
      [E_aura('p', .8, close=True), E_impact(.78, lambda c: c.p.hand('R'), WHITE, 1.8)], restore=1, dark=.4, shake_at=(.78, .2), flash_at=(.82, .9))
 
 for i, s_ in enumerate(SHOTS):

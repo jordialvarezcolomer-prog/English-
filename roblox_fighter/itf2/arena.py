@@ -267,6 +267,11 @@ class World:
         low = nt.clamp01(nt.math('SUBTRACT', 1.0, nt.math('MULTIPLY', nt.math('MAXIMUM', z, 0.0), 6.0)))
         storm = nt.mixc(nt.math('MULTIPLY', low, low), storm, (.75, .22, .07, 1))
         sky = nt.mixc(nt.clamp01(nt.math('MULTIPLY', value(nt, 'void'), 1.9)), sky, storm)
+        # below the horizon (seen where the land has been erased): a soft abyss of mist, never a flat fill
+        mist = nt.noise(nt.vm('MULTIPLY', d, (1, 1, 3.0)), 3.0, 6.0, .65)
+        under = nt.mixc(value(nt, 'dark'), (.56, .47, .47, 1), (.050, .024, .095, 1))
+        under = nt.mixc(nt.clamp01(nt.math('MULTIPLY', nt.math('SUBTRACT', mist, .48), 4.0)), under, nt.mixc(value(nt, 'dark'), (.95, .80, .66, 1), (.22, .09, .24, 1)))
+        sky = nt.mixc(nt.clamp01(nt.math('MULTIPLY', nt.math('SUBTRACT', -0.0, z), 14.0)), sky, under)
         bg = nt.n('ShaderNodeBackground'); nt.set(bg.inputs['Color'], sky); nt.set(bg.inputs['Strength'], value(nt, 'skyk', 1.0))
         out = nt.n('ShaderNodeOutputWorld'); nt.t.links.new(bg.outputs[0], out.inputs['Surface'])
 
@@ -444,9 +449,9 @@ class World:
             M_ = np.array(o.matrix_world); n = min(len(co), 500 if o.name.startswith('Mountain') else 8)
             idx = rs.choice(len(co), n, replace=False); base = co[idx] @ M_[:3, :3].T + M_[:3, 3]
             pts.append(base + rs.normal(0, .35, base.shape))
-        g = s.gbase[rs.choice(len(s.gbase), 9000, replace=False)]; g = g[np.hypot(g[:, 0], g[:, 1]) < 90]
+        g = s.gbase[rs.choice(len(s.gbase), 18000, replace=False)]; g = g[np.hypot(g[:, 0], g[:, 1]) < 90]
         P = np.concatenate(pts + [g]).astype(np.float32); s.ashP = P; s.ashF = keep_field(P); s.ashR = rs.random((len(P), 4)).astype(np.float32)
-        NMAX = 5000; s.NMAX = NMAX
+        NMAX = 9000; s.NMAX = NMAX
         tet = np.array(((1, 1, 1), (-1, -1, 1), (-1, 1, -1), (1, -1, -1)), np.float32) / 1.7; s.tet = tet
         tris = ((0, 1, 2), (0, 3, 1), (0, 2, 3), (1, 3, 2))
         faces = [tuple(i * 4 + v for v in t) for i in range(NMAX) for t in tris]
@@ -459,7 +464,7 @@ class World:
     def ash(s, t, amount, cam):
         co = np.zeros((s.NMAX, 4, 3), np.float32); co[..., 2] = -50
         if amount > .01:
-            age = (amount - s.ashF) / .16                                   # how long ago the front passed
+            age = (amount - s.ashF) / .30                                   # how long ago the front passed
             sel = np.nonzero((age > -.12) & (age < 1.0))[0]
             if len(sel):
                 loop = (np.clip(age[sel], 0, 1) + t * (.10 + .12 * s.ashR[sel, 0]) + s.ashR[sel, 1]) % 1.0
@@ -468,7 +473,7 @@ class World:
                 r = s.ashR[sel]; p = s.ashP[sel].copy()
                 p[:, 2] += loop * (2.0 + 6.0 * r[:, 2]); p[:, 0] += loop * loop * 3.5 + np.sin(t * 1.7 + r[:, 1] * 20) * loop; p[:, 1] += np.cos(t * 1.3 + r[:, 0] * 20) * loop
                 d = np.linalg.norm(p - np.array(cam, np.float32), axis=1)
-                sz = (.012 + d * .0022) * (.4 + r[:, 3]) * np.clip((1 - loop) * 1.6, 0, 1) * np.clip(loop * 8, 0, 1)
+                sz = (.022 + d * .0042) * (.4 + r[:, 3]) * np.clip((1 - loop) * 1.6, 0, 1) * np.clip(loop * 8, 0, 1)
                 co[:len(sel)] = p[:, None, :] + s.tet[None] * sz[:, None, None]
         s.ashob.data.vertices.foreach_set('co', co.ravel()); s.ashob.data.update()
 
