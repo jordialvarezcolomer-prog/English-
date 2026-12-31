@@ -29,6 +29,11 @@ def num(node, default=0.0):
 shots = []
 for n in ast.parse(open(p('film.py')).read()).body:
     if isinstance(n, ast.Expr) and isinstance(n.value, ast.Call) and getattr(n.value.func, 'id', '') == 'shot': shots.append(n.value)
+# the memory shots are made by a helper, memory(t0, ...): give them a shot entry each
+for n in ast.parse(open(p('film.py')).read()).body:
+    if isinstance(n, ast.Expr) and isinstance(n.value, ast.Call) and getattr(n.value.func, 'id', '') == 'memory':
+        shots.append(ast.Call(ast.Name('shot'), [n.value.args[0]], [ast.keyword('memory', ast.Constant(1))]))
+shots.sort(key=lambda a: num(a.args[0]))
 starts = [num(a.args[0]) for a in shots] + [DUR]
 level = np.ones(len(bus), np.float32); wind = np.ones(len(bus), np.float32)
 def region(arr, a, b, v): arr[int(a * SR):int(b * SR)] = v
