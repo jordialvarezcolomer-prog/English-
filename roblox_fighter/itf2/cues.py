@@ -1,0 +1,18 @@
+"""(first word, last word, speaker, text); speaker n=narrator g=gold p=pink"""
+CUES = [(0,2,'n','In this fight,'),(3,5,'n','the loser disappears.'),(6,11,'n','And if the golden warrior loses,'),(12,17,'n','the whole world disappears with him.'),
+ (18,22,'p',"I'm going to erase everything."),(23,28,'g',"You'll have to erase me first."),(29,34,'n','No one will remember your city,'),(35,36,'n','your family.'),
+ (37,42,'n','Not even that the Earth existed.'),(43,48,'n','Only one fighter is strong enough'),(49,53,'n','to stand in the way.'),(54,56,'n','Eight billion lives.'),(57,58,'n','Two fists.'),
+ (59,62,'n',"There's just one problem."),(63,67,'n','His enemy cannot be broken.'),(68,71,'p','Cut me, burn me,'),(72,75,'p','I always come back.'),
+ (76,81,'n','And every hit the hero takes'),(82,86,'n','steals one of his memories.'),(87,90,'n','First, the small ones,'),(91,93,'n','his favorite song,'),(94,96,'n','his first bike,'),
+ (97,100,'n','then the big ones,'),(101,102,'n','his home,'),(103,105,'n','his best friend.'),(106,111,'g',"Why can't I remember their faces?"),
+ (112,117,'n','Outside, the world is already fading.'),(118,119,'n','Streets, oceans,'),(120,121,'n','people, gone,'),(122,124,'n','one by one.'),(125,126,'p','Give up.'),
+ (127,133,'p','No one will ever know you failed.'),(134,138,'n',"And that's the cruelest part."),(139,140,'n',"He's right."),(141,145,'g','Who am I even fighting for?'),
+ (146,149,'n','Then he hears it.'),(150,152,'n','One tiny voice.'),(153,158,'n','The last memory he has left.'),(159,162,'n','A little girl, asking:'),
+ (163,166,'n','"You\'re coming back, right?"'),(167,168,'g','I promised.'),(169,170,'g','I PROMISED!'),(171,173,'n','The ground explodes!'),(174,177,'n','The sky turns gold!'),
+ (178,183,'n','A man with one memory left'),(184,189,'n','is the most dangerous thing alive!'),(190,195,'p',"Then I'll take it from you!"),(196,199,'n','Every ounce of power,'),
+ (200,205,'n','both of them, all at once.'),(206,210,'n','If those two lights touch,'),(211,214,'n',"there's no going back."),(215,218,'g','This is... for everyone.'),
+ (219,221,'g',"I can't remember."),(222,222,'p','Impossible!'),(223,229,'p',"You don't even know who they are!"),(230,233,'g',"I don't need to."),
+ (234,240,'n','He goes straight through the blast'),(241,246,'n',"and shatters the crystal on Pink's head!"),(247,249,'p','Please... remember me.'),(250,252,'n','No one will.'),
+ (253,256,'n','The world comes back.'),(257,258,'n','Every street,'),(259,260,'n','every ocean,'),(261,262,'n','every name.'),(263,266,'n','He saved them all,'),
+ (267,274,'n','and not one of them will ever know.'),(275,278,'g','Who... was I fighting?'),(279,279,'n','Careful.'),(280,284,'n','If nobody remembers the loser,'),
+ (285,288,'n','he can come back.'),(289,290,'n','BEHIND YOU!')]

@@ -1,0 +1,6 @@
+out*/
+t[0-9]*/
+bench*/
+segments/*.tmp
+__pycache__/
+*.log
